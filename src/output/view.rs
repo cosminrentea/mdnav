@@ -3,8 +3,25 @@
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use super::{Render, agent, human, json};
+use super::{Render, agent, human, json, text};
 use crate::parse::Section;
+
+/// Implements [`Render`] for a view whose commands ignore `-f`: every format prints the same text.
+macro_rules! impl_render_as_text {
+    ($view:ty, $render:path) => {
+        impl Render for $view {
+            fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+                $render(self, w)
+            }
+            fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+                $render(self, w)
+            }
+            fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+                $render(self, w)
+            }
+        }
+    };
+}
 
 // -- TOC output types --
 
@@ -109,6 +126,38 @@ pub struct AggOutput<'a> {
     pub sections: Vec<AggSection<'a>>,
 }
 
+// -- MAP output types --
+
+/// A recently modified file.
+pub struct HotFile<'a> {
+    pub rel_path: &'a Path,
+    pub total_lines: usize,
+    pub topic: Option<String>,
+    /// Titles of the file's second to fourth sections.
+    pub headings: Vec<&'a str>,
+}
+
+/// A subdirectory and how many of its files have frontmatter.
+pub struct StructureRow<'a> {
+    pub dir: &'a str,
+    pub file_count: usize,
+    pub with_frontmatter: usize,
+    pub fm_fields: Vec<&'a str>,
+}
+
+pub struct MapOutput<'a> {
+    pub dir_display: String,
+    pub file_count: usize,
+    pub total_lines: usize,
+    pub hot: Vec<HotFile<'a>>,
+    /// Empty when the directory has no subdirectories.
+    pub structure: Vec<StructureRow<'a>>,
+    /// Most frequent topics first.
+    pub top_topics: Vec<(&'a str, usize)>,
+    pub with_tables: usize,
+    pub with_code: usize,
+}
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -203,6 +252,8 @@ impl Render for AggOutput<'_> {
         json::render_agg(self, w)
     }
 }
+
+impl_render_as_text!(MapOutput<'_>, text::render_map);
 
 impl Render for SecOutput<'_> {
     fn human(&self, w: &mut dyn Write) -> io::Result<()> {

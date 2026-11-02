@@ -1,18 +1,23 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
 use std::io::Write;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
 use super::Outcome;
-use crate::cli::MapArgs;
+use crate::cli::{MapArgs, OutputFormat};
 use crate::error::{MddError, Result};
+use crate::output::{self, HotFile, MapOutput, StructureRow};
 use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
-pub fn run(args: &MapArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
+pub fn run(
+    args: &MapArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let path = &args.path;
     if !path.exists() {
         return Err(MddError::FileNotFound { path: path.clone() });
@@ -84,106 +89,70 @@ pub fn run(args: &MapArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome
         }
     }
 
-    // Print output
     let dir_display = path
         .file_name()
         .unwrap_or(path.as_os_str())
-        .to_string_lossy();
-    writeln!(
-        out,
-        "=== {}/ ({} files, {}K lines) ===",
-        dir_display,
-        parsed.len(),
-        total_lines / 1000,
-    )?;
+        .to_string_lossy()
+        .into_owned();
 
-    // HOT section
-    if !hot_files.is_empty() {
-        writeln!(out, "\nHOT (modified last 3 days):")?;
-        for (fp, md) in hot_files.iter().take(10) {
-            let rel = fp.strip_prefix(path).unwrap_or(fp);
-            let headings: Vec<&str> = md
+    let hot = hot_files
+        .iter()
+        .take(10)
+        .map(|(fp, md)| HotFile {
+            rel_path: fp.strip_prefix(path).unwrap_or(fp),
+            total_lines: md.total_lines,
+            topic: md
+                .entries
+                .iter()
+                .filter_map(|e| e.frontmatter.as_ref())
+                .find_map(|fm| field_as_string(fm, "topic")),
+            headings: md
                 .entries
                 .iter()
                 .flat_map(|e| &e.sections)
                 .skip(1)
                 .take(3)
                 .map(|s| s.title.as_str())
-                .collect();
-            let topic = md
-                .entries
-                .iter()
-                .filter_map(|e| e.frontmatter.as_ref())
-                .find_map(|fm| field_as_string(fm, "topic"));
+                .collect(),
+        })
+        .collect();
 
-            let mut desc = format!("[{}L]", md.total_lines);
-            if let Some(t) = topic {
-                let _ = write!(desc, " topic={t}");
-            }
-            if !headings.is_empty() {
-                let _ = write!(
-                    desc,
-                    " {}",
-                    headings
-                        .iter()
-                        .map(|h| format!("## {h}"))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                );
-            }
-            writeln!(out, "  {} {}", rel.display(), desc)?;
-        }
-    }
-
-    // STRUCTURE section
-    if dir_stats.len() > 1 {
-        writeln!(out, "\nSTRUCTURE:")?;
-        for (dir, info) in &dir_stats {
-            if dir == "." {
-                continue;
-            }
-            let coverage = if info.file_count > 0 {
-                info.with_frontmatter as f64 / info.file_count as f64 * 100.0
-            } else {
-                0.0
-            };
-            let fields_str = if info.fm_fields.is_empty() {
-                String::new()
-            } else {
-                let fields: Vec<&str> = info
-                    .fm_fields
-                    .iter()
-                    .map(std::string::String::as_str)
-                    .collect();
-                format!(", fields: {}", fields.join(", "))
-            };
-            writeln!(
-                out,
-                "  {}/ ({} files) -- frontmatter: {:.0}%{}",
-                dir, info.file_count, coverage, fields_str
-            )?;
-        }
-    }
-
-    // TOP TOPICS
-    if !topic_counts.is_empty() {
-        let mut sorted_topics: Vec<(&String, &usize)> = topic_counts.iter().collect();
-        sorted_topics.sort_by(|a, b| b.1.cmp(a.1));
-        let top: Vec<String> = sorted_topics
+    let structure = if dir_stats.len() > 1 {
+        dir_stats
             .iter()
-            .take(8)
-            .map(|(k, v)| format!("{k}({v})"))
-            .collect();
-        writeln!(out, "\nTOP TOPICS: {}", top.join(", "))?;
-    }
+            .filter(|(dir, _)| *dir != ".")
+            .map(|(dir, info)| StructureRow {
+                dir,
+                file_count: info.file_count,
+                with_frontmatter: info.with_frontmatter,
+                fm_fields: info.fm_fields.iter().map(String::as_str).collect(),
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
 
-    // TOTAL line
-    writeln!(
+    let mut sorted_topics: Vec<(&String, &usize)> = topic_counts.iter().collect();
+    sorted_topics.sort_by(|a, b| b.1.cmp(a.1));
+    let top_topics = sorted_topics
+        .into_iter()
+        .take(8)
+        .map(|(k, v)| (k.as_str(), *v))
+        .collect();
+
+    output::emit(
+        format,
+        &MapOutput {
+            dir_display,
+            file_count: parsed.len(),
+            total_lines,
+            hot,
+            structure,
+            top_topics,
+            with_tables: total_with_tables,
+            with_code: total_with_code,
+        },
         out,
-        "TOTAL: {} files, {} with tables, {} with code blocks",
-        parsed.len(),
-        total_with_tables,
-        total_with_code
     )?;
 
     if scan.walked == 0 {

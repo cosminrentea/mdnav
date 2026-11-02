@@ -1,6 +1,7 @@
 pub mod agent;
 pub mod human;
 pub mod json;
+mod text;
 mod view;
 
 use crate::cli::OutputFormat;
@@ -9,8 +10,9 @@ use crate::parse::{ContentFeatures, Section};
 use std::io::{self, IsTerminal, Write};
 
 pub use view::{
-    AggOutput, AggSection, AtOutput, FindFile, FindOutput, LinkRow, LinkStatus, LinksOutput,
-    PartsEntry, PartsOutput, SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput,
+    AggOutput, AggSection, AtOutput, FindFile, FindOutput, HotFile, LinkRow, LinkStatus,
+    LinksOutput, MapOutput, PartsEntry, PartsOutput, SecMatch, SecOutput, StructureRow,
+    TocDirEntry, TocDirOutput, TocFileOutput,
 };
 
 /// A command's output as typed data. Each output format renders it to the writer.
