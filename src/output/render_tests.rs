@@ -570,11 +570,12 @@ fn map_of_an_empty_directory_has_only_the_header_and_the_total() {
     );
 }
 
-// -- stats, fm: one text for every format --
+// -- stats --
 
 #[test]
-fn stats_prints_the_same_text_in_every_format() {
+fn stats_in_every_format() {
     let view = StatsOutput {
+        root: Path::new("./docs"),
         dir_display: "docs".to_owned(),
         file_count: 4,
         total_lines: 1500,
@@ -587,20 +588,33 @@ fn stats_prints_the_same_text_in_every_format() {
         avg_sections: 2.5,
         max_depth: 4,
     };
-    assert_same_in_all_formats(
-        &view,
-        "=== stats for docs/ ===\n\
+    let text = "=== stats for docs/ ===\n\
          Files: 4 (1,500 lines, 2.9M)\n\
          Frontmatter: 3/4 (75% coverage)\n\
          \x20 type: ref(2), note(1)\n\
          Content: 1 with tables, 2 with code, 3 with lists\n\
-         Headings: avg 2.5/file, max depth 4\n",
+         Headings: avg 2.5/file, max depth 4\n";
+    assert_renders(
+        &view,
+        (text, ""),
+        (text, ""),
+        (
+            concat!(
+                r#"{"command":"stats","items":[],"summary":{"avg_sections":2.5,"files":4,"max_depth":4,"#,
+                r#""path":"docs","total_bytes":3000000,"total_lines":1500,"types":["#,
+                r#"{"count":2,"type":"ref"},{"count":1,"type":"note"}],"#,
+                r#""with_code":2,"with_frontmatter":3,"with_lists":3,"with_tables":1}}"#,
+                "\n"
+            ),
+            "",
+        ),
     );
 }
 
 #[test]
 fn stats_without_types_omits_the_type_line() {
     let view = StatsOutput {
+        root: Path::new("docs"),
         dir_display: "docs".to_owned(),
         file_count: 1,
         total_lines: 999,
@@ -613,15 +627,28 @@ fn stats_without_types_omits_the_type_line() {
         avg_sections: 0.0,
         max_depth: 0,
     };
-    assert_same_in_all_formats(
-        &view,
-        "=== stats for docs/ ===\n\
+    let text = "=== stats for docs/ ===\n\
          Files: 1 (999 lines, 10B)\n\
          Frontmatter: 0/1 (0% coverage)\n\
          Content: 0 with tables, 0 with code, 0 with lists\n\
-         Headings: avg 0.0/file, max depth 0\n",
+         Headings: avg 0.0/file, max depth 0\n";
+    assert_renders(
+        &view,
+        (text, ""),
+        (text, ""),
+        (
+            concat!(
+                r#"{"command":"stats","items":[],"summary":{"avg_sections":0.0,"files":1,"max_depth":0,"#,
+                r#""path":"docs","total_bytes":10,"total_lines":999,"types":[],"#,
+                r#""with_code":0,"with_frontmatter":0,"with_lists":0,"with_tables":0}}"#,
+                "\n"
+            ),
+            "",
+        ),
     );
 }
+
+// -- fm: one text for every format --
 
 #[test]
 fn fm_prints_the_same_text_in_every_format() {

@@ -106,6 +106,7 @@ pub fn run(
     output::emit(
         format,
         &StatsOutput {
+            root: dir,
             dir_display,
             file_count,
             total_lines,

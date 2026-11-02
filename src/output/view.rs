@@ -190,6 +190,8 @@ pub struct MapOutput<'a> {
 // -- STATS output types --
 
 pub struct StatsOutput<'a> {
+    /// The directory as typed on the command line.
+    pub root: &'a Path,
     pub dir_display: String,
     pub file_count: usize,
     pub total_lines: usize,
@@ -324,7 +326,17 @@ impl Render for MapOutput<'_> {
     }
 }
 
-impl_render_as_text!(StatsOutput<'_>, text::render_stats);
+impl Render for StatsOutput<'_> {
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        text::render_stats(self, s.out)
+    }
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        text::render_stats(self, s.out)
+    }
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_stats(self, s.out)
+    }
+}
 impl_render_as_text!(FmOutput<'_>, text::render_fm);
 
 impl Render for SecOutput<'_> {

@@ -6,8 +6,8 @@ use serde_json::{Value, json};
 use super::text::format_yaml_value;
 use super::view::LINK_KIND;
 use super::{
-    AggOutput, AtOutput, FindOutput, LinksOutput, MapOutput, PartsOutput, SecOutput, TocDirOutput,
-    TocFileOutput,
+    AggOutput, AtOutput, FindOutput, LinksOutput, MapOutput, PartsOutput, SecOutput, StatsOutput,
+    TocDirOutput, TocFileOutput,
 };
 use crate::parse::Section;
 
@@ -250,6 +250,28 @@ pub fn render_map(output: &MapOutput, w: &mut dyn Write) -> io::Result<()> {
         "top_topics": top_topics,
     });
     envelope(w, "map", &items, &summary)
+}
+
+pub fn render_stats(output: &StatsOutput, w: &mut dyn Write) -> io::Result<()> {
+    let types: Vec<Value> = output
+        .types
+        .iter()
+        .map(|(kind, count)| json!({ "type": kind, "count": count }))
+        .collect();
+    let summary = json!({
+        "path": arg_path(output.root, Path::new("")),
+        "files": output.file_count,
+        "total_lines": output.total_lines,
+        "total_bytes": output.total_bytes,
+        "with_frontmatter": output.with_frontmatter,
+        "types": types,
+        "with_tables": output.with_tables,
+        "with_code": output.with_code,
+        "with_lists": output.with_lists,
+        "avg_sections": output.avg_sections,
+        "max_depth": output.max_depth,
+    });
+    envelope(w, "stats", &[], &summary)
 }
 
 /// Frontmatter fields as a JSON object.
