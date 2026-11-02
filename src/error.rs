@@ -37,7 +37,7 @@ pub enum MddError {
 
     /// Writing the command output failed (for example a full disk behind a redirected stdout).
     #[error("failed to write output")]
-    Output(#[from] std::io::Error),
+    Output(#[source] std::io::Error),
 }
 
 impl MddError {
@@ -144,7 +144,7 @@ mod tests {
 
     #[test]
     fn output_error_exposes_the_write_failure_as_its_source() {
-        let err = MddError::from(std::io::Error::other("disk full"));
+        let err = MddError::Output(std::io::Error::other("disk full"));
         assert_eq!(err.to_string(), "failed to write output");
         assert_eq!(err.source().unwrap().to_string(), "disk full");
     }
