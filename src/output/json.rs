@@ -188,12 +188,12 @@ pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
 }
 
 pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
-    let sections: Vec<Value> = output
+    let items: Vec<Value> = output
         .sections
         .iter()
         .map(|m| {
             json!({
-                "path": m.rel_path.display().to_string(),
+                "path": arg_path(output.root, m.rel_path),
                 "title": m.section.title,
                 "offset": m.section.offset,
                 "limit": m.section.limit,
@@ -201,8 +201,13 @@ pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
             })
         })
         .collect();
-    writeln!(w, "{:#}", Value::Array(sections))?;
-    Ok(())
+    let summary = json!({
+        "sections_emitted": items.len(),
+        "lines": output.lines,
+        "truncated_sections": output.truncated_sections,
+        "truncated_lines": output.truncated_lines,
+    });
+    envelope(w, "agg", &items, &summary)
 }
 
 /// Frontmatter fields as a JSON object.

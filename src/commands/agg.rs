@@ -75,12 +75,19 @@ pub fn run(
     }
     let emitted = sections.len();
 
-    output::emit(format, &AggOutput { sections }, streams)?;
-
-    // Truncation notice
     let (remaining, remaining_lines) = rest.fold((0usize, 0usize), |(n, lines), m| {
         (n + 1, lines + m.section.limit)
     });
+    let view = AggOutput {
+        root: dir,
+        sections,
+        lines: lines_used,
+        truncated_sections: remaining,
+        truncated_lines: remaining_lines,
+    };
+    output::emit(format, &view, streams)?;
+
+    // Truncation notice
     if remaining > 0 {
         writeln!(
             streams.err,

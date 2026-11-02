@@ -431,6 +431,10 @@ fn parts_in_every_format() {
 fn agg_in_every_format() {
     let (top, sub) = (sec(1, "Top", 1, 3, words(7)), sec(2, "Sub", 5, 2, rich()));
     let view = AggOutput {
+        root: Path::new("./docs"),
+        lines: 5,
+        truncated_sections: 3,
+        truncated_lines: 40,
         sections: vec![
             AggSection {
                 rel_path: Path::new("a.md"),
@@ -457,23 +461,13 @@ fn agg_in_every_format() {
             "",
         ),
         (
-            r###"[
-  {
-    "content": "# Top\nbody",
-    "limit": 3,
-    "offset": 1,
-    "path": "a.md",
-    "title": "Top"
-  },
-  {
-    "content": "## Sub\nx",
-    "limit": 2,
-    "offset": 5,
-    "path": "d/b.md",
-    "title": "Sub"
-  }
-]
-"###,
+            concat!(
+                r#"{"command":"agg","items":["#,
+                r###"{"content":"# Top\nbody","limit":3,"offset":1,"path":"docs/a.md","title":"Top"},"###,
+                r###"{"content":"## Sub\nx","limit":2,"offset":5,"path":"docs/d/b.md","title":"Sub"}"###,
+                r#"],"summary":{"lines":5,"sections_emitted":2,"truncated_lines":40,"truncated_sections":3}}"#,
+                "\n"
+            ),
             "",
         ),
     );

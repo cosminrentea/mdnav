@@ -597,8 +597,14 @@ fn agg_json_includes_content() {
         ])
         .assert()
         .success()
+        .stdout(predicate::str::starts_with(
+            "{\"command\":\"agg\",\"items\":[",
+        ))
         .stdout(predicate::str::contains("\"content\""))
-        .stdout(predicate::str::contains("\"path\""))
+        .stdout(predicate::str::contains(
+            "\"path\":\"tests/fixtures/service-doc.md\"",
+        ))
+        .stdout(predicate::str::contains("\"truncated_sections\":0"))
         .stdout(predicate::str::contains("health/ready"));
 }
 

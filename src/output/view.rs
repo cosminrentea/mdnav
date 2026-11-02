@@ -143,7 +143,14 @@ pub struct AggSection<'a> {
 }
 
 pub struct AggOutput<'a> {
+    /// The directory as typed on the command line.
+    pub root: &'a Path,
     pub sections: Vec<AggSection<'a>>,
+    /// Lines of the sections in `sections`.
+    pub lines: usize,
+    /// Matching sections left out because of the budget, and their lines.
+    pub truncated_sections: usize,
+    pub truncated_lines: usize,
 }
 
 // -- MAP output types --
