@@ -58,6 +58,8 @@ pub struct FindFile<'a> {
 }
 
 pub struct FindOutput<'a> {
+    /// The directory as typed on the command line.
+    pub root: &'a Path,
     pub files: Vec<FindFile<'a>>,
 }
 

@@ -49,7 +49,7 @@ pub fn run(
         ));
     }
     let match_count = files.len();
-    output::emit(format, &FindOutput { files }, streams)?;
+    output::emit(format, &FindOutput { root: dir, files }, streams)?;
     writeln!(streams.err, "\n{match_count} files matched").map_err(MddError::Output)?;
 
     Ok(Outcome::Found)

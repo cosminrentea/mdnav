@@ -509,7 +509,13 @@ fn find_json_output() {
         .args(["-f", "json", "find", "tests/fixtures/", "-t", "reference"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("\"path\""))
+        .stdout(predicate::str::starts_with(
+            "{\"command\":\"find\",\"items\":[",
+        ))
+        .stdout(predicate::str::contains(
+            "\"path\":\"tests/fixtures/service-doc.md\"",
+        ))
+        .stdout(predicate::str::contains("\"summary\":{\"files_matched\":"))
         .stdout(predicate::str::contains("\"total_lines\""))
         .stdout(predicate::str::contains("\"byte_size\""));
 }

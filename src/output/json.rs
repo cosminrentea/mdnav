@@ -124,20 +124,21 @@ fn features_json(f: &crate::parse::ContentFeatures) -> Value {
 }
 
 pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
-    for file in &output.files {
-        let sections: Vec<Value> = file.sections.iter().copied().map(section_ref).collect();
-        writeln!(
-            w,
-            "{}",
+    let items: Vec<Value> = output
+        .files
+        .iter()
+        .map(|file| {
+            let sections: Vec<Value> = file.sections.iter().copied().map(section_ref).collect();
             json!({
-                "path": file.rel_path.display().to_string(),
+                "path": arg_path(output.root, file.rel_path),
                 "total_lines": file.total_lines,
                 "byte_size": file.byte_size,
                 "sections": sections,
             })
-        )?;
-    }
-    Ok(())
+        })
+        .collect();
+    let summary = json!({ "files_matched": items.len() });
+    envelope(w, "find", &items, &summary)
 }
 
 pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {

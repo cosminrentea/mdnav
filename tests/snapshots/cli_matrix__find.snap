@@ -52,9 +52,7 @@ mdd: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type:
 $ mdd -f json find edge12
 exit: 0
 --- stdout
-{"byte_size":43,"path":"badfm.md","sections":[{"level":1,"limit":3,"offset":4,"title":"Broken fm"},{"level":2,"limit":1,"offset":6,"title":"Sub"}],"total_lines":6}
-{"byte_size":24,"path":"fine.md","sections":[{"level":1,"limit":1,"offset":4,"title":"Fine"}],"total_lines":4}
-{"byte_size":22,"path":"sub/listfm.md","sections":[{"level":1,"limit":1,"offset":4,"title":"List fm"}],"total_lines":4}
+{"command":"find","items":[{"byte_size":43,"path":"edge12/badfm.md","sections":[{"level":1,"limit":3,"offset":4,"title":"Broken fm"},{"level":2,"limit":1,"offset":6,"title":"Sub"}],"total_lines":6},{"byte_size":24,"path":"edge12/fine.md","sections":[{"level":1,"limit":1,"offset":4,"title":"Fine"}],"total_lines":4},{"byte_size":22,"path":"edge12/sub/listfm.md","sections":[{"level":1,"limit":1,"offset":4,"title":"List fm"}],"total_lines":4}],"summary":{"files_matched":3}}
 --- stderr
 mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -85,7 +83,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json --all-files find edge -t readme-type
 exit: 0
 --- stdout
-{"byte_size":80,"path":"README.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Readme"}],"total_lines":7}
+{"command":"find","items":[{"byte_size":80,"path":"edge/README.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Readme"}],"total_lines":7}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -146,11 +144,7 @@ exit: 0
 $ mdd -f json find edge11
 exit: 0
 --- stdout
-{"byte_size":78,"path":"lists.md","sections":[{"level":1,"limit":16,"offset":1,"title":"Lists"},{"level":2,"limit":4,"offset":13,"title":"Flat"}],"total_lines":16}
-{"byte_size":149,"path":"multi.md","sections":[{"level":1,"limit":4,"offset":6,"title":"First"},{"level":1,"limit":3,"offset":13,"title":"Second"}],"total_lines":15}
-{"byte_size":80,"path":"odd.md","sections":[{"level":1,"limit":4,"offset":1,"title":"Odd"}],"total_lines":4}
-{"byte_size":244,"path":"places.md","sections":[{"level":1,"limit":16,"offset":1,"title":"Heading with hlink"}],"total_lines":16}
-{"byte_size":498,"path":"probe.md","sections":[{"level":1,"limit":24,"offset":5,"title":"Probe"}],"total_lines":28}
+{"command":"find","items":[{"byte_size":78,"path":"edge11/lists.md","sections":[{"level":1,"limit":16,"offset":1,"title":"Lists"},{"level":2,"limit":4,"offset":13,"title":"Flat"}],"total_lines":16},{"byte_size":149,"path":"edge11/multi.md","sections":[{"level":1,"limit":4,"offset":6,"title":"First"},{"level":1,"limit":3,"offset":13,"title":"Second"}],"total_lines":15},{"byte_size":80,"path":"edge11/odd.md","sections":[{"level":1,"limit":4,"offset":1,"title":"Odd"}],"total_lines":4},{"byte_size":244,"path":"edge11/places.md","sections":[{"level":1,"limit":16,"offset":1,"title":"Heading with hlink"}],"total_lines":16},{"byte_size":498,"path":"edge11/probe.md","sections":[{"level":1,"limit":24,"offset":5,"title":"Probe"}],"total_lines":28}],"summary":{"files_matched":5}}
 --- stderr
 
 5 files matched
@@ -175,7 +169,7 @@ exit: 0
 $ mdd -f json find edge11 -H lists
 exit: 0
 --- stdout
-{"byte_size":78,"path":"lists.md","sections":[{"level":1,"limit":16,"offset":1,"title":"Lists"}],"total_lines":16}
+{"command":"find","items":[{"byte_size":78,"path":"edge11/lists.md","sections":[{"level":1,"limit":16,"offset":1,"title":"Lists"}],"total_lines":16}],"summary":{"files_matched":1}}
 --- stderr
 
 1 files matched
@@ -397,8 +391,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge -t REFERENCE
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}
-{"byte_size":467,"path":"yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21},{"byte_size":467,"path":"edge/yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}],"summary":{"files_matched":2}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -453,7 +446,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge -t ÉTUDE
 exit: 0
 --- stdout
-{"byte_size":63,"path":"unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}
+{"command":"find","items":[{"byte_size":63,"path":"edge/unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -484,7 +477,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --topic über
 exit: 0
 --- stdout
-{"byte_size":63,"path":"unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}
+{"command":"find","items":[{"byte_size":63,"path":"edge/unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -515,7 +508,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --topic ÜBER
 exit: 0
 --- stdout
-{"byte_size":63,"path":"unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}
+{"command":"find","items":[{"byte_size":63,"path":"edge/unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -550,7 +543,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --topic unit
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -581,7 +574,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge -H größe
 exit: 0
 --- stdout
-{"byte_size":63,"path":"unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}
+{"command":"find","items":[{"byte_size":63,"path":"edge/unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -636,7 +629,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge -H über
 exit: 0
 --- stdout
-{"byte_size":63,"path":"unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}
+{"command":"find","items":[{"byte_size":63,"path":"edge/unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -669,7 +662,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --has-code ""
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"}],"total_lines":21}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"}],"total_lines":21}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -700,7 +693,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --has-code rust
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"}],"total_lines":21}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"}],"total_lines":21}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -731,7 +724,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --has-code RUST
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"}],"total_lines":21}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"}],"total_lines":21}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -762,7 +755,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --has-table
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -799,9 +792,7 @@ exit: 0
 $ mdd -f json find fixtures --has-code ""
 exit: 0
 --- stdout
-{"byte_size":662,"path":"feedback-entry.md","sections":[{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32}
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"}],"total_lines":61}
-{"byte_size":420,"path":"simple.md","sections":[{"level":2,"limit":10,"offset":16,"title":"Section Two"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":662,"path":"fixtures/feedback-entry.md","sections":[{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32},{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"}],"total_lines":61},{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":2,"limit":10,"offset":16,"title":"Section Two"}],"total_lines":35}],"summary":{"files_matched":3}}
 --- stderr
 
 3 files matched
@@ -828,7 +819,7 @@ exit: 0
 $ mdd -f json find fixtures -H QUEUE
 exit: 0
 --- stdout
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"}],"total_lines":61}
+{"command":"find","items":[{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"}],"total_lines":61}],"summary":{"files_matched":1}}
 --- stderr
 
 1 files matched
@@ -853,7 +844,7 @@ exit: 0
 $ mdd -f json find fixtures -t reference --topic testing --has-table
 exit: 0
 --- stdout
-{"byte_size":420,"path":"simple.md","sections":[{"level":2,"limit":10,"offset":26,"title":"Section Three"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":2,"limit":10,"offset":26,"title":"Section Three"}],"total_lines":35}],"summary":{"files_matched":1}}
 --- stderr
 
 1 files matched
@@ -882,7 +873,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge -t reference -H no --has-code ""
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":2,"limit":6,"offset":11,"title":"No Lang"}],"total_lines":21}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":2,"limit":6,"offset":11,"title":"No Lang"}],"total_lines":21}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -948,16 +939,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge
 exit: 0
 --- stdout
-{"byte_size":34,"path":"bad.md","sections":[{"level":1,"limit":1,"offset":4,"title":"Bad yaml"}],"total_lines":4}
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}
-{"byte_size":29,"path":"dup.md","sections":[{"level":1,"limit":1,"offset":5,"title":"Dup keys"}],"total_lines":5}
-{"byte_size":28,"path":"empty.md","sections":[{"level":1,"limit":1,"offset":3,"title":"Empty frontmatter"}],"total_lines":3}
-{"byte_size":56,"path":"keys.md","sections":[{"level":1,"limit":1,"offset":5,"title":"Non-string keys"}],"total_lines":5}
-{"byte_size":35,"path":"list.md","sections":[{"level":1,"limit":1,"offset":5,"title":"List frontmatter"}],"total_lines":5}
-{"byte_size":66,"path":"multi.md","sections":[{"level":1,"limit":4,"offset":5,"title":"Doc"},{"level":2,"limit":1,"offset":12,"title":"Two"}],"total_lines":12}
-{"byte_size":73,"path":"plain.md","sections":[{"level":1,"limit":10,"offset":1,"title":"A"},{"level":2,"limit":6,"offset":5,"title":"B"}],"total_lines":10}
-{"byte_size":63,"path":"unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7}
-{"byte_size":467,"path":"yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}
+{"command":"find","items":[{"byte_size":34,"path":"edge/bad.md","sections":[{"level":1,"limit":1,"offset":4,"title":"Bad yaml"}],"total_lines":4},{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21},{"byte_size":29,"path":"edge/dup.md","sections":[{"level":1,"limit":1,"offset":5,"title":"Dup keys"}],"total_lines":5},{"byte_size":28,"path":"edge/empty.md","sections":[{"level":1,"limit":1,"offset":3,"title":"Empty frontmatter"}],"total_lines":3},{"byte_size":56,"path":"edge/keys.md","sections":[{"level":1,"limit":1,"offset":5,"title":"Non-string keys"}],"total_lines":5},{"byte_size":35,"path":"edge/list.md","sections":[{"level":1,"limit":1,"offset":5,"title":"List frontmatter"}],"total_lines":5},{"byte_size":66,"path":"edge/multi.md","sections":[{"level":1,"limit":4,"offset":5,"title":"Doc"},{"level":2,"limit":1,"offset":12,"title":"Two"}],"total_lines":12},{"byte_size":73,"path":"edge/plain.md","sections":[{"level":1,"limit":10,"offset":1,"title":"A"},{"level":2,"limit":6,"offset":5,"title":"B"}],"total_lines":10},{"byte_size":63,"path":"edge/unicode.md","sections":[{"level":1,"limit":3,"offset":5,"title":"Über Größe"}],"total_lines":7},{"byte_size":467,"path":"edge/yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}],"summary":{"files_matched":10}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -995,8 +977,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge -t reference
 exit: 0
 --- stdout
-{"byte_size":150,"path":"code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21}
-{"byte_size":467,"path":"yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}
+{"command":"find","items":[{"byte_size":150,"path":"edge/code.md","sections":[{"level":1,"limit":17,"offset":5,"title":"Code Case"},{"level":2,"limit":6,"offset":11,"title":"No Lang"},{"level":2,"limit":5,"offset":17,"title":"Table"}],"total_lines":21},{"byte_size":467,"path":"edge/yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}],"summary":{"files_matched":2}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -1027,7 +1008,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json find edge --topic yaml
 exit: 0
 --- stdout
-{"byte_size":467,"path":"yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}
+{"command":"find","items":[{"byte_size":467,"path":"edge/yaml.md","sections":[{"level":1,"limit":3,"offset":37,"title":"Yaml types"}],"total_lines":39}],"summary":{"files_matched":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -1162,17 +1143,7 @@ exit: 0
 $ mdd -f json find fixtures
 exit: 0
 --- stdout
-{"byte_size":462,"path":"cross-refs.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Service Dependencies"},{"level":2,"limit":6,"offset":8,"title":"Internal Links"},{"level":2,"limit":5,"offset":14,"title":"External Resources"}],"total_lines":18}
-{"byte_size":662,"path":"feedback-entry.md","sections":[{"level":1,"limit":27,"offset":6,"title":"Integration Tests Must Use Real Dependencies"},{"level":2,"limit":19,"offset":14,"title":"Examples"},{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32}
-{"byte_size":289,"path":"links-test.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Links Test Document"},{"level":2,"limit":8,"offset":8,"title":"Standard Links"},{"level":2,"limit":3,"offset":16,"title":"Anchors"}],"total_lines":18}
-{"byte_size":2212,"path":"lrn-agents.md","sections":[{"level":2,"limit":7,"offset":23,"title":"Reading (for agents)"}],"total_lines":29}
-{"byte_size":1095,"path":"lrn-multipart.md","sections":[{"level":3,"limit":11,"offset":13,"title":"Cache Client Refactoring: 4.1x Bulk Write Throughput"}],"total_lines":23}
-{"byte_size":211,"path":"lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"},{"level":3,"limit":3,"offset":19,"title":"Second Entry"}],"total_lines":21}
-{"byte_size":8591,"path":"memory-index.md","sections":[{"level":1,"limit":81,"offset":1,"title":"Agent Memory Index"},{"level":2,"limit":3,"offset":3,"title":"Pre-Task Rules"},{"level":2,"limit":3,"offset":6,"title":"User"},{"level":2,"limit":8,"offset":9,"title":"Feedback"},{"level":2,"limit":15,"offset":17,"title":"Reference — Infrastructure & Ops"},{"level":2,"limit":15,"offset":32,"title":"Reference — Services & Domain"},{"level":2,"limit":7,"offset":47,"title":"Reference — Exports (Export Service)"},{"level":2,"limit":3,"offset":54,"title":"Reference — Shell & Local Dev"},{"level":2,"limit":3,"offset":57,"title":"Reference — Knowledge Management"},{"level":2,"limit":13,"offset":60,"title":"Reference — Tooling"},{"level":2,"limit":3,"offset":73,"title":"Reference — Load Testing"},{"level":2,"limit":3,"offset":76,"title":"Project"},{"level":2,"limit":3,"offset":79,"title":"Domain Knowledge"},{"level":1,"limit":3,"offset":82,"title":"Unimported learnings"}],"total_lines":84}
-{"byte_size":1551,"path":"multipart-lrn.md","sections":[{"level":3,"limit":9,"offset":12,"title":"HTTP Client Bulk Throughput Improvement"},{"level":3,"limit":7,"offset":21,"title":"Thread Pool Utilization"},{"level":3,"limit":8,"offset":37,"title":"Consumer Library Broker 3.9 Incompatibility"},{"level":3,"limit":9,"offset":54,"title":"Notification Service Authentication"}],"total_lines":62}
-{"byte_size":109,"path":"no-frontmatter.md","sections":[{"level":1,"limit":9,"offset":1,"title":"Document Without Frontmatter"},{"level":2,"limit":4,"offset":3,"title":"First Heading"},{"level":2,"limit":3,"offset":7,"title":"Second Heading"}],"total_lines":9}
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":1,"limit":55,"offset":7,"title":"Nexus Ingestion Pipeline"},{"level":2,"limit":7,"offset":9,"title":"Overview"},{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":6,"offset":32,"title":"Document Collections"},{"level":2,"limit":12,"offset":38,"title":"Deployment"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"},{"level":2,"limit":12,"offset":50,"title":"Troubleshooting"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"},{"level":3,"limit":5,"offset":57,"title":"Store Timeout"}],"total_lines":61}
-{"byte_size":420,"path":"simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":462,"path":"fixtures/cross-refs.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Service Dependencies"},{"level":2,"limit":6,"offset":8,"title":"Internal Links"},{"level":2,"limit":5,"offset":14,"title":"External Resources"}],"total_lines":18},{"byte_size":662,"path":"fixtures/feedback-entry.md","sections":[{"level":1,"limit":27,"offset":6,"title":"Integration Tests Must Use Real Dependencies"},{"level":2,"limit":19,"offset":14,"title":"Examples"},{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32},{"byte_size":289,"path":"fixtures/links-test.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Links Test Document"},{"level":2,"limit":8,"offset":8,"title":"Standard Links"},{"level":2,"limit":3,"offset":16,"title":"Anchors"}],"total_lines":18},{"byte_size":2212,"path":"fixtures/lrn-agents.md","sections":[{"level":2,"limit":7,"offset":23,"title":"Reading (for agents)"}],"total_lines":29},{"byte_size":1095,"path":"fixtures/lrn-multipart.md","sections":[{"level":3,"limit":11,"offset":13,"title":"Cache Client Refactoring: 4.1x Bulk Write Throughput"}],"total_lines":23},{"byte_size":211,"path":"fixtures/lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"},{"level":3,"limit":3,"offset":19,"title":"Second Entry"}],"total_lines":21},{"byte_size":8591,"path":"fixtures/memory-index.md","sections":[{"level":1,"limit":81,"offset":1,"title":"Agent Memory Index"},{"level":2,"limit":3,"offset":3,"title":"Pre-Task Rules"},{"level":2,"limit":3,"offset":6,"title":"User"},{"level":2,"limit":8,"offset":9,"title":"Feedback"},{"level":2,"limit":15,"offset":17,"title":"Reference — Infrastructure & Ops"},{"level":2,"limit":15,"offset":32,"title":"Reference — Services & Domain"},{"level":2,"limit":7,"offset":47,"title":"Reference — Exports (Export Service)"},{"level":2,"limit":3,"offset":54,"title":"Reference — Shell & Local Dev"},{"level":2,"limit":3,"offset":57,"title":"Reference — Knowledge Management"},{"level":2,"limit":13,"offset":60,"title":"Reference — Tooling"},{"level":2,"limit":3,"offset":73,"title":"Reference — Load Testing"},{"level":2,"limit":3,"offset":76,"title":"Project"},{"level":2,"limit":3,"offset":79,"title":"Domain Knowledge"},{"level":1,"limit":3,"offset":82,"title":"Unimported learnings"}],"total_lines":84},{"byte_size":1551,"path":"fixtures/multipart-lrn.md","sections":[{"level":3,"limit":9,"offset":12,"title":"HTTP Client Bulk Throughput Improvement"},{"level":3,"limit":7,"offset":21,"title":"Thread Pool Utilization"},{"level":3,"limit":8,"offset":37,"title":"Consumer Library Broker 3.9 Incompatibility"},{"level":3,"limit":9,"offset":54,"title":"Notification Service Authentication"}],"total_lines":62},{"byte_size":109,"path":"fixtures/no-frontmatter.md","sections":[{"level":1,"limit":9,"offset":1,"title":"Document Without Frontmatter"},{"level":2,"limit":4,"offset":3,"title":"First Heading"},{"level":2,"limit":3,"offset":7,"title":"Second Heading"}],"total_lines":9},{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":1,"limit":55,"offset":7,"title":"Nexus Ingestion Pipeline"},{"level":2,"limit":7,"offset":9,"title":"Overview"},{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":6,"offset":32,"title":"Document Collections"},{"level":2,"limit":12,"offset":38,"title":"Deployment"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"},{"level":2,"limit":12,"offset":50,"title":"Troubleshooting"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"},{"level":3,"limit":5,"offset":57,"title":"Store Timeout"}],"total_lines":61},{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}],"summary":{"files_matched":11}}
 --- stderr
 
 11 files matched
@@ -1253,13 +1224,7 @@ exit: 0
 $ mdd -f json find fixtures -t reference
 exit: 0
 --- stdout
-{"byte_size":462,"path":"cross-refs.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Service Dependencies"},{"level":2,"limit":6,"offset":8,"title":"Internal Links"},{"level":2,"limit":5,"offset":14,"title":"External Resources"}],"total_lines":18}
-{"byte_size":289,"path":"links-test.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Links Test Document"},{"level":2,"limit":8,"offset":8,"title":"Standard Links"},{"level":2,"limit":3,"offset":16,"title":"Anchors"}],"total_lines":18}
-{"byte_size":1095,"path":"lrn-multipart.md","sections":[{"level":3,"limit":11,"offset":13,"title":"Cache Client Refactoring: 4.1x Bulk Write Throughput"}],"total_lines":23}
-{"byte_size":211,"path":"lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"}],"total_lines":21}
-{"byte_size":1551,"path":"multipart-lrn.md","sections":[{"level":3,"limit":9,"offset":12,"title":"HTTP Client Bulk Throughput Improvement"},{"level":3,"limit":7,"offset":21,"title":"Thread Pool Utilization"},{"level":3,"limit":9,"offset":54,"title":"Notification Service Authentication"}],"total_lines":62}
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":1,"limit":55,"offset":7,"title":"Nexus Ingestion Pipeline"},{"level":2,"limit":7,"offset":9,"title":"Overview"},{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":6,"offset":32,"title":"Document Collections"},{"level":2,"limit":12,"offset":38,"title":"Deployment"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"},{"level":2,"limit":12,"offset":50,"title":"Troubleshooting"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"},{"level":3,"limit":5,"offset":57,"title":"Store Timeout"}],"total_lines":61}
-{"byte_size":420,"path":"simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":462,"path":"fixtures/cross-refs.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Service Dependencies"},{"level":2,"limit":6,"offset":8,"title":"Internal Links"},{"level":2,"limit":5,"offset":14,"title":"External Resources"}],"total_lines":18},{"byte_size":289,"path":"fixtures/links-test.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Links Test Document"},{"level":2,"limit":8,"offset":8,"title":"Standard Links"},{"level":2,"limit":3,"offset":16,"title":"Anchors"}],"total_lines":18},{"byte_size":1095,"path":"fixtures/lrn-multipart.md","sections":[{"level":3,"limit":11,"offset":13,"title":"Cache Client Refactoring: 4.1x Bulk Write Throughput"}],"total_lines":23},{"byte_size":211,"path":"fixtures/lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"}],"total_lines":21},{"byte_size":1551,"path":"fixtures/multipart-lrn.md","sections":[{"level":3,"limit":9,"offset":12,"title":"HTTP Client Bulk Throughput Improvement"},{"level":3,"limit":7,"offset":21,"title":"Thread Pool Utilization"},{"level":3,"limit":9,"offset":54,"title":"Notification Service Authentication"}],"total_lines":62},{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":1,"limit":55,"offset":7,"title":"Nexus Ingestion Pipeline"},{"level":2,"limit":7,"offset":9,"title":"Overview"},{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":6,"offset":32,"title":"Document Collections"},{"level":2,"limit":12,"offset":38,"title":"Deployment"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"},{"level":2,"limit":12,"offset":50,"title":"Troubleshooting"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"},{"level":3,"limit":5,"offset":57,"title":"Store Timeout"}],"total_lines":61},{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}],"summary":{"files_matched":7}}
 --- stderr
 
 7 files matched
@@ -1304,9 +1269,7 @@ exit: 0
 $ mdd -f json find fixtures --topic testing
 exit: 0
 --- stdout
-{"byte_size":662,"path":"feedback-entry.md","sections":[{"level":1,"limit":27,"offset":6,"title":"Integration Tests Must Use Real Dependencies"},{"level":2,"limit":19,"offset":14,"title":"Examples"},{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32}
-{"byte_size":211,"path":"lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"}],"total_lines":21}
-{"byte_size":420,"path":"simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":662,"path":"fixtures/feedback-entry.md","sections":[{"level":1,"limit":27,"offset":6,"title":"Integration Tests Must Use Real Dependencies"},{"level":2,"limit":19,"offset":14,"title":"Examples"},{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32},{"byte_size":211,"path":"fixtures/lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"}],"total_lines":21},{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}],"summary":{"files_matched":3}}
 --- stderr
 
 3 files matched
@@ -1333,7 +1296,7 @@ exit: 0
 $ mdd -f json find fixtures -H Queue
 exit: 0
 --- stdout
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"}],"total_lines":61}
+{"command":"find","items":[{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"}],"total_lines":61}],"summary":{"files_matched":1}}
 --- stderr
 
 1 files matched
@@ -1361,8 +1324,7 @@ exit: 0
 $ mdd -f json find fixtures --has-table
 exit: 0
 --- stdout
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"}],"total_lines":61}
-{"byte_size":420,"path":"simple.md","sections":[{"level":2,"limit":10,"offset":26,"title":"Section Three"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"}],"total_lines":61},{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":2,"limit":10,"offset":26,"title":"Section Three"}],"total_lines":35}],"summary":{"files_matched":2}}
 --- stderr
 
 2 files matched
@@ -1513,17 +1475,7 @@ exit: 0
 $ mdd -f json find fixtures --newer-than 2000-01-01
 exit: 0
 --- stdout
-{"byte_size":462,"path":"cross-refs.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Service Dependencies"},{"level":2,"limit":6,"offset":8,"title":"Internal Links"},{"level":2,"limit":5,"offset":14,"title":"External Resources"}],"total_lines":18}
-{"byte_size":662,"path":"feedback-entry.md","sections":[{"level":1,"limit":27,"offset":6,"title":"Integration Tests Must Use Real Dependencies"},{"level":2,"limit":19,"offset":14,"title":"Examples"},{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32}
-{"byte_size":289,"path":"links-test.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Links Test Document"},{"level":2,"limit":8,"offset":8,"title":"Standard Links"},{"level":2,"limit":3,"offset":16,"title":"Anchors"}],"total_lines":18}
-{"byte_size":2212,"path":"lrn-agents.md","sections":[{"level":2,"limit":7,"offset":23,"title":"Reading (for agents)"}],"total_lines":29}
-{"byte_size":1095,"path":"lrn-multipart.md","sections":[{"level":3,"limit":11,"offset":13,"title":"Cache Client Refactoring: 4.1x Bulk Write Throughput"}],"total_lines":23}
-{"byte_size":211,"path":"lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"},{"level":3,"limit":3,"offset":19,"title":"Second Entry"}],"total_lines":21}
-{"byte_size":8591,"path":"memory-index.md","sections":[{"level":1,"limit":81,"offset":1,"title":"Agent Memory Index"},{"level":2,"limit":3,"offset":3,"title":"Pre-Task Rules"},{"level":2,"limit":3,"offset":6,"title":"User"},{"level":2,"limit":8,"offset":9,"title":"Feedback"},{"level":2,"limit":15,"offset":17,"title":"Reference — Infrastructure & Ops"},{"level":2,"limit":15,"offset":32,"title":"Reference — Services & Domain"},{"level":2,"limit":7,"offset":47,"title":"Reference — Exports (Export Service)"},{"level":2,"limit":3,"offset":54,"title":"Reference — Shell & Local Dev"},{"level":2,"limit":3,"offset":57,"title":"Reference — Knowledge Management"},{"level":2,"limit":13,"offset":60,"title":"Reference — Tooling"},{"level":2,"limit":3,"offset":73,"title":"Reference — Load Testing"},{"level":2,"limit":3,"offset":76,"title":"Project"},{"level":2,"limit":3,"offset":79,"title":"Domain Knowledge"},{"level":1,"limit":3,"offset":82,"title":"Unimported learnings"}],"total_lines":84}
-{"byte_size":1551,"path":"multipart-lrn.md","sections":[{"level":3,"limit":9,"offset":12,"title":"HTTP Client Bulk Throughput Improvement"},{"level":3,"limit":7,"offset":21,"title":"Thread Pool Utilization"},{"level":3,"limit":8,"offset":37,"title":"Consumer Library Broker 3.9 Incompatibility"},{"level":3,"limit":9,"offset":54,"title":"Notification Service Authentication"}],"total_lines":62}
-{"byte_size":109,"path":"no-frontmatter.md","sections":[{"level":1,"limit":9,"offset":1,"title":"Document Without Frontmatter"},{"level":2,"limit":4,"offset":3,"title":"First Heading"},{"level":2,"limit":3,"offset":7,"title":"Second Heading"}],"total_lines":9}
-{"byte_size":1407,"path":"service-doc.md","sections":[{"level":1,"limit":55,"offset":7,"title":"Nexus Ingestion Pipeline"},{"level":2,"limit":7,"offset":9,"title":"Overview"},{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":6,"offset":32,"title":"Document Collections"},{"level":2,"limit":12,"offset":38,"title":"Deployment"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"},{"level":2,"limit":12,"offset":50,"title":"Troubleshooting"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"},{"level":3,"limit":5,"offset":57,"title":"Store Timeout"}],"total_lines":61}
-{"byte_size":420,"path":"simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}
+{"command":"find","items":[{"byte_size":462,"path":"fixtures/cross-refs.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Service Dependencies"},{"level":2,"limit":6,"offset":8,"title":"Internal Links"},{"level":2,"limit":5,"offset":14,"title":"External Resources"}],"total_lines":18},{"byte_size":662,"path":"fixtures/feedback-entry.md","sections":[{"level":1,"limit":27,"offset":6,"title":"Integration Tests Must Use Real Dependencies"},{"level":2,"limit":19,"offset":14,"title":"Examples"},{"level":3,"limit":11,"offset":16,"title":"Good"},{"level":3,"limit":6,"offset":27,"title":"Bad"}],"total_lines":32},{"byte_size":289,"path":"fixtures/links-test.md","sections":[{"level":1,"limit":13,"offset":6,"title":"Links Test Document"},{"level":2,"limit":8,"offset":8,"title":"Standard Links"},{"level":2,"limit":3,"offset":16,"title":"Anchors"}],"total_lines":18},{"byte_size":2212,"path":"fixtures/lrn-agents.md","sections":[{"level":2,"limit":7,"offset":23,"title":"Reading (for agents)"}],"total_lines":29},{"byte_size":1095,"path":"fixtures/lrn-multipart.md","sections":[{"level":3,"limit":11,"offset":13,"title":"Cache Client Refactoring: 4.1x Bulk Write Throughput"}],"total_lines":23},{"byte_size":211,"path":"fixtures/lrn-two-entries.md","sections":[{"level":3,"limit":4,"offset":9,"title":"First Entry"},{"level":3,"limit":3,"offset":19,"title":"Second Entry"}],"total_lines":21},{"byte_size":8591,"path":"fixtures/memory-index.md","sections":[{"level":1,"limit":81,"offset":1,"title":"Agent Memory Index"},{"level":2,"limit":3,"offset":3,"title":"Pre-Task Rules"},{"level":2,"limit":3,"offset":6,"title":"User"},{"level":2,"limit":8,"offset":9,"title":"Feedback"},{"level":2,"limit":15,"offset":17,"title":"Reference — Infrastructure & Ops"},{"level":2,"limit":15,"offset":32,"title":"Reference — Services & Domain"},{"level":2,"limit":7,"offset":47,"title":"Reference — Exports (Export Service)"},{"level":2,"limit":3,"offset":54,"title":"Reference — Shell & Local Dev"},{"level":2,"limit":3,"offset":57,"title":"Reference — Knowledge Management"},{"level":2,"limit":13,"offset":60,"title":"Reference — Tooling"},{"level":2,"limit":3,"offset":73,"title":"Reference — Load Testing"},{"level":2,"limit":3,"offset":76,"title":"Project"},{"level":2,"limit":3,"offset":79,"title":"Domain Knowledge"},{"level":1,"limit":3,"offset":82,"title":"Unimported learnings"}],"total_lines":84},{"byte_size":1551,"path":"fixtures/multipart-lrn.md","sections":[{"level":3,"limit":9,"offset":12,"title":"HTTP Client Bulk Throughput Improvement"},{"level":3,"limit":7,"offset":21,"title":"Thread Pool Utilization"},{"level":3,"limit":8,"offset":37,"title":"Consumer Library Broker 3.9 Incompatibility"},{"level":3,"limit":9,"offset":54,"title":"Notification Service Authentication"}],"total_lines":62},{"byte_size":109,"path":"fixtures/no-frontmatter.md","sections":[{"level":1,"limit":9,"offset":1,"title":"Document Without Frontmatter"},{"level":2,"limit":4,"offset":3,"title":"First Heading"},{"level":2,"limit":3,"offset":7,"title":"Second Heading"}],"total_lines":9},{"byte_size":1407,"path":"fixtures/service-doc.md","sections":[{"level":1,"limit":55,"offset":7,"title":"Nexus Ingestion Pipeline"},{"level":2,"limit":7,"offset":9,"title":"Overview"},{"level":2,"limit":22,"offset":16,"title":"Architecture"},{"level":3,"limit":9,"offset":23,"title":"Queue Bindings"},{"level":3,"limit":6,"offset":32,"title":"Document Collections"},{"level":2,"limit":12,"offset":38,"title":"Deployment"},{"level":3,"limit":8,"offset":42,"title":"Environment Variables"},{"level":2,"limit":12,"offset":50,"title":"Troubleshooting"},{"level":3,"limit":5,"offset":52,"title":"High Queue Backlog"},{"level":3,"limit":5,"offset":57,"title":"Store Timeout"}],"total_lines":61},{"byte_size":420,"path":"fixtures/simple.md","sections":[{"level":1,"limit":30,"offset":6,"title":"Simple Test Document"},{"level":2,"limit":8,"offset":8,"title":"Section One"},{"level":2,"limit":10,"offset":16,"title":"Section Two"},{"level":2,"limit":10,"offset":26,"title":"Section Three"},{"level":3,"limit":3,"offset":33,"title":"Nested Subsection"}],"total_lines":35}],"summary":{"files_matched":11}}
 --- stderr
 
 11 files matched

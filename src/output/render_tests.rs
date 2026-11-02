@@ -275,6 +275,7 @@ fn find_in_every_format() {
         sec(1, "Only", 1, 3, ContentFeatures::default()),
     );
     let view = FindOutput {
+        root: Path::new("./docs"),
         files: vec![
             FindFile {
                 rel_path: Path::new("a.md"),
@@ -305,11 +306,16 @@ fn find_in_every_format() {
             "",
         ),
         (
-            "{\"byte_size\":1500,\"path\":\"a.md\",\"sections\":[\
-             {\"level\":1,\"limit\":10,\"offset\":1,\"title\":\"Top\"},\
-             {\"level\":2,\"limit\":5,\"offset\":3,\"title\":\"Sub\"}],\"total_lines\":12}\n\
-             {\"byte_size\":10,\"path\":\"d/b.md\",\"sections\":[\
-             {\"level\":1,\"limit\":3,\"offset\":1,\"title\":\"Only\"}],\"total_lines\":3}\n",
+            concat!(
+                r#"{"command":"find","items":["#,
+                r#"{"byte_size":1500,"path":"docs/a.md","sections":["#,
+                r#"{"level":1,"limit":10,"offset":1,"title":"Top"},"#,
+                r#"{"level":2,"limit":5,"offset":3,"title":"Sub"}],"total_lines":12},"#,
+                r#"{"byte_size":10,"path":"docs/d/b.md","sections":["#,
+                r#"{"level":1,"limit":3,"offset":1,"title":"Only"}],"total_lines":3}"#,
+                r#"],"summary":{"files_matched":2}}"#,
+                "\n"
+            ),
             "",
         ),
     );
