@@ -26,7 +26,7 @@ Building from source requires Rust 1.88 or newer.
 
 ## Quick start
 
-Updated: 2026-10-31
+Updated: 2026-11-02
 
 ```bash
 # Inspect the outline, then read the sections you need.
@@ -41,7 +41,7 @@ mdd toc docs/
 mdd find docs/ --has-code bash
 ```
 
-By default, output is human-readable on a terminal and uses an agent-oriented format when piped. Use `--format human`, `--format agent`, or `--format json` to select a format explicitly. See the [command reference](docs/commands.md) for format limitations.
+By default, output is human-readable on a terminal and uses an agent-oriented format when piped. Use `--format human`, `--format agent`, or `--format json` to select a format explicitly. `--format json` prints one `{command, items, summary}` line for every command; see the [JSON output](docs/commands.md#json-output) reference.
 
 ## Commands
 
