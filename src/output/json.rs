@@ -6,8 +6,8 @@ use serde_json::{Value, json};
 use super::text::format_yaml_value;
 use super::view::LINK_KIND;
 use super::{
-    AggOutput, AtOutput, FindOutput, LinksOutput, MapOutput, PartsOutput, SecOutput, StatsOutput,
-    TocDirOutput, TocFileOutput,
+    AggOutput, AtOutput, FindOutput, FmOutput, LinksOutput, MapOutput, PartsOutput, SecOutput,
+    StatsOutput, TocDirOutput, TocFileOutput,
 };
 use crate::parse::Section;
 
@@ -272,6 +272,42 @@ pub fn render_stats(output: &StatsOutput, w: &mut dyn Write) -> io::Result<()> {
         "max_depth": output.max_depth,
     });
     envelope(w, "stats", &[], &summary)
+}
+
+pub fn render_fm(output: &FmOutput, w: &mut dyn Write) -> io::Result<()> {
+    match output {
+        FmOutput::Values { field, values } => {
+            let items: Vec<Value> = values
+                .iter()
+                .map(|value| json!({ "value": value }))
+                .collect();
+            let summary = json!({ "field": field, "unique_values": items.len() });
+            envelope(w, "fm", &items, &summary)
+        }
+        FmOutput::Fields { path, fields } => {
+            let items: Vec<Value> = fields
+                .iter()
+                .map(|(key, val)| json!({ "key": key, "value": yaml_json(val) }))
+                .collect();
+            let summary = json!({
+                "path": arg_path(path, Path::new("")),
+                "fields": items.len(),
+            });
+            envelope(w, "fm", &items, &summary)
+        }
+        FmOutput::Coverage {
+            path,
+            with_frontmatter,
+            files,
+        } => {
+            let summary = json!({
+                "path": arg_path(path, Path::new("")),
+                "files": files,
+                "with_frontmatter": with_frontmatter,
+            });
+            envelope(w, "fm", &[], &summary)
+        }
+    }
 }
 
 /// Frontmatter fields as a JSON object.

@@ -48,7 +48,11 @@ fn list_field_values(
             "no values found for field '{field}'"
         )));
     }
-    output::emit(format, &FmOutput::Values(&values), streams)?;
+    let view = FmOutput::Values {
+        field,
+        values: &values,
+    };
+    output::emit(format, &view, streams)?;
     writeln!(streams.err, "\n{} unique values", values.len()).map_err(MddError::Output)?;
 
     Ok(Outcome::Found)
@@ -84,7 +88,7 @@ fn show_frontmatter(
                 path.display()
             )));
         }
-        output::emit(format, &FmOutput::Fields(fields), streams)?;
+        output::emit(format, &FmOutput::Fields { path, fields }, streams)?;
     } else {
         let scan = query::scan(path, opts)?;
 
@@ -96,15 +100,18 @@ fn show_frontmatter(
                 with_fm += 1;
             }
         }
-        output::emit(
+        let nothing_found = scan.walked == 0;
+        output::emit_report(
             format,
             &FmOutput::Coverage {
+                path,
                 with_frontmatter: with_fm,
                 files: count,
             },
             streams,
+            nothing_found,
         )?;
-        if scan.walked == 0 {
+        if nothing_found {
             return Ok(Outcome::NothingFound(format!(
                 "no Markdown files in {}",
                 path.display()

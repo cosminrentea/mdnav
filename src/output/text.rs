@@ -1,4 +1,4 @@
-//! Plain text reports. Their commands ignore `-f`, so every format prints this.
+//! Plain text reports of map, stats and fm: the human and agent formats print these.
 
 use std::io::{self, Write};
 
@@ -137,12 +137,12 @@ pub(super) fn format_yaml_value(val: &serde_norway::Value) -> String {
 
 pub fn render_fm(output: &FmOutput, w: &mut dyn Write) -> io::Result<()> {
     match output {
-        FmOutput::Values(values) => {
+        FmOutput::Values { values, .. } => {
             for val in *values {
                 writeln!(w, "{val}")?;
             }
         }
-        FmOutput::Fields(fields) => {
+        FmOutput::Fields { fields, .. } => {
             for (key, val) in fields {
                 writeln!(w, "{}: {}", key, format_yaml_value(val))?;
             }
@@ -150,6 +150,7 @@ pub fn render_fm(output: &FmOutput, w: &mut dyn Write) -> io::Result<()> {
         FmOutput::Coverage {
             with_frontmatter,
             files,
+            ..
         } => {
             writeln!(
                 w,

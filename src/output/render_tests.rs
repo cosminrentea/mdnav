@@ -72,11 +72,6 @@ fn assert_renders(view: &dyn Render, human: Expected<'_>, agent: Expected<'_>, j
     }
 }
 
-/// For views whose commands ignore `-f`: all three formats print `expected`.
-fn assert_same_in_all_formats(view: &dyn Render, expected: &str) {
-    assert_renders(view, (expected, ""), (expected, ""), (expected, ""));
-}
-
 // -- toc <file> --
 
 #[test]
@@ -648,13 +643,31 @@ fn stats_without_types_omits_the_type_line() {
     );
 }
 
-// -- fm: one text for every format --
+// -- fm --
 
 #[test]
-fn fm_prints_the_same_text_in_every_format() {
+fn fm_values_in_every_format() {
     let values: BTreeSet<String> = ["b", "a"].iter().map(|v| (*v).to_owned()).collect();
-    assert_same_in_all_formats(&FmOutput::Values(&values), "a\nb\n");
+    assert_renders(
+        &FmOutput::Values {
+            field: "type",
+            values: &values,
+        },
+        ("a\nb\n", ""),
+        ("a\nb\n", ""),
+        (
+            concat!(
+                r#"{"command":"fm","items":[{"value":"a"},{"value":"b"}],"#,
+                r#""summary":{"field":"type","unique_values":2}}"#,
+                "\n"
+            ),
+            "",
+        ),
+    );
+}
 
+#[test]
+fn fm_fields_in_every_format() {
     let (topic, count, tags) = (
         serde_norway::Value::String("x".to_owned()),
         serde_norway::Value::Number(3.into()),
@@ -663,28 +676,62 @@ fn fm_prints_the_same_text_in_every_format() {
             serde_norway::Value::Null,
         ]),
     );
-    assert_same_in_all_formats(
-        &FmOutput::Fields(vec![("topic", &topic), ("count", &count), ("tags", &tags)]),
-        "topic: x\ncount: 3\ntags: [true, null]\n",
-    );
-
-    assert_same_in_all_formats(
-        &FmOutput::Coverage {
-            with_frontmatter: 3,
-            files: 4,
-        },
-        "3/4 files have frontmatter (75%)\n",
-    );
-    assert_same_in_all_formats(
-        &FmOutput::Coverage {
-            with_frontmatter: 0,
-            files: 0,
-        },
-        "0/0 files have frontmatter (0%)\n",
+    let view = FmOutput::Fields {
+        path: Path::new("./docs/a.md"),
+        fields: vec![("topic", &topic), ("count", &count), ("tags", &tags)],
+    };
+    let text = "topic: x\ncount: 3\ntags: [true, null]\n";
+    assert_renders(
+        &view,
+        (text, ""),
+        (text, ""),
+        (
+            concat!(
+                r#"{"command":"fm","items":["#,
+                r#"{"key":"topic","value":"x"},{"key":"count","value":3},{"key":"tags","value":[true,null]}"#,
+                r#"],"summary":{"fields":3,"path":"docs/a.md"}}"#,
+                "\n"
+            ),
+            "",
+        ),
     );
 }
 
-// -- helpers --
+#[test]
+fn fm_coverage_in_every_format() {
+    let view = FmOutput::Coverage {
+        path: Path::new("./docs"),
+        with_frontmatter: 3,
+        files: 4,
+    };
+    let text = "3/4 files have frontmatter (75%)\n";
+    assert_renders(
+        &view,
+        (text, ""),
+        (text, ""),
+        (
+            concat!(
+                r#"{"command":"fm","items":[],"summary":{"files":4,"path":"docs","with_frontmatter":3}}"#,
+                "\n"
+            ),
+            "",
+        ),
+    );
+
+    let none = FmOutput::Coverage {
+        path: Path::new("."),
+        with_frontmatter: 0,
+        files: 0,
+    };
+    assert_eq!(
+        render(&none, OutputFormat::Agent).0,
+        "0/0 files have frontmatter (0%)\n"
+    );
+    assert_eq!(
+        render(&none, OutputFormat::Json).0,
+        "{\"command\":\"fm\",\"items\":[],\"summary\":{\"files\":0,\"path\":\".\",\"with_frontmatter\":0}}\n"
+    );
+}
 
 #[test]
 fn format_signature_of_each_flag_alone() {

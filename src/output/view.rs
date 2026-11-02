@@ -7,23 +7,6 @@ use std::path::{Path, PathBuf};
 use super::{Render, Streams, agent, human, json, text};
 use crate::parse::Section;
 
-/// Implements [`Render`] for a view whose commands ignore `-f`: every format prints the same text.
-macro_rules! impl_render_as_text {
-    ($view:ty, $render:path) => {
-        impl Render for $view {
-            fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
-                $render(self, s.out)
-            }
-            fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
-                $render(self, s.out)
-            }
-            fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
-                $render(self, s.out)
-            }
-        }
-    };
-}
-
 // -- TOC output types --
 
 pub struct TocFileOutput<'a> {
@@ -210,11 +193,23 @@ pub struct StatsOutput<'a> {
 
 pub enum FmOutput<'a> {
     /// `fm --list-values`: the distinct values of one field.
-    Values(&'a BTreeSet<String>),
+    Values {
+        field: &'a str,
+        values: &'a BTreeSet<String>,
+    },
     /// `fm <file>`: every frontmatter field in document order.
-    Fields(Vec<(&'a str, &'a serde_norway::Value)>),
+    Fields {
+        /// The file as typed on the command line.
+        path: &'a Path,
+        fields: Vec<(&'a str, &'a serde_norway::Value)>,
+    },
     /// `fm <dir>`: how many Markdown files have frontmatter.
-    Coverage { with_frontmatter: u32, files: u32 },
+    Coverage {
+        /// The directory as typed on the command line.
+        path: &'a Path,
+        with_frontmatter: u32,
+        files: u32,
+    },
 }
 
 // -- SEC output types --
@@ -337,7 +332,17 @@ impl Render for StatsOutput<'_> {
         json::render_stats(self, s.out)
     }
 }
-impl_render_as_text!(FmOutput<'_>, text::render_fm);
+impl Render for FmOutput<'_> {
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        text::render_fm(self, s.out)
+    }
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        text::render_fm(self, s.out)
+    }
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_fm(self, s.out)
+    }
+}
 
 impl Render for SecOutput<'_> {
     fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
