@@ -96,6 +96,19 @@ pub struct PartsOutput<'a> {
     pub entries: Vec<PartsEntry<'a>>,
 }
 
+// -- AGG output types --
+
+/// A section with its content and the file it came from.
+pub struct AggSection<'a> {
+    pub rel_path: &'a Path,
+    pub section: &'a Section,
+    pub content: String,
+}
+
+pub struct AggOutput<'a> {
+    pub sections: Vec<AggSection<'a>>,
+}
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -176,6 +189,18 @@ impl Render for PartsOutput<'_> {
     }
     fn json(&self, w: &mut dyn Write) -> io::Result<()> {
         json::render_parts(self, w)
+    }
+}
+
+impl Render for AggOutput<'_> {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+        human::render_agg(self, w)
+    }
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_agg(self, w)
+    }
+    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+        json::render_agg(self, w)
     }
 }
 

@@ -2,8 +2,8 @@ use std::io::{self, Write};
 
 use super::view::LINK_KIND;
 use super::{
-    AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput,
-    fmt_size, format_signature, headings_suffix,
+    AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
+    TocFileOutput, fmt_size, format_signature, headings_suffix,
 };
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -137,6 +137,29 @@ pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
             e.frontmatter,
             headings_suffix(&e.headings),
         )?;
+    }
+    Ok(())
+}
+
+pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
+    for m in &output.sections {
+        let sig = format_signature(&m.section.features);
+        let sig_suffix = if sig.is_empty() {
+            String::new()
+        } else {
+            format!(" {sig}")
+        };
+        writeln!(
+            w,
+            "[{}:{},{}] {} {}{}",
+            m.rel_path.display(),
+            m.section.offset,
+            m.section.limit,
+            "#".repeat(m.section.level as usize),
+            m.section.title,
+            sig_suffix,
+        )?;
+        writeln!(w, "{}\n", m.content)?;
     }
     Ok(())
 }

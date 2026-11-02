@@ -4,7 +4,8 @@ use serde_json::{Value, json};
 
 use super::view::LINK_KIND;
 use super::{
-    AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput,
+    AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
+    TocFileOutput,
 };
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -176,5 +177,23 @@ pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
             })
         )?;
     }
+    Ok(())
+}
+
+pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
+    let sections: Vec<Value> = output
+        .sections
+        .iter()
+        .map(|m| {
+            json!({
+                "path": m.rel_path.display().to_string(),
+                "title": m.section.title,
+                "offset": m.section.offset,
+                "limit": m.section.limit,
+                "content": m.content,
+            })
+        })
+        .collect();
+    writeln!(w, "{:#}", Value::Array(sections))?;
     Ok(())
 }

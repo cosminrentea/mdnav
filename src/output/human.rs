@@ -3,7 +3,7 @@ use std::io::{self, Write};
 use owo_colors::OwoColorize;
 
 use super::{
-    AtOutput, FindOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
+    AggOutput, AtOutput, FindOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
     headings_suffix,
 };
 
@@ -103,6 +103,25 @@ pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
             e.frontmatter,
             headings_suffix(&e.headings),
         )?;
+    }
+    Ok(())
+}
+
+pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
+    for m in &output.sections {
+        writeln!(
+            w,
+            "{} {}",
+            format!(
+                "[{}:{},{}]",
+                m.rel_path.display(),
+                m.section.offset,
+                m.section.limit
+            )
+            .dimmed(),
+            m.section.title.bold(),
+        )?;
+        writeln!(w, "{}\n", m.content)?;
     }
     Ok(())
 }

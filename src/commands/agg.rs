@@ -1,24 +1,11 @@
 use std::io::Write;
-use std::path::PathBuf;
 use std::time::SystemTime;
 
 use super::Outcome;
 use crate::cli::{AggArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::format_signature;
+use crate::output::{self, AggOutput, AggSection};
 use crate::query::{self, Options};
-
-/// A matched section ready for output, carrying its content and provenance.
-struct AggMatch {
-    rel_path: PathBuf,
-    title: String,
-    level: u8,
-    offset: usize,
-    limit: usize,
-    content: String,
-    signature: String,
-    mtime: SystemTime,
-}
 
 pub fn run(
     args: &AggArgs,
@@ -36,7 +23,7 @@ pub fn run(
     let parsed = query::scan(dir, opts)?.parsed;
 
     // Collect all matching sections with their content
-    let mut matches: Vec<AggMatch> = Vec::new();
+    let mut matches: Vec<(SystemTime, AggSection)> = Vec::new();
 
     for (file_path, md) in &parsed {
         let lines: Vec<&str> = md.source.lines().collect();
@@ -52,19 +39,14 @@ pub fn run(
                     continue;
                 }
 
-                let content = section.slice(&lines);
-                let signature = format_signature(&section.features);
-
-                matches.push(AggMatch {
-                    rel_path: rel_path.to_path_buf(),
-                    title: section.title.clone(),
-                    level: section.level,
-                    offset: section.offset,
-                    limit: section.limit,
-                    content,
-                    signature,
-                    mtime: md.mtime,
-                });
+                matches.push((
+                    md.mtime,
+                    AggSection {
+                        rel_path,
+                        section,
+                        content: section.slice(&lines),
+                    },
+                ));
             }
         }
     }
@@ -76,79 +58,31 @@ pub fn run(
     }
 
     // Sort: freshest files first, then shorter sections first (more focused)
-    matches.sort_by(|a, b| b.mtime.cmp(&a.mtime).then_with(|| a.limit.cmp(&b.limit)));
+    matches.sort_by(|a, b| {
+        b.0.cmp(&a.0)
+            .then_with(|| a.1.section.limit.cmp(&b.1.section.limit))
+    });
 
-    // Emit sections until budget exhausted
+    // Keep sections until budget exhausted
     let mut lines_used = 0usize;
-    let mut emitted = 0usize;
-
-    match format {
-        crate::cli::OutputFormat::Json => {
-            let mut json_sections: Vec<serde_json::Value> = Vec::new();
-            for m in &matches {
-                if lines_used + m.limit > budget && emitted > 0 {
-                    break;
-                }
-                json_sections.push(serde_json::json!({
-                    "path": m.rel_path.display().to_string(),
-                    "title": m.title,
-                    "offset": m.offset,
-                    "limit": m.limit,
-                    "content": m.content,
-                }));
-                lines_used += m.limit;
-                emitted += 1;
-            }
-            writeln!(out, "{:#}", serde_json::Value::Array(json_sections))?;
+    let mut sections: Vec<AggSection> = Vec::new();
+    let mut rest = matches.into_iter().map(|(_, m)| m).peekable();
+    while let Some(m) = rest.peek() {
+        if lines_used + m.section.limit > budget && !sections.is_empty() {
+            break;
         }
-        crate::cli::OutputFormat::Agent => {
-            for m in &matches {
-                if lines_used + m.limit > budget && emitted > 0 {
-                    break;
-                }
-                let sig_suffix = if m.signature.is_empty() {
-                    String::new()
-                } else {
-                    format!(" {}", m.signature)
-                };
-                writeln!(
-                    out,
-                    "[{}:{},{}] {} {}{}",
-                    m.rel_path.display(),
-                    m.offset,
-                    m.limit,
-                    "#".repeat(m.level as usize),
-                    m.title,
-                    sig_suffix,
-                )?;
-                writeln!(out, "{}\n", m.content)?;
-                lines_used += m.limit;
-                emitted += 1;
-            }
-        }
-        crate::cli::OutputFormat::Human => {
-            use owo_colors::OwoColorize;
-            for m in &matches {
-                if lines_used + m.limit > budget && emitted > 0 {
-                    break;
-                }
-                writeln!(
-                    out,
-                    "{} {}",
-                    format!("[{}:{},{}]", m.rel_path.display(), m.offset, m.limit).dimmed(),
-                    m.title.bold(),
-                )?;
-                writeln!(out, "{}\n", m.content)?;
-                lines_used += m.limit;
-                emitted += 1;
-            }
-        }
+        lines_used += m.section.limit;
+        sections.extend(rest.next());
     }
+    let emitted = sections.len();
+
+    output::emit(format, &AggOutput { sections }, out)?;
 
     // Truncation notice
-    let remaining = matches.len() - emitted;
+    let (remaining, remaining_lines) = rest.fold((0usize, 0usize), |(n, lines), m| {
+        (n + 1, lines + m.section.limit)
+    });
     if remaining > 0 {
-        let remaining_lines: usize = matches[emitted..].iter().map(|m| m.limit).sum();
         eprintln!("--- ({remaining} more sections, {remaining_lines} lines truncated) ---");
     }
 

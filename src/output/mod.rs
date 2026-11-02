@@ -9,8 +9,8 @@ use crate::parse::{ContentFeatures, Section};
 use std::io::{self, IsTerminal, Write};
 
 pub use view::{
-    AtOutput, FindFile, FindOutput, LinkRow, LinkStatus, LinksOutput, PartsEntry, PartsOutput,
-    SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput,
+    AggOutput, AggSection, AtOutput, FindFile, FindOutput, LinkRow, LinkStatus, LinksOutput,
+    PartsEntry, PartsOutput, SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput,
 };
 
 /// A command's output as typed data. Each output format renders it to the writer.
