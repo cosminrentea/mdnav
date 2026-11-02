@@ -233,6 +233,33 @@ const CASES: &[&str] = &[
     r"stats --help",
 ];
 
+/// `-f json` cases outside the snapshots: the same paths spelled with `./`, as `.` and as absolute
+/// paths (`{tmp}` is the working directory), and a directory without Markdown files.
+const JSON_PATH_CASES: &[&str] = &[
+    r"toc ./fixtures",
+    r"toc .",
+    r"toc {tmp}/fixtures",
+    r"toc ./fixtures/service-doc.md",
+    r"toc edge12/empty",
+    r"sec ./fixtures/service-doc.md Overview",
+    r"at ./fixtures/service-doc.md 10",
+    r"map ./fixtures",
+    r"map .",
+    r"map {tmp}/fixtures",
+    r"find ./edge -t reference",
+    r"find {tmp}/edge",
+    r"fm ./fixtures",
+    r"fm ./fixtures/service-doc.md",
+    r"fm {tmp}/fixtures --list-values type",
+    r"links ./fixtures --check",
+    r"links ./fixtures/links-test.md",
+    r"links {tmp}/fixtures --broken",
+    r"agg ./fixtures -t reference",
+    r"parts ./edge/multi.md",
+    r"stats ./fixtures",
+    r"stats {tmp}/fixtures",
+];
+
 /// Copy a tree and give every file the same mtime.
 fn copy_tree(from: &Path, to: &Path, mtime: SystemTime) {
     std::fs::create_dir_all(to).unwrap();
@@ -338,6 +365,95 @@ fn render(group: &str) -> String {
     }
     assert!(!blocks.is_empty(), "no cases for group {group}");
     blocks.join("\n")
+}
+
+/// Every string under a key `path`, at any depth.
+fn collect_paths(value: &serde_json::Value, out: &mut Vec<String>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (key, val) in map {
+                match val {
+                    serde_json::Value::String(s) if key == "path" => out.push(s.clone()),
+                    other => collect_paths(other, out),
+                }
+            }
+        }
+        serde_json::Value::Array(items) => items.iter().for_each(|v| collect_paths(v, out)),
+        _ => {}
+    }
+}
+
+/// `stdout` is one line holding an object with exactly `command`, `items` and `summary`;
+/// returns the `path` values in it.
+fn check_envelope(stdout: &str, command: &str, case: &str) -> Vec<String> {
+    assert!(
+        stdout.ends_with('\n') && !stdout[..stdout.len() - 1].contains('\n'),
+        "{case}: not exactly one line: {stdout:?}"
+    );
+    let doc: serde_json::Value = serde_json::from_str(stdout).unwrap();
+    let object = doc
+        .as_object()
+        .unwrap_or_else(|| panic!("{case}: not an object"));
+    let mut keys: Vec<&str> = object.keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["command", "items", "summary"], "{case}");
+    assert_eq!(object["command"], command, "{case}");
+    assert!(object["items"].is_array(), "{case}: items is not an array");
+    assert!(
+        object["summary"].is_object(),
+        "{case}: summary is not an object"
+    );
+    let mut paths = Vec::new();
+    collect_paths(&doc, &mut paths);
+    paths
+}
+
+#[test]
+fn json_prints_one_envelope_or_nothing_and_every_path_resolves() {
+    let tmp = workdir();
+    let root = tmp.path().to_str().unwrap();
+    let cases = CASES
+        .iter()
+        .map(|c| (*c).to_owned())
+        .chain(JSON_PATH_CASES.iter().map(|c| c.replace("{tmp}", root)));
+    let (mut envelopes, mut empty, mut paths_checked) = (0, 0, 0);
+    for case in cases {
+        let args = split_args(&case);
+        let group = group_of(&args);
+        if matches!(group, "help" | "global") || args.iter().any(|a| a == "-h" || a == "--help") {
+            continue;
+        }
+        let out = Command::new(env!("CARGO_BIN_EXE_mdd"))
+            .current_dir(tmp.path())
+            .args(["-f", "json"])
+            .args(&args)
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8(out.stdout).unwrap();
+        let code = out.status.code().unwrap();
+        // Nothing found and errors print nothing; a broken link still prints the report.
+        let prints = match code {
+            0 => true,
+            1 => group == "links" && !stdout.is_empty(),
+            _ => false,
+        };
+        if !prints {
+            assert_eq!(stdout, "", "{case}: exit {code} must print nothing");
+            empty += 1;
+            continue;
+        }
+        envelopes += 1;
+        for path in check_envelope(&stdout, group, &case) {
+            assert!(!path.starts_with("./"), "{case}: {path}");
+            assert!(
+                tmp.path().join(&path).exists(),
+                "{case}: {path} does not resolve"
+            );
+            paths_checked += 1;
+        }
+    }
+    assert!(envelopes > 100 && empty > 10 && paths_checked > 100);
 }
 
 macro_rules! matrix_tests {
