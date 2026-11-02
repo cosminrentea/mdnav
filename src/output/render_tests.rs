@@ -327,11 +327,15 @@ fn find_in_every_format() {
 fn links_in_every_format_human_prints_like_agent() {
     let row = |file: &'static str, line, target, status| LinkRow {
         file: Path::new(file),
+        rel: Path::new(file),
         line,
         target,
         status,
     };
     let view = LinksOutput {
+        root: Path::new("./docs"),
+        total: 9,
+        broken: Some(1),
         rows: vec![
             row("a.md", 3, "b.md", LinkStatus::Ok),
             row("a.md", 5, "http://x", LinkStatus::External),
@@ -348,10 +352,15 @@ fn links_in_every_format_human_prints_like_agent() {
         (text, ""),
         (text, ""),
         (
-            "{\"file\":\"a.md\",\"kind\":\"Markdown\",\"line\":3,\"status\":\"OK\",\"target\":\"b.md\"}\n\
-             {\"file\":\"a.md\",\"kind\":\"Markdown\",\"line\":5,\"status\":\"External\",\"target\":\"http://x\"}\n\
-             {\"file\":\"c.md\",\"kind\":\"Markdown\",\"line\":1,\"status\":\"BROKEN\",\"target\":\"gone.md\"}\n\
-             {\"file\":\"c.md\",\"kind\":\"Markdown\",\"line\":2,\"status\":\"\",\"target\":\"z.md\"}\n",
+            concat!(
+                r#"{"command":"links","items":["#,
+                r#"{"kind":"Markdown","line":3,"path":"docs/a.md","status":"OK","target":"b.md"},"#,
+                r#"{"kind":"Markdown","line":5,"path":"docs/a.md","status":"External","target":"http://x"},"#,
+                r#"{"kind":"Markdown","line":1,"path":"docs/c.md","status":"BROKEN","target":"gone.md"},"#,
+                r#"{"kind":"Markdown","line":2,"path":"docs/c.md","status":"","target":"z.md"}"#,
+                r#"],"summary":{"broken":1,"total":9}}"#,
+                "\n"
+            ),
             "",
         ),
     );
@@ -707,4 +716,46 @@ fn headings_suffix_is_empty_without_headings_and_lists_levels_when_nested() {
     );
     assert_eq!(headings_suffix(&[&a]), " {# A}");
     assert_eq!(headings_suffix(&[&a, &b, &c]), " {# A, ## B, ### C}");
+}
+
+#[test]
+fn links_of_a_file_argument_use_the_argument_as_path_and_report_unchecked_as_null() {
+    let view = LinksOutput {
+        root: Path::new("./docs/a.md"),
+        total: 1,
+        broken: None,
+        rows: vec![LinkRow {
+            file: Path::new("a.md"),
+            rel: Path::new(""),
+            line: 4,
+            target: "b.md",
+            status: LinkStatus::Unchecked,
+        }],
+    };
+    assert_eq!(
+        render(&view, OutputFormat::Json),
+        (
+            concat!(
+                r#"{"command":"links","items":[{"kind":"Markdown","line":4,"path":"docs/a.md","status":"","target":"b.md"}],"#,
+                r#""summary":{"broken":null,"total":1}}"#,
+                "\n"
+            )
+            .to_owned(),
+            String::new()
+        )
+    );
+}
+
+#[test]
+fn links_without_rows_still_print_the_envelope() {
+    let view = LinksOutput {
+        root: Path::new("d"),
+        total: 0,
+        broken: None,
+        rows: Vec::new(),
+    };
+    assert_eq!(
+        render(&view, OutputFormat::Json).0,
+        "{\"command\":\"links\",\"items\":[],\"summary\":{\"broken\":null,\"total\":0}}\n"
+    );
 }

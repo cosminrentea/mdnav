@@ -683,6 +683,13 @@ fn links_json_format() {
         .args(["-f", "json", "links", "tests/fixtures/cross-refs.md"])
         .assert()
         .success()
+        .stdout(predicate::str::starts_with(
+            "{\"command\":\"links\",\"items\":[",
+        ))
+        .stdout(predicate::str::contains(
+            "\"path\":\"tests/fixtures/cross-refs.md\"",
+        ))
+        .stdout(predicate::str::contains("\"broken\":null"))
         .stdout(predicate::str::contains("\"kind\""))
         .stdout(predicate::str::contains("\"target\""))
         .stdout(predicate::str::contains("\"line\""));

@@ -86,14 +86,23 @@ impl LinkStatus {
 }
 
 pub struct LinkRow<'a> {
+    /// The file name or the path below the directory argument, as the agent format shows it.
     pub file: &'a Path,
+    /// The file below the argument: empty when the argument is the file itself.
+    pub rel: &'a Path,
     pub line: usize,
     pub target: &'a str,
     pub status: LinkStatus,
 }
 
 pub struct LinksOutput<'a> {
+    /// The file or directory as typed on the command line.
+    pub root: &'a Path,
     pub rows: Vec<LinkRow<'a>>,
+    /// Every link found, whether or not it is in `rows`.
+    pub total: usize,
+    /// How many local targets do not exist; `None` when the links were not checked.
+    pub broken: Option<usize>,
 }
 
 /// Every link is a Markdown link.

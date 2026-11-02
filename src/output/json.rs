@@ -142,20 +142,24 @@ pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
 }
 
 pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {
-    for row in &output.rows {
-        writeln!(
-            w,
-            "{}",
+    let items: Vec<Value> = output
+        .rows
+        .iter()
+        .map(|row| {
             json!({
-                "file": row.file.display().to_string(),
+                "path": arg_path(output.root, row.rel),
                 "line": row.line,
                 "target": row.target,
                 "kind": LINK_KIND,
                 "status": row.status.as_str(),
             })
-        )?;
-    }
-    Ok(())
+        })
+        .collect();
+    let summary = json!({
+        "total": output.total,
+        "broken": output.broken,
+    });
+    envelope(w, "links", &items, &summary)
 }
 
 pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {

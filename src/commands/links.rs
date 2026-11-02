@@ -25,27 +25,28 @@ pub fn run(
 
     let check = check || broken;
 
-    let all_links: Vec<(PathBuf, Vec<Link>)> = if path.is_dir() {
+    // (name shown by the agent format, path below the argument, links)
+    let all_links: Vec<(PathBuf, PathBuf, Vec<Link>)> = if path.is_dir() {
         query::scan(path, opts)?
             .parsed
             .into_iter()
             .filter(|(_, md)| !md.links.is_empty())
             .map(|(p, md)| {
                 let rel = p.strip_prefix(path).unwrap_or(&p).to_path_buf();
-                (rel, md.links)
+                (rel.clone(), rel, md.links)
             })
             .collect()
     } else {
         let md = query::parse_checked(path, opts)?;
         let rel = path.file_name().map_or_else(|| path.clone(), PathBuf::from);
-        vec![(rel, md.links)]
+        vec![(rel, PathBuf::new(), md.links)]
     };
 
     let mut total = 0usize;
     let mut broken_count = 0usize;
     let mut rows: Vec<LinkRow> = Vec::new();
 
-    for (rel_path, links) in &all_links {
+    for (shown, rel_path, links) in &all_links {
         for link in links {
             total += 1;
             let status = if check {
@@ -69,7 +70,8 @@ pub fn run(
             }
 
             rows.push(LinkRow {
-                file: rel_path,
+                file: shown,
+                rel: rel_path,
                 line: link.line,
                 target: &link.target,
                 status,
@@ -77,7 +79,13 @@ pub fn run(
         }
     }
 
-    output::emit(format, &LinksOutput { rows }, streams)?;
+    let view = LinksOutput {
+        root: path,
+        rows,
+        total,
+        broken: check.then_some(broken_count),
+    };
+    output::emit(format, &view, streams)?;
 
     if check {
         writeln!(streams.err, "\n{total} links total, {broken_count} broken")
