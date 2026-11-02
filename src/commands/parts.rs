@@ -3,6 +3,7 @@ use std::io::Write;
 use super::Outcome;
 use crate::cli::{OutputFormat, PartsArgs};
 use crate::error::{MddError, Result};
+use crate::output::{self, PartsEntry, PartsOutput};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
@@ -34,7 +35,7 @@ pub fn run(
         |n| n.to_string_lossy().to_string(),
     );
 
-    let mut shown = 0usize;
+    let mut entries: Vec<PartsEntry> = Vec::new();
 
     for (i, entry) in md.entries.iter().enumerate() {
         // Apply filter if specified
@@ -50,11 +51,8 @@ pub fn run(
             }
         }
 
-        shown += 1;
-        let entry_limit = entry.end_offset.saturating_sub(entry.offset) + 1;
-
         // Collect frontmatter summary
-        let fm_summary = entry
+        let frontmatter = entry
             .frontmatter
             .as_ref()
             .map(|fm| {
@@ -73,70 +71,25 @@ pub fn run(
             })
             .unwrap_or_default();
 
-        // Collect heading names from this entry's sections
-        let headings_str = entry
-            .sections
-            .iter()
-            .take(3)
-            .map(|s| format!("{} {}", "#".repeat(s.level as usize), s.title))
-            .collect::<Vec<_>>()
-            .join(", ");
-
-        match format {
-            crate::cli::OutputFormat::Json => {
-                let headings: Vec<&str> = entry
-                    .sections
-                    .iter()
-                    .take(3)
-                    .map(|s| s.title.as_str())
-                    .collect();
-                writeln!(
-                    out,
-                    "{}",
-                    serde_json::json!({
-                        "index": i + 1,
-                        "offset": entry.offset,
-                        "limit": entry_limit,
-                        "frontmatter": fm_summary,
-                        "headings": headings,
-                    })
-                )?;
-            }
-            crate::cli::OutputFormat::Agent => {
-                let heading_suffix = if headings_str.is_empty() {
-                    String::new()
-                } else {
-                    format!(" {{{headings_str}}}")
-                };
-                writeln!(
-                    out,
-                    "[{}:{},{}] Entry {}: {}{}",
-                    rel_path,
-                    entry.offset,
-                    entry_limit,
-                    i + 1,
-                    fm_summary,
-                    heading_suffix,
-                )?;
-            }
-            crate::cli::OutputFormat::Human => {
-                use owo_colors::OwoColorize;
-                let heading_suffix = if headings_str.is_empty() {
-                    String::new()
-                } else {
-                    format!(" {{{headings_str}}}")
-                };
-                writeln!(
-                    out,
-                    "{} {} {}{}",
-                    format!("Entry {}", i + 1).bold(),
-                    format!("(offset={}, limit={})", entry.offset, entry_limit).dimmed(),
-                    fm_summary,
-                    heading_suffix,
-                )?;
-            }
-        }
+        entries.push(PartsEntry {
+            index: i + 1,
+            offset: entry.offset,
+            limit: entry.end_offset.saturating_sub(entry.offset) + 1,
+            frontmatter,
+            // The first three headings of this entry
+            headings: entry.sections.iter().take(3).collect(),
+        });
     }
+
+    let shown = entries.len();
+    output::emit(
+        format,
+        &PartsOutput {
+            file: rel_path,
+            entries,
+        },
+        out,
+    )?;
 
     if shown == 0 {
         return Ok(Outcome::NothingFound(format!(

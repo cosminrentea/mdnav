@@ -2,7 +2,10 @@ use std::io::{self, Write};
 
 use owo_colors::OwoColorize;
 
-use super::{AtOutput, FindOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size};
+use super::{
+    AtOutput, FindOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
+    headings_suffix,
+};
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     for section in &output.sections {
@@ -86,6 +89,20 @@ pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
                 format!("(offset={}, limit={})", s.offset, s.limit).dimmed(),
             )?;
         }
+    }
+    Ok(())
+}
+
+pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
+    for e in &output.entries {
+        writeln!(
+            w,
+            "{} {} {}{}",
+            format!("Entry {}", e.index).bold(),
+            format!("(offset={}, limit={})", e.offset, e.limit).dimmed(),
+            e.frontmatter,
+            headings_suffix(&e.headings),
+        )?;
     }
     Ok(())
 }

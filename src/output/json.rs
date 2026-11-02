@@ -3,7 +3,9 @@ use std::io::{self, Write};
 use serde_json::{Value, json};
 
 use super::view::LINK_KIND;
-use super::{AtOutput, FindOutput, LinksOutput, SecOutput, TocDirOutput, TocFileOutput};
+use super::{
+    AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput,
+};
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     let sections: Vec<Value> = output
@@ -153,6 +155,24 @@ pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {
                 "target": row.target,
                 "kind": LINK_KIND,
                 "status": row.status.as_str(),
+            })
+        )?;
+    }
+    Ok(())
+}
+
+pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
+    for e in &output.entries {
+        let headings: Vec<&str> = e.headings.iter().map(|s| s.title.as_str()).collect();
+        writeln!(
+            w,
+            "{}",
+            json!({
+                "index": e.index,
+                "offset": e.offset,
+                "limit": e.limit,
+                "frontmatter": e.frontmatter,
+                "headings": headings,
             })
         )?;
     }

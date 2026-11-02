@@ -2,8 +2,8 @@ use std::io::{self, Write};
 
 use super::view::LINK_KIND;
 use super::{
-    AtOutput, FindOutput, LinksOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
-    format_signature,
+    AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput,
+    fmt_size, format_signature, headings_suffix,
 };
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -120,6 +120,22 @@ pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {
             row.target,
             LINK_KIND,
             status_suffix,
+        )?;
+    }
+    Ok(())
+}
+
+pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
+    for e in &output.entries {
+        writeln!(
+            w,
+            "[{}:{},{}] Entry {}: {}{}",
+            output.file,
+            e.offset,
+            e.limit,
+            e.index,
+            e.frontmatter,
+            headings_suffix(&e.headings),
         )?;
     }
     Ok(())

@@ -77,6 +77,25 @@ pub struct LinksOutput<'a> {
 /// Every link is a Markdown link.
 pub(super) const LINK_KIND: &str = "Markdown";
 
+// -- PARTS output types --
+
+pub struct PartsEntry<'a> {
+    /// 1-based position of the entry in the file.
+    pub index: usize,
+    pub offset: usize,
+    pub limit: usize,
+    /// `key=value` pairs of the entry's frontmatter, comma separated.
+    pub frontmatter: String,
+    /// The entry's first headings.
+    pub headings: Vec<&'a Section>,
+}
+
+pub struct PartsOutput<'a> {
+    /// File name shown by the agent format.
+    pub file: String,
+    pub entries: Vec<PartsEntry<'a>>,
+}
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -145,6 +164,18 @@ impl Render for LinksOutput<'_> {
     }
     fn json(&self, w: &mut dyn Write) -> io::Result<()> {
         json::render_links(self, w)
+    }
+}
+
+impl Render for PartsOutput<'_> {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+        human::render_parts(self, w)
+    }
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_parts(self, w)
+    }
+    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+        json::render_parts(self, w)
     }
 }
 

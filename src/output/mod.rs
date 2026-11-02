@@ -5,12 +5,12 @@ mod view;
 
 use crate::cli::OutputFormat;
 use crate::error::Result;
-use crate::parse::ContentFeatures;
+use crate::parse::{ContentFeatures, Section};
 use std::io::{self, IsTerminal, Write};
 
 pub use view::{
-    AtOutput, FindFile, FindOutput, LinkRow, LinkStatus, LinksOutput, SecMatch, SecOutput,
-    TocDirEntry, TocDirOutput, TocFileOutput,
+    AtOutput, FindFile, FindOutput, LinkRow, LinkStatus, LinksOutput, PartsEntry, PartsOutput,
+    SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput,
 };
 
 /// A command's output as typed data. Each output format renders it to the writer.
@@ -44,6 +44,18 @@ pub fn resolve_format(explicit: Option<OutputFormat>) -> OutputFormat {
 }
 
 // -- Shared helpers --
+
+/// ` {# First, ## Second}` after an entry, or nothing when it has no headings.
+fn headings_suffix(headings: &[&Section]) -> String {
+    if headings.is_empty() {
+        return String::new();
+    }
+    let list: Vec<String> = headings
+        .iter()
+        .map(|s| format!("{} {}", "#".repeat(s.level as usize), s.title))
+        .collect();
+    format!(" {{{}}}", list.join(", "))
+}
 
 pub fn format_signature(features: &ContentFeatures) -> String {
     let mut parts = Vec::new();
