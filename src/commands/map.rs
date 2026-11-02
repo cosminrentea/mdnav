@@ -1,6 +1,6 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::Outcome;
@@ -27,38 +27,44 @@ pub fn run(
 
     let scan = query::scan(path, opts)?;
 
-    let now = SystemTime::now();
+    output::emit(
+        format,
+        &build(path, &scan.parsed, SystemTime::now()),
+        streams,
+    )?;
+
+    if scan.walked == 0 {
+        return Ok(Outcome::NothingFound(format!(
+            "no Markdown files in {}",
+            path.display()
+        )));
+    }
+    Ok(Outcome::Found)
+}
+
+/// The report for the parsed files of `path`; files modified in the 3 days before `now` are HOT.
+fn build<'a>(path: &Path, parsed: &'a [(PathBuf, MdFile)], now: SystemTime) -> MapOutput<'a> {
     let three_days_ago = now - Duration::from_secs(3 * 24 * 3600);
 
-    let mut total_lines: usize = 0;
-    let mut hot_files: Vec<(PathBuf, &MdFile)> = Vec::new();
-
-    let parsed = &scan.parsed;
-    for (_, md) in parsed {
-        total_lines += md.total_lines;
-    }
+    let total_lines: usize = parsed.iter().map(|(_, md)| md.total_lines).sum();
 
     // Collect hot files (modified in last 3 days)
-    for (fp, md) in parsed {
-        if md.mtime >= three_days_ago {
-            hot_files.push((fp.clone(), md));
-        }
-    }
+    let mut hot_files: Vec<(&Path, &MdFile)> = parsed
+        .iter()
+        .filter(|(_, md)| md.mtime >= three_days_ago)
+        .map(|(fp, md)| (fp.as_path(), md))
+        .collect();
     hot_files.sort_by_key(|item| Reverse(item.1.mtime));
 
     // Directory structure stats
-    let mut dir_stats: BTreeMap<String, DirInfo> = BTreeMap::new();
+    let mut dir_stats: BTreeMap<&str, DirInfo> = BTreeMap::new();
     let mut topic_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut total_with_tables = 0usize;
     let mut total_with_code = 0usize;
 
     for (fp, md) in parsed {
         let rel = fp.strip_prefix(path).unwrap_or(fp);
-        let dir_name = rel
-            .parent()
-            .and_then(|p| p.to_str())
-            .unwrap_or(".")
-            .to_owned();
+        let dir_name = rel.parent().and_then(Path::to_str).unwrap_or(".");
 
         let info = dir_stats.entry(dir_name).or_default();
         info.file_count += 1;
@@ -70,20 +76,14 @@ pub fn run(
 
         for entry in &md.entries {
             if let Some(ref fm) = entry.frontmatter {
-                for key in fm.fields.keys() {
-                    info.fm_fields.insert(key.clone());
-                }
+                info.fm_fields.extend(fm.fields.keys().map(String::as_str));
                 if let Some(topic) = field_as_string(fm, "topic") {
                     *topic_counts.entry(topic).or_insert(0) += 1;
                 }
             }
             for section in &entry.sections {
-                if section.features.has_table {
-                    total_with_tables += 1;
-                }
-                if section.features.has_code_block {
-                    total_with_code += 1;
-                }
+                total_with_tables += usize::from(section.features.has_table);
+                total_with_code += usize::from(section.features.has_code_block);
             }
         }
     }
@@ -119,53 +119,37 @@ pub fn run(
     let structure = if dir_stats.len() > 1 {
         dir_stats
             .iter()
-            .filter(|(dir, _)| *dir != ".")
+            .filter(|(dir, _)| **dir != ".")
             .map(|(dir, info)| StructureRow {
                 dir,
                 file_count: info.file_count,
                 with_frontmatter: info.with_frontmatter,
-                fm_fields: info.fm_fields.iter().map(String::as_str).collect(),
+                fm_fields: info.fm_fields.iter().copied().collect(),
             })
             .collect()
     } else {
         Vec::new()
     };
 
-    let mut sorted_topics: Vec<(&String, &usize)> = topic_counts.iter().collect();
-    sorted_topics.sort_by(|a, b| b.1.cmp(a.1));
-    let top_topics = sorted_topics
-        .into_iter()
-        .take(8)
-        .map(|(k, v)| (k.as_str(), *v))
-        .collect();
+    let mut top_topics: Vec<(String, usize)> = topic_counts.into_iter().collect();
+    top_topics.sort_by_key(|topic| Reverse(topic.1));
+    top_topics.truncate(8);
 
-    output::emit(
-        format,
-        &MapOutput {
-            dir_display,
-            file_count: parsed.len(),
-            total_lines,
-            hot,
-            structure,
-            top_topics,
-            with_tables: total_with_tables,
-            with_code: total_with_code,
-        },
-        streams,
-    )?;
-
-    if scan.walked == 0 {
-        return Ok(Outcome::NothingFound(format!(
-            "no Markdown files in {}",
-            path.display()
-        )));
+    MapOutput {
+        dir_display,
+        file_count: parsed.len(),
+        total_lines,
+        hot,
+        structure,
+        top_topics,
+        with_tables: total_with_tables,
+        with_code: total_with_code,
     }
-    Ok(Outcome::Found)
 }
 
 #[derive(Default)]
-struct DirInfo {
+struct DirInfo<'a> {
     file_count: usize,
     with_frontmatter: usize,
-    fm_fields: BTreeSet<String>,
+    fm_fields: BTreeSet<&'a str>,
 }

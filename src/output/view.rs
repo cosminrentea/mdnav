@@ -154,7 +154,7 @@ pub struct MapOutput<'a> {
     /// Empty when the directory has no subdirectories.
     pub structure: Vec<StructureRow<'a>>,
     /// Most frequent topics first.
-    pub top_topics: Vec<(&'a str, usize)>,
+    pub top_topics: Vec<(String, usize)>,
     pub with_tables: usize,
     pub with_code: usize,
 }
