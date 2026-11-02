@@ -242,30 +242,12 @@ fn at_in_every_format_with_the_breadcrumb_on_stderr_in_human() {
         ("## Sub\nbody", "[\x1b[34mTop > Sub\x1b[39m]\n"),
         ("[a.md:3,5] ## Sub\n## Sub\nbody", ""),
         (
-            r###"{
-  "breadcrumb": [
-    "Top",
-    "Sub"
-  ],
-  "content": "## Sub\nbody",
-  "path": "a.md",
-  "section": {
-    "features": {
-      "code_languages": [],
-      "has_code_block": false,
-      "has_list": false,
-      "has_table": false,
-      "link_count": 0,
-      "list_item_count": 0,
-      "word_count": 7
-    },
-    "level": 2,
-    "limit": 5,
-    "offset": 3,
-    "title": "Sub"
-  }
-}
-"###,
+            concat!(
+                r###"{"command":"at","items":[{"breadcrumb":["Top","Sub"],"content":"## Sub\nbody","###,
+                r#""features":{"code_languages":[],"has_code_block":false,"has_list":false,"has_table":false,"link_count":0,"list_item_count":0,"word_count":7},"#,
+                r#""level":2,"limit":5,"offset":3,"path":"a.md","title":"Sub"}],"summary":{}}"#,
+                "\n"
+            ),
             "",
         ),
     );

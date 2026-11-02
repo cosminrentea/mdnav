@@ -440,9 +440,16 @@ fn at_finds_section_in_service_doc() {
 fn at_json_format() {
     Command::cargo_bin("mdd")
         .unwrap()
-        .args(["-f", "json", "at", "tests/fixtures/service-doc.md", "15"])
+        .args(["-f", "json", "at", "./tests/fixtures/service-doc.md", "15"])
         .assert()
         .success()
+        .stdout(predicate::str::starts_with(
+            "{\"command\":\"at\",\"items\":[{\"breadcrumb\":[",
+        ))
+        .stdout(predicate::str::contains(
+            "\"path\":\"tests/fixtures/service-doc.md\"",
+        ))
+        .stdout(predicate::str::ends_with("\"summary\":{}}\n"))
         .stdout(predicate::str::contains("\"title\""))
         .stdout(predicate::str::contains("\"offset\""));
 }

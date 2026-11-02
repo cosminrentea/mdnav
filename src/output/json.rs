@@ -98,20 +98,17 @@ pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
 }
 
 pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
-    let doc = json!({
-        "path": output.path.display().to_string(),
+    let item = json!({
+        "path": arg_path(output.path, Path::new("")),
         "breadcrumb": output.breadcrumb,
-        "section": {
-            "title": output.section.title,
-            "level": output.section.level,
-            "offset": output.section.offset,
-            "limit": output.section.limit,
-            "features": features_json(&output.section.features),
-        },
+        "title": output.section.title,
+        "level": output.section.level,
+        "offset": output.section.offset,
+        "limit": output.section.limit,
+        "features": features_json(&output.section.features),
         "content": output.content,
     });
-    writeln!(w, "{doc:#}")?;
-    Ok(())
+    envelope(w, "at", &[item], &json!({}))
 }
 
 fn features_json(f: &crate::parse::ContentFeatures) -> Value {
