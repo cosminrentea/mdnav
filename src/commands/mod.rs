@@ -9,6 +9,9 @@ pub mod sec;
 pub mod stats;
 pub mod toc;
 
+#[cfg(test)]
+mod stderr_tests;
+
 /// How a command that did not fail ended. `main` maps it to the exit code.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
