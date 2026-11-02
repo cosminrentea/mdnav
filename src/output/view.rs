@@ -74,3 +74,15 @@ impl Render for TocDirOutput {
         json::render_toc_dir(self, w)
     }
 }
+
+impl Render for SecOutput<'_> {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+        human::render_sec(self, w)
+    }
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_sec(self, w)
+    }
+    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+        json::render_sec(self, w)
+    }
+}

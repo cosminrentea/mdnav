@@ -59,7 +59,7 @@ pub fn run(
         eprintln!("mdd: warning: no match for: {}", unmatched.join(", "));
     }
 
-    output::render_sec(
+    output::emit(
         format,
         &SecOutput {
             path,
