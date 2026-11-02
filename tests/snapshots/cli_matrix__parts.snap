@@ -21,7 +21,7 @@ mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expec
 $ mdd -f json parts edge12/badfm.md
 exit: 0
 --- stdout
-{"frontmatter":"","headings":["Broken fm","Sub"],"index":1,"limit":6,"offset":1}
+{"command":"parts","items":[{"frontmatter":{},"headings":["Broken fm","Sub"],"index":1,"limit":6,"offset":1,"path":"edge12/badfm.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
@@ -61,7 +61,7 @@ exit: 0
 $ mdd -f json parts fixtures/simple.md
 exit: 0
 --- stdout
-{"frontmatter":"topic=testing, type=reference","headings":["Simple Test Document","Section One","Section Two"],"index":1,"limit":35,"offset":1}
+{"command":"parts","items":[{"frontmatter":{"topic":"testing","type":"reference"},"headings":["Simple Test Document","Section One","Section Two"],"index":1,"limit":35,"offset":1,"path":"fixtures/simple.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
@@ -84,8 +84,7 @@ exit: 0
 $ mdd -f json parts edge11/multi.md
 exit: 0
 --- stdout
-{"frontmatter":"type=a","headings":["First"],"index":1,"limit":7,"offset":3}
-{"frontmatter":"type=b","headings":["Second"],"index":2,"limit":6,"offset":10}
+{"command":"parts","items":[{"frontmatter":{"type":"a"},"headings":["First"],"index":1,"limit":7,"offset":3,"path":"edge11/multi.md"},{"frontmatter":{"type":"b"},"headings":["Second"],"index":2,"limit":6,"offset":10,"path":"edge11/multi.md"}],"summary":{"shown":2,"total":2}}
 --- stderr
 2 entries shown (of 2 total)
 
@@ -235,7 +234,7 @@ line two
 $ mdd -f json parts edge/yaml.md
 exit: 0
 --- stdout
-{"frontmatter":"alias=shared, anchor=shared, big=Number(12345678901234567890), count=Number(3), date=2026-11-01, empty=Null, flag=Bool(true), folded=folded text more\n, hex=Number(31), inf=Number(.inf), multi=line one\nline two\n, nan=Number(.nan), neg=Number(-7), nested=Mapping {\"k\": String(\"v\"), \"list\": Sequence [Number(1), Number(2)]}, no_str=no, nothing=Null, oct=Number(15), off=Bool(false), on_str=on, quoted=x: y, single=it's, tagged=TaggedValue { tag: !custom, value: String(\"value\") }, tags=Sequence [String(\"a\"), String(\"b\"), String(\"c d\")], topic=yaml types, type=reference, unicode=héllo ☃, yes_str=yes","headings":["Yaml types"],"index":1,"limit":39,"offset":1}
+{"command":"parts","items":[{"frontmatter":{"alias":"shared","anchor":"shared","big":12345678901234567890,"count":3,"date":"2026-11-01","empty":null,"flag":true,"folded":"folded text more\n","hex":31,"inf":null,"multi":"line one\nline two\n","nan":null,"neg":-7,"nested":{"k":"v","list":[1,2]},"no_str":"no","nothing":null,"oct":15,"off":false,"on_str":"on","quoted":"x: y","single":"it's","tagged":"!custom value","tags":["a","b","c d"],"topic":"yaml types","type":"reference","unicode":"héllo ☃","yes_str":"yes"},"headings":["Yaml types"],"index":1,"limit":39,"offset":1,"path":"edge/yaml.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
@@ -256,7 +255,7 @@ exit: 0
 $ mdd -f json parts edge/dup.md
 exit: 0
 --- stdout
-{"frontmatter":"k=Number(2)","headings":["Dup keys"],"index":1,"limit":5,"offset":1}
+{"command":"parts","items":[{"frontmatter":{"k":2},"headings":["Dup keys"],"index":1,"limit":5,"offset":1,"path":"edge/dup.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
@@ -279,7 +278,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json parts edge/list.md
 exit: 0
 --- stdout
-{"frontmatter":"","headings":["List frontmatter"],"index":1,"limit":5,"offset":1}
+{"command":"parts","items":[{"frontmatter":{},"headings":["List frontmatter"],"index":1,"limit":5,"offset":1,"path":"edge/list.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 1 entries shown (of 1 total)
@@ -301,7 +300,7 @@ exit: 0
 $ mdd -f json parts edge/empty.md
 exit: 0
 --- stdout
-{"frontmatter":"","headings":["Empty frontmatter"],"index":1,"limit":3,"offset":1}
+{"command":"parts","items":[{"frontmatter":{},"headings":["Empty frontmatter"],"index":1,"limit":3,"offset":1,"path":"edge/empty.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
@@ -322,7 +321,7 @@ exit: 0
 $ mdd -f json parts edge/keys.md
 exit: 0
 --- stdout
-{"frontmatter":"1=numeric key, true=bool key","headings":["Non-string keys"],"index":1,"limit":5,"offset":1}
+{"command":"parts","items":[{"frontmatter":{"1":"numeric key","true":"bool key"},"headings":["Non-string keys"],"index":1,"limit":5,"offset":1,"path":"edge/keys.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
@@ -345,7 +344,7 @@ mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected 
 $ mdd -f json parts edge/bad.md
 exit: 0
 --- stdout
-{"frontmatter":"","headings":["Bad yaml"],"index":1,"limit":4,"offset":1}
+{"command":"parts","items":[{"frontmatter":{},"headings":["Bad yaml"],"index":1,"limit":4,"offset":1,"path":"edge/bad.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
@@ -371,9 +370,7 @@ exit: 0
 $ mdd -f json parts fixtures/multipart-lrn.md
 exit: 0
 --- stdout
-{"frontmatter":"level=project, topic=performance tuning, type=reference","headings":["HTTP Client Bulk Throughput Improvement","Thread Pool Utilization"],"index":1,"limit":25,"offset":3}
-{"frontmatter":"level=personal, topic=message broker configuration, type=note","headings":["Consumer Library Broker 3.9 Incompatibility"],"index":2,"limit":17,"offset":28}
-{"frontmatter":"level=team, topic=deployment, type=reference","headings":["Notification Service Authentication"],"index":3,"limit":18,"offset":45}
+{"command":"parts","items":[{"frontmatter":{"level":"project","topic":"performance tuning","type":"reference"},"headings":["HTTP Client Bulk Throughput Improvement","Thread Pool Utilization"],"index":1,"limit":25,"offset":3,"path":"fixtures/multipart-lrn.md"},{"frontmatter":{"level":"personal","topic":"message broker configuration","type":"note"},"headings":["Consumer Library Broker 3.9 Incompatibility"],"index":2,"limit":17,"offset":28,"path":"fixtures/multipart-lrn.md"},{"frontmatter":{"level":"team","topic":"deployment","type":"reference"},"headings":["Notification Service Authentication"],"index":3,"limit":18,"offset":45,"path":"fixtures/multipart-lrn.md"}],"summary":{"shown":3,"total":3}}
 --- stderr
 3 entries shown (of 3 total)
 
@@ -396,8 +393,7 @@ exit: 0
 $ mdd -f json parts fixtures/lrn-two-entries.md
 exit: 0
 --- stdout
-{"frontmatter":"topic=testing, type=reference","headings":["First Entry"],"index":1,"limit":10,"offset":3}
-{"frontmatter":"topic=parser, type=note","headings":["Second Entry"],"index":2,"limit":9,"offset":13}
+{"command":"parts","items":[{"frontmatter":{"topic":"testing","type":"reference"},"headings":["First Entry"],"index":1,"limit":10,"offset":3,"path":"fixtures/lrn-two-entries.md"},{"frontmatter":{"topic":"parser","type":"note"},"headings":["Second Entry"],"index":2,"limit":9,"offset":13,"path":"fixtures/lrn-two-entries.md"}],"summary":{"shown":2,"total":2}}
 --- stderr
 2 entries shown (of 2 total)
 
@@ -420,8 +416,7 @@ exit: 0
 $ mdd -f json parts edge/multi.md
 exit: 0
 --- stdout
-{"frontmatter":"topic=t, type=ref","headings":["Doc"],"index":1,"limit":8,"offset":1}
-{"frontmatter":"type=note","headings":["Two"],"index":2,"limit":4,"offset":9}
+{"command":"parts","items":[{"frontmatter":{"topic":"t","type":"ref"},"headings":["Doc"],"index":1,"limit":8,"offset":1,"path":"edge/multi.md"},{"frontmatter":{"type":"note"},"headings":["Two"],"index":2,"limit":4,"offset":9,"path":"edge/multi.md"}],"summary":{"shown":2,"total":2}}
 --- stderr
 2 entries shown (of 2 total)
 

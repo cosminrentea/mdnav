@@ -753,6 +753,13 @@ fn parts_json_format() {
         .args(["-f", "json", "parts", "tests/fixtures/multipart-lrn.md"])
         .assert()
         .success()
+        .stdout(predicate::str::starts_with(
+            "{\"command\":\"parts\",\"items\":[",
+        ))
+        .stdout(predicate::str::contains(
+            "\"path\":\"tests/fixtures/multipart-lrn.md\"",
+        ))
+        .stdout(predicate::str::contains("\"frontmatter\":{"))
         .stdout(predicate::str::contains("\"index\""))
         .stdout(predicate::str::contains("\"offset\""))
         .stdout(predicate::str::contains("\"headings\""));

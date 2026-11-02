@@ -50,43 +50,51 @@ pub fn run(
         }
 
         // Collect frontmatter summary
-        let frontmatter = entry
+        let fields: Vec<(&str, &serde_norway::Value)> = entry
             .frontmatter
             .as_ref()
             .map(|fm| {
                 fm.fields
                     .iter()
                     .filter(|(k, _)| !matches!(k.as_str(), "weight" | "weight-reason" | "agent"))
-                    .map(|(k, v)| {
-                        let val = match v {
-                            serde_norway::Value::String(s) => s.clone(),
-                            other => format!("{other:?}"),
-                        };
-                        format!("{k}={val}")
-                    })
-                    .collect::<Vec<_>>()
-                    .join(", ")
+                    .map(|(k, v)| (k.as_str(), v))
+                    .collect()
             })
             .unwrap_or_default();
+        let frontmatter = fields
+            .iter()
+            .map(|(k, v)| {
+                let val = match v {
+                    serde_norway::Value::String(s) => s.clone(),
+                    other => format!("{other:?}"),
+                };
+                format!("{k}={val}")
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
 
         entries.push(PartsEntry {
             index: i + 1,
             offset: entry.offset,
             limit: entry.end_offset.saturating_sub(entry.offset) + 1,
             frontmatter,
+            fields,
             // The first three headings of this entry
             headings: entry.sections.iter().take(3).collect(),
         });
     }
 
     let shown = entries.len();
-    output::emit(
+    output::emit_report(
         format,
         &PartsOutput {
             file: rel_path,
+            path,
             entries,
+            total: md.entries.len(),
         },
         streams,
+        shown == 0,
     )?;
 
     if shown == 0 {

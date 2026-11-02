@@ -116,7 +116,7 @@ fn format_number(n: usize) -> String {
         n.to_string()
     }
 }
-fn format_yaml_value(val: &serde_norway::Value) -> String {
+pub(super) fn format_yaml_value(val: &serde_norway::Value) -> String {
     match val {
         serde_norway::Value::String(s) => s.clone(),
         serde_norway::Value::Number(n) => n.to_string(),

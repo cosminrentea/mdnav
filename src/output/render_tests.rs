@@ -374,14 +374,21 @@ fn parts_in_every_format() {
         sec(1, "Top", 1, 4, ContentFeatures::default()),
         sec(2, "Sub", 3, 2, ContentFeatures::default()),
     );
+    let (topic, kind) = (
+        serde_norway::Value::String("x".to_owned()),
+        serde_norway::Value::String("a".to_owned()),
+    );
     let view = PartsOutput {
         file: "m.md".to_owned(),
+        path: Path::new("./docs/m.md"),
+        total: 5,
         entries: vec![
             PartsEntry {
                 index: 1,
                 offset: 1,
                 limit: 6,
                 frontmatter: "topic=x, type=a".to_owned(),
+                fields: vec![("topic", &topic), ("type", &kind)],
                 headings: vec![&top, &sub],
             },
             PartsEntry {
@@ -389,6 +396,7 @@ fn parts_in_every_format() {
                 offset: 7,
                 limit: 3,
                 frontmatter: String::new(),
+                fields: Vec::new(),
                 headings: Vec::new(),
             },
         ],
@@ -405,8 +413,13 @@ fn parts_in_every_format() {
             "",
         ),
         (
-            "{\"frontmatter\":\"topic=x, type=a\",\"headings\":[\"Top\",\"Sub\"],\"index\":1,\"limit\":6,\"offset\":1}\n\
-             {\"frontmatter\":\"\",\"headings\":[],\"index\":2,\"limit\":3,\"offset\":7}\n",
+            concat!(
+                r#"{"command":"parts","items":["#,
+                r#"{"frontmatter":{"topic":"x","type":"a"},"headings":["Top","Sub"],"index":1,"limit":6,"offset":1,"path":"docs/m.md"},"#,
+                r#"{"frontmatter":{},"headings":[],"index":2,"limit":3,"offset":7,"path":"docs/m.md"}"#,
+                r#"],"summary":{"shown":2,"total":5}}"#,
+                "\n"
+            ),
             "",
         ),
     );

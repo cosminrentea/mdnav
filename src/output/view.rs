@@ -117,6 +117,8 @@ pub struct PartsEntry<'a> {
     pub limit: usize,
     /// `key=value` pairs of the entry's frontmatter, comma separated.
     pub frontmatter: String,
+    /// The fields behind `frontmatter`, for the JSON format.
+    pub fields: Vec<(&'a str, &'a serde_norway::Value)>,
     /// The entry's first headings.
     pub headings: Vec<&'a Section>,
 }
@@ -124,7 +126,11 @@ pub struct PartsEntry<'a> {
 pub struct PartsOutput<'a> {
     /// File name shown by the agent format.
     pub file: String,
+    /// The file as typed on the command line.
+    pub path: &'a Path,
     pub entries: Vec<PartsEntry<'a>>,
+    /// How many entries the file has, whether or not they are in `entries`.
+    pub total: usize,
 }
 
 // -- AGG output types --

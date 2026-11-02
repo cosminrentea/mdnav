@@ -3,6 +3,7 @@ use std::path::{Component, Path, PathBuf};
 
 use serde_json::{Value, json};
 
+use super::text::format_yaml_value;
 use super::view::LINK_KIND;
 use super::{
     AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
@@ -163,21 +164,27 @@ pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {
 }
 
 pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
-    for e in &output.entries {
-        let headings: Vec<&str> = e.headings.iter().map(|s| s.title.as_str()).collect();
-        writeln!(
-            w,
-            "{}",
+    let path = arg_path(output.path, Path::new(""));
+    let items: Vec<Value> = output
+        .entries
+        .iter()
+        .map(|e| {
+            let headings: Vec<&str> = e.headings.iter().map(|s| s.title.as_str()).collect();
             json!({
+                "path": path,
                 "index": e.index,
                 "offset": e.offset,
                 "limit": e.limit,
-                "frontmatter": e.frontmatter,
+                "frontmatter": fields_json(&e.fields),
                 "headings": headings,
             })
-        )?;
-    }
-    Ok(())
+        })
+        .collect();
+    let summary = json!({
+        "shown": items.len(),
+        "total": output.total,
+    });
+    envelope(w, "parts", &items, &summary)
 }
 
 pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -196,6 +203,50 @@ pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
         .collect();
     writeln!(w, "{:#}", Value::Array(sections))?;
     Ok(())
+}
+
+/// Frontmatter fields as a JSON object.
+fn fields_json(fields: &[(&str, &serde_norway::Value)]) -> Value {
+    Value::Object(
+        fields
+            .iter()
+            .map(|(key, val)| ((*key).to_owned(), yaml_json(val)))
+            .collect(),
+    )
+}
+
+/// A YAML value as JSON. Mapping keys that are not strings, and tagged values, are
+/// written as `fm` shows them in the human and agent formats; a float that is not finite is `null`.
+fn yaml_json(val: &serde_norway::Value) -> Value {
+    use serde_norway::Value as Yaml;
+    match val {
+        Yaml::Null => Value::Null,
+        Yaml::Bool(b) => Value::Bool(*b),
+        Yaml::Number(n) => n
+            .as_i64()
+            .map(Value::from)
+            .or_else(|| n.as_u64().map(Value::from))
+            .or_else(|| {
+                n.as_f64()
+                    .and_then(serde_json::Number::from_f64)
+                    .map(Value::Number)
+            })
+            .unwrap_or(Value::Null),
+        Yaml::String(s) => Value::String(s.clone()),
+        Yaml::Sequence(seq) => Value::Array(seq.iter().map(yaml_json).collect()),
+        Yaml::Mapping(map) => Value::Object(
+            map.iter()
+                .map(|(key, val)| {
+                    let key = match key {
+                        Yaml::String(s) => s.clone(),
+                        other => format_yaml_value(other),
+                    };
+                    (key, yaml_json(val))
+                })
+                .collect(),
+        ),
+        Yaml::Tagged(_) => Value::String(format_yaml_value(val)),
+    }
 }
 
 /// The heading and where to read it.
@@ -255,6 +306,77 @@ mod tests {
         assert_eq!(
             String::from_utf8(buf).unwrap(),
             "{\"command\":\"toc\",\"items\":[{\"a\":\"x\",\"b\":1}],\"summary\":{}}\n"
+        );
+    }
+
+    fn yaml(raw: &str) -> Value {
+        let val: serde_norway::Value = serde_norway::from_str(raw).unwrap();
+        yaml_json(&val)
+    }
+
+    #[test]
+    fn yaml_scalars_map_to_json_scalars() {
+        assert_eq!(
+            yaml(
+                "s: x\nn: 5\nneg: -7\nf: 1.5\nwhole: 3.0\nb: true\nz: ~\ne:\nq: \"yes\"\nbig: 18446744073709551615"
+            ),
+            json!({
+                "s": "x", "n": 5, "neg": -7, "f": 1.5, "whole": 3.0, "b": true,
+                "z": null, "e": null, "q": "yes", "big": u64::MAX
+            })
+        );
+        assert_eq!(yaml("v: 0x1F\nw: 0o17"), json!({"v": 31, "w": 15}));
+    }
+
+    #[test]
+    fn yaml_floats_that_are_not_finite_are_null() {
+        assert_eq!(
+            yaml("a: .inf\nb: -.inf\nc: .nan\nd: [1e3, .inf]"),
+            json!({"a": null, "b": null, "c": null, "d": [1000.0, null]})
+        );
+    }
+
+    #[test]
+    fn yaml_collections_map_to_arrays_and_objects() {
+        assert_eq!(
+            yaml("seq: [a, 1, [x, y]]\nmap:\n  k: v\n  list: [1, 2]\nempty_seq: []\nempty_map: {}"),
+            json!({
+                "seq": ["a", 1, ["x", "y"]],
+                "map": {"k": "v", "list": [1, 2]},
+                "empty_seq": [],
+                "empty_map": {}
+            })
+        );
+    }
+
+    #[test]
+    fn yaml_keys_that_are_not_strings_are_written_as_fm_writes_such_a_value() {
+        assert_eq!(
+            yaml("m:\n  1: a\n  true: b\n  ~: c\n  1.5: d\n  [1, 2]: e\n  {x: 1}: f"),
+            json!({"m": {
+                "1": "a", "true": "b", "null": "c", "1.5": "d", "[1, 2]": "e", "x: 1": "f"
+            }})
+        );
+    }
+
+    #[test]
+    fn yaml_keys_with_the_same_text_keep_the_later_one() {
+        assert_eq!(yaml("m:\n  1: a\n  \"1\": b"), json!({"m": {"1": "b"}}));
+    }
+
+    #[test]
+    fn yaml_tagged_values_are_the_text_fm_shows() {
+        assert_eq!(
+            yaml("a: !custom x\nb: !custom\n  k: v\nc: !custom [1, 2]"),
+            json!({"a": "!custom x", "b": "!custom\nk: v", "c": "!custom\n- 1\n- 2"})
+        );
+    }
+
+    #[test]
+    fn yaml_multiline_strings_keep_their_line_breaks() {
+        assert_eq!(
+            yaml("m: |\n  one\n  two\nf: >\n  a\n  b"),
+            json!({"m": "one\ntwo\n", "f": "a b"})
         );
     }
 }
