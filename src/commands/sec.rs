@@ -67,6 +67,7 @@ pub fn run(
         &SecOutput {
             path,
             matches: all_matches,
+            unmatched,
         },
         streams,
     )?;

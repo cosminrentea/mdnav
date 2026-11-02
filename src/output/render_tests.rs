@@ -207,30 +207,20 @@ fn sec_in_every_format() {
                 content: "## Sub\nx".to_owned(),
             },
         ],
+        unmatched: vec!["Nope", "Zip"],
     };
     assert_renders(
         &view,
         ("# Top\nbody\n\x1b[2m---\x1b[0m\n\n## Sub\nx", ""),
         ("[a.md:1,3]\n# Top\nbody\n---\n\n[a.md:5,2]\n## Sub\nx", ""),
         (
-            r###"{
-  "matches": [
-    {
-      "content": "# Top\nbody",
-      "limit": 3,
-      "offset": 1,
-      "title": "Top"
-    },
-    {
-      "content": "## Sub\nx",
-      "limit": 2,
-      "offset": 5,
-      "title": "Sub"
-    }
-  ],
-  "path": "a.md"
-}
-"###,
+            concat!(
+                r#"{"command":"sec","items":["#,
+                r###"{"content":"# Top\nbody","limit":3,"offset":1,"path":"a.md","title":"Top"},"###,
+                r###"{"content":"## Sub\nx","limit":2,"offset":5,"path":"a.md","title":"Sub"}"###,
+                r#"],"summary":{"matches":2,"unmatched":["Nope","Zip"]}}"#,
+                "\n"
+            ),
             "",
         ),
     );

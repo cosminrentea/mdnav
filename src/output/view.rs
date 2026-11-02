@@ -201,6 +201,8 @@ pub struct SecMatch {
 pub struct SecOutput<'a> {
     pub path: &'a Path,
     pub matches: Vec<SecMatch>,
+    /// The patterns, as typed, that matched no section.
+    pub unmatched: Vec<&'a str>,
 }
 
 // -- AT output types --

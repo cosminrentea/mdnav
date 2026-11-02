@@ -76,11 +76,13 @@ pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()
 }
 
 pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
-    let matches: Vec<Value> = output
+    let path = arg_path(output.path, Path::new(""));
+    let items: Vec<Value> = output
         .matches
         .iter()
         .map(|m| {
             json!({
+                "path": path,
                 "title": m.title,
                 "offset": m.offset,
                 "limit": m.limit,
@@ -88,13 +90,11 @@ pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
             })
         })
         .collect();
-
-    let doc = json!({
-        "path": output.path.display().to_string(),
-        "matches": matches,
+    let summary = json!({
+        "matches": items.len(),
+        "unmatched": output.unmatched,
     });
-    writeln!(w, "{doc:#}")?;
-    Ok(())
+    envelope(w, "sec", &items, &summary)
 }
 
 pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
