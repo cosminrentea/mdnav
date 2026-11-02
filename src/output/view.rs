@@ -173,6 +173,8 @@ pub struct StructureRow<'a> {
 }
 
 pub struct MapOutput<'a> {
+    /// The directory as typed on the command line.
+    pub root: &'a Path,
     pub dir_display: String,
     pub file_count: usize,
     pub total_lines: usize,
@@ -310,7 +312,18 @@ impl Render for AggOutput<'_> {
     }
 }
 
-impl_render_as_text!(MapOutput<'_>, text::render_map);
+impl Render for MapOutput<'_> {
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        text::render_map(self, s.out)
+    }
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        text::render_map(self, s.out)
+    }
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_map(self, s.out)
+    }
+}
+
 impl_render_as_text!(StatsOutput<'_>, text::render_stats);
 impl_render_as_text!(FmOutput<'_>, text::render_fm);
 

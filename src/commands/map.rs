@@ -27,13 +27,15 @@ pub fn run(
 
     let scan = query::scan(path, opts)?;
 
-    output::emit(
+    let nothing_found = scan.walked == 0;
+    output::emit_report(
         format,
         &build(path, &scan.parsed, SystemTime::now()),
         streams,
+        nothing_found,
     )?;
 
-    if scan.walked == 0 {
+    if nothing_found {
         return Ok(Outcome::NothingFound(format!(
             "no Markdown files in {}",
             path.display()
@@ -43,7 +45,7 @@ pub fn run(
 }
 
 /// The report for the parsed files of `path`; files modified in the 3 days before `now` are HOT.
-fn build<'a>(path: &Path, parsed: &'a [(PathBuf, MdFile)], now: SystemTime) -> MapOutput<'a> {
+fn build<'a>(path: &'a Path, parsed: &'a [(PathBuf, MdFile)], now: SystemTime) -> MapOutput<'a> {
     let three_days_ago = now - Duration::from_secs(3 * 24 * 3600);
 
     let total_lines: usize = parsed.iter().map(|(_, md)| md.total_lines).sum();
@@ -136,6 +138,7 @@ fn build<'a>(path: &Path, parsed: &'a [(PathBuf, MdFile)], now: SystemTime) -> M
     top_topics.truncate(8);
 
     MapOutput {
+        root: path,
         dir_display,
         file_count: parsed.len(),
         total_lines,

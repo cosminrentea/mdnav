@@ -473,11 +473,12 @@ fn agg_in_every_format() {
     );
 }
 
-// -- map, stats, fm: one text for every format --
+// -- map --
 
 #[test]
-fn map_prints_the_same_text_in_every_format() {
+fn map_in_every_format() {
     let view = MapOutput {
+        root: Path::new("./docs"),
         dir_display: "docs".to_owned(),
         file_count: 3,
         total_lines: 2500,
@@ -513,19 +514,36 @@ fn map_prints_the_same_text_in_every_format() {
         with_tables: 4,
         with_code: 5,
     };
-    assert_same_in_all_formats(
-        &view,
-        "=== docs/ (3 files, 2K lines) ===\n\
+    let text = "=== docs/ (3 files, 2K lines) ===\n\
          \nHOT (modified last 3 days):\n  a.md [10L] topic=t ## H1, ## H2\n  b.md [5L]\n\
          \nSTRUCTURE:\n  sub/ (2 files) -- frontmatter: 50%, fields: topic, type\n  x/ (0 files) -- frontmatter: 0%\n\
          \nTOP TOPICS: t(2), u(1)\n\
-         TOTAL: 3 files, 4 with tables, 5 with code blocks\n",
+         TOTAL: 3 files, 4 with tables, 5 with code blocks\n";
+    assert_renders(
+        &view,
+        (text, ""),
+        (text, ""),
+        (
+            concat!(
+                r#"{"command":"map","items":["#,
+                r#"{"headings":["H1","H2"],"path":"docs/a.md","topic":"t","total_lines":10},"#,
+                r#"{"headings":[],"path":"docs/b.md","topic":null,"total_lines":5}"#,
+                r#"],"summary":{"files":3,"path":"docs","structure":["#,
+                r#"{"dir":"sub","fields":["topic","type"],"files":2,"with_frontmatter":1},"#,
+                r#"{"dir":"x","fields":[],"files":0,"with_frontmatter":0}"#,
+                r#"],"top_topics":[{"count":2,"topic":"t"},{"count":1,"topic":"u"}],"#,
+                r#""total_lines":2500,"with_code":5,"with_tables":4}}"#,
+                "\n"
+            ),
+            "",
+        ),
     );
 }
 
 #[test]
 fn map_of_an_empty_directory_has_only_the_header_and_the_total() {
     let view = MapOutput {
+        root: Path::new("."),
         dir_display: "docs".to_owned(),
         file_count: 0,
         total_lines: 0,
@@ -535,11 +553,24 @@ fn map_of_an_empty_directory_has_only_the_header_and_the_total() {
         with_tables: 0,
         with_code: 0,
     };
-    assert_same_in_all_formats(
+    let text =
+        "=== docs/ (0 files, 0K lines) ===\nTOTAL: 0 files, 0 with tables, 0 with code blocks\n";
+    assert_renders(
         &view,
-        "=== docs/ (0 files, 0K lines) ===\nTOTAL: 0 files, 0 with tables, 0 with code blocks\n",
+        (text, ""),
+        (text, ""),
+        (
+            concat!(
+                r#"{"command":"map","items":[],"summary":{"files":0,"path":".","structure":[],"#,
+                r#""top_topics":[],"total_lines":0,"with_code":0,"with_tables":0}}"#,
+                "\n"
+            ),
+            "",
+        ),
     );
 }
+
+// -- stats, fm: one text for every format --
 
 #[test]
 fn stats_prints_the_same_text_in_every_format() {

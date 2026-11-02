@@ -39,8 +39,6 @@ mdd: no match: no Markdown files in edge12/empty
 $ mdd -f json map edge12/empty
 exit: 1
 --- stdout
-=== empty/ (0 files, 0K lines) ===
-TOTAL: 0 files, 0 with tables, 0 with code blocks
 --- stderr
 mdd: no match: no Markdown files in edge12/empty
 
@@ -93,22 +91,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json map edge
 exit: 0
 --- stdout
-=== edge/ (10 files, 0K lines) ===
-
-HOT (modified last 3 days):
-  bad.md [4L]
-  code.md [21L] topic=Unit Testing ## No Lang, ## Table
-  dup.md [5L]
-  empty.md [3L]
-  keys.md [5L]
-  list.md [5L]
-  multi.md [12L] topic=t ## Two
-  plain.md [10L] ## B
-  unicode.md [7L] topic=ÜBER Alles
-  yaml.md [39L] topic=yaml types
-
-TOP TOPICS: Unit Testing(1), t(1), yaml types(1), ÜBER Alles(1)
-TOTAL: 10 files, 1 with tables, 2 with code blocks
+{"command":"map","items":[{"headings":[],"path":"edge/bad.md","topic":null,"total_lines":4},{"headings":["No Lang","Table"],"path":"edge/code.md","topic":"Unit Testing","total_lines":21},{"headings":[],"path":"edge/dup.md","topic":null,"total_lines":5},{"headings":[],"path":"edge/empty.md","topic":null,"total_lines":3},{"headings":[],"path":"edge/keys.md","topic":null,"total_lines":5},{"headings":[],"path":"edge/list.md","topic":null,"total_lines":5},{"headings":["Two"],"path":"edge/multi.md","topic":"t","total_lines":12},{"headings":["B"],"path":"edge/plain.md","topic":null,"total_lines":10},{"headings":[],"path":"edge/unicode.md","topic":"ÜBER Alles","total_lines":7},{"headings":[],"path":"edge/yaml.md","topic":"yaml types","total_lines":39}],"summary":{"files":10,"path":"edge","structure":[],"top_topics":[{"count":1,"topic":"Unit Testing"},{"count":1,"topic":"t"},{"count":1,"topic":"yaml types"},{"count":1,"topic":"ÜBER Alles"}],"total_lines":111,"with_code":2,"with_tables":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
@@ -278,22 +261,7 @@ TOTAL: 11 files, 2 with tables, 5 with code blocks
 $ mdd -f json map fixtures
 exit: 0
 --- stdout
-=== fixtures/ (11 files, 0K lines) ===
-
-HOT (modified last 3 days):
-  cross-refs.md [18L] topic=architecture ## Internal Links, ## External Resources
-  feedback-entry.md [32L] topic=testing ## Examples, ## Good, ## Bad
-  links-test.md [18L] topic=links ## Standard Links, ## Anchors
-  lrn-agents.md [29L]
-  lrn-multipart.md [23L] topic=cache performance
-  lrn-two-entries.md [21L] topic=testing ## Second Entry
-  memory-index.md [84L] ## Pre-Task Rules, ## User, ## Feedback
-  multipart-lrn.md [62L] topic=performance tuning ## Thread Pool Utilization, ## Consumer Library Broker 3.9 Incompatibility, ## Notification Service Authentication
-  no-frontmatter.md [9L] ## First Heading, ## Second Heading
-  service-doc.md [61L] topic=ingestion ## Overview, ## Architecture, ## Queue Bindings
-
-TOP TOPICS: testing(3), architecture(1), cache performance(1), deployment(1), ingestion(1), links(1), message broker configuration(1), parser(1)
-TOTAL: 11 files, 2 with tables, 5 with code blocks
+{"command":"map","items":[{"headings":["Internal Links","External Resources"],"path":"fixtures/cross-refs.md","topic":"architecture","total_lines":18},{"headings":["Examples","Good","Bad"],"path":"fixtures/feedback-entry.md","topic":"testing","total_lines":32},{"headings":["Standard Links","Anchors"],"path":"fixtures/links-test.md","topic":"links","total_lines":18},{"headings":[],"path":"fixtures/lrn-agents.md","topic":null,"total_lines":29},{"headings":[],"path":"fixtures/lrn-multipart.md","topic":"cache performance","total_lines":23},{"headings":["Second Entry"],"path":"fixtures/lrn-two-entries.md","topic":"testing","total_lines":21},{"headings":["Pre-Task Rules","User","Feedback"],"path":"fixtures/memory-index.md","topic":null,"total_lines":84},{"headings":["Thread Pool Utilization","Consumer Library Broker 3.9 Incompatibility","Notification Service Authentication"],"path":"fixtures/multipart-lrn.md","topic":"performance tuning","total_lines":62},{"headings":["First Heading","Second Heading"],"path":"fixtures/no-frontmatter.md","topic":null,"total_lines":9},{"headings":["Overview","Architecture","Queue Bindings"],"path":"fixtures/service-doc.md","topic":"ingestion","total_lines":61}],"summary":{"files":11,"path":"fixtures","structure":[],"top_topics":[{"count":3,"topic":"testing"},{"count":1,"topic":"architecture"},{"count":1,"topic":"cache performance"},{"count":1,"topic":"deployment"},{"count":1,"topic":"ingestion"},{"count":1,"topic":"links"},{"count":1,"topic":"message broker configuration"},{"count":1,"topic":"parser"}],"total_lines":392,"with_code":5,"with_tables":2}}
 --- stderr
 
 $ mdd -f human map edge
@@ -345,22 +313,7 @@ mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequenc
 $ mdd -f json map edge
 exit: 0
 --- stdout
-=== edge/ (10 files, 0K lines) ===
-
-HOT (modified last 3 days):
-  bad.md [4L]
-  code.md [21L] topic=Unit Testing ## No Lang, ## Table
-  dup.md [5L]
-  empty.md [3L]
-  keys.md [5L]
-  list.md [5L]
-  multi.md [12L] topic=t ## Two
-  plain.md [10L] ## B
-  unicode.md [7L] topic=ÜBER Alles
-  yaml.md [39L] topic=yaml types
-
-TOP TOPICS: Unit Testing(1), t(1), yaml types(1), ÜBER Alles(1)
-TOTAL: 10 files, 1 with tables, 2 with code blocks
+{"command":"map","items":[{"headings":[],"path":"edge/bad.md","topic":null,"total_lines":4},{"headings":["No Lang","Table"],"path":"edge/code.md","topic":"Unit Testing","total_lines":21},{"headings":[],"path":"edge/dup.md","topic":null,"total_lines":5},{"headings":[],"path":"edge/empty.md","topic":null,"total_lines":3},{"headings":[],"path":"edge/keys.md","topic":null,"total_lines":5},{"headings":[],"path":"edge/list.md","topic":null,"total_lines":5},{"headings":["Two"],"path":"edge/multi.md","topic":"t","total_lines":12},{"headings":["B"],"path":"edge/plain.md","topic":null,"total_lines":10},{"headings":[],"path":"edge/unicode.md","topic":"ÜBER Alles","total_lines":7},{"headings":[],"path":"edge/yaml.md","topic":"yaml types","total_lines":39}],"summary":{"files":10,"path":"edge","structure":[],"top_topics":[{"count":1,"topic":"Unit Testing"},{"count":1,"topic":"t"},{"count":1,"topic":"yaml types"},{"count":1,"topic":"ÜBER Alles"}],"total_lines":111,"with_code":2,"with_tables":1}}
 --- stderr
 mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map

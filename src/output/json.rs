@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use super::text::format_yaml_value;
 use super::view::LINK_KIND;
 use super::{
-    AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
+    AggOutput, AtOutput, FindOutput, LinksOutput, MapOutput, PartsOutput, SecOutput, TocDirOutput,
     TocFileOutput,
 };
 use crate::parse::Section;
@@ -208,6 +208,48 @@ pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
         "truncated_lines": output.truncated_lines,
     });
     envelope(w, "agg", &items, &summary)
+}
+
+pub fn render_map(output: &MapOutput, w: &mut dyn Write) -> io::Result<()> {
+    let items: Vec<Value> = output
+        .hot
+        .iter()
+        .map(|hot| {
+            json!({
+                "path": arg_path(output.root, hot.rel_path),
+                "total_lines": hot.total_lines,
+                "topic": hot.topic,
+                "headings": hot.headings,
+            })
+        })
+        .collect();
+    let structure: Vec<Value> = output
+        .structure
+        .iter()
+        .map(|row| {
+            json!({
+                "dir": row.dir,
+                "files": row.file_count,
+                "with_frontmatter": row.with_frontmatter,
+                "fields": row.fm_fields,
+            })
+        })
+        .collect();
+    let top_topics: Vec<Value> = output
+        .top_topics
+        .iter()
+        .map(|(topic, count)| json!({ "topic": topic, "count": count }))
+        .collect();
+    let summary = json!({
+        "path": arg_path(output.root, Path::new("")),
+        "files": output.file_count,
+        "total_lines": output.total_lines,
+        "with_tables": output.with_tables,
+        "with_code": output.with_code,
+        "structure": structure,
+        "top_topics": top_topics,
+    });
+    envelope(w, "map", &items, &summary)
 }
 
 /// Frontmatter fields as a JSON object.
