@@ -100,45 +100,13 @@ fn toc_file_in_every_format() {
             "",
         ),
         (
-            r#"{
-  "path": "d/a.md",
-  "sections": [
-    {
-      "features": {
-        "code_languages": [],
-        "has_code_block": false,
-        "has_list": false,
-        "has_table": false,
-        "link_count": 0,
-        "list_item_count": 0,
-        "word_count": 7
-      },
-      "level": 1,
-      "limit": 10,
-      "offset": 1,
-      "title": "Top"
-    },
-    {
-      "features": {
-        "code_languages": [
-          "rust",
-          "sh"
-        ],
-        "has_code_block": true,
-        "has_list": true,
-        "has_table": true,
-        "link_count": 3,
-        "list_item_count": 2,
-        "word_count": 12
-      },
-      "level": 2,
-      "limit": 5,
-      "offset": 3,
-      "title": "Sub"
-    }
-  ]
-}
-"#,
+            concat!(
+                r#"{"command":"toc","items":["#,
+                r#"{"features":{"code_languages":[],"has_code_block":false,"has_list":false,"has_table":false,"link_count":0,"list_item_count":0,"word_count":7},"level":1,"limit":10,"offset":1,"path":"d/a.md","title":"Top"},"#,
+                r#"{"features":{"code_languages":["rust","sh"],"has_code_block":true,"has_list":true,"has_table":true,"link_count":3,"list_item_count":2,"word_count":12},"level":2,"limit":5,"offset":3,"path":"d/a.md","title":"Sub"}"#,
+                r#"],"summary":{"sections":2}}"#,
+                "\n"
+            ),
             "",
         ),
     );
@@ -168,8 +136,9 @@ fn toc_file_indents_relative_to_the_shallowest_level() {
 
 // -- toc <dir> --
 
-fn toc_dir_view() -> TocDirOutput {
+fn toc_dir_view() -> TocDirOutput<'static> {
     TocDirOutput {
+        root: Path::new("./docs"),
         entries: vec![
             TocDirEntry {
                 rel_path: "a.md".into(),
@@ -206,33 +175,13 @@ fn toc_dir_in_every_format_with_the_total_on_stderr() {
             "\n2 files\n",
         ),
         (
-            r#"{
-  "entries": [
-    {
-      "byte_size": 1500,
-      "first_heading": "Alpha",
-      "path": "a.md",
-      "sub_headings": [
-        {
-          "level": 2,
-          "limit": 4,
-          "offset": 3,
-          "title": "Beta"
-        }
-      ],
-      "total_lines": 12
-    },
-    {
-      "byte_size": 1048576,
-      "first_heading": "Bravo",
-      "path": "d/b.md",
-      "sub_headings": [],
-      "total_lines": 3
-    }
-  ],
-  "total_files": 2
-}
-"#,
+            concat!(
+                r#"{"command":"toc","items":["#,
+                r#"{"byte_size":1500,"first_heading":"Alpha","path":"docs/a.md","sub_headings":[{"level":2,"limit":4,"offset":3,"title":"Beta"}],"total_lines":12},"#,
+                r#"{"byte_size":1048576,"first_heading":"Bravo","path":"docs/d/b.md","sub_headings":[],"total_lines":3}"#,
+                r#"],"summary":{"files":2}}"#,
+                "\n"
+            ),
             "",
         ),
     );

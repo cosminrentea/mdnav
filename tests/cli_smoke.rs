@@ -58,7 +58,10 @@ fn toc_json_format() {
         .args(["-f", "json", "toc", "tests/fixtures/simple.md"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("\"sections\""))
+        .stdout(predicate::str::starts_with(
+            "{\"command\":\"toc\",\"items\":[",
+        ))
+        .stdout(predicate::str::contains("\"summary\":{\"sections\":"))
         .stdout(predicate::str::contains("\"offset\""))
         .stdout(predicate::str::contains("\"limit\""));
 }
@@ -363,6 +366,10 @@ fn toc_json_has_all_fields() {
         .args(["-f", "json", "toc", "tests/fixtures/service-doc.md"])
         .assert()
         .success()
+        .stdout(predicate::str::contains(
+            "\"path\":\"tests/fixtures/service-doc.md\"",
+        ))
+        .stdout(predicate::str::contains("\"features\""))
         .stdout(predicate::str::contains("\"level\""))
         .stdout(predicate::str::contains("\"title\""))
         .stdout(predicate::str::contains("\"offset\""))

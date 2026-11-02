@@ -41,6 +41,20 @@ pub fn emit(format: OutputFormat, view: &dyn Render, s: &mut Streams<'_>) -> Res
     Ok(())
 }
 
+/// [`emit`] for a report that human and agent print even when the command found nothing.
+/// JSON prints nothing then: the command's exit code and stderr line say so.
+pub fn emit_report(
+    format: OutputFormat,
+    view: &dyn Render,
+    s: &mut Streams<'_>,
+    nothing_found: bool,
+) -> Result<()> {
+    if nothing_found && matches!(format, OutputFormat::Json) {
+        return Ok(());
+    }
+    emit(format, view, s)
+}
+
 pub fn resolve_format(explicit: Option<OutputFormat>) -> OutputFormat {
     match explicit {
         Some(f) => f,

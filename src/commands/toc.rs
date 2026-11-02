@@ -129,16 +129,19 @@ fn run_dir(
         return Ok(no_matching_sections(pat));
     }
 
-    output::emit(
+    let nothing_found = scan.walked == 0;
+    output::emit_report(
         format,
         &TocDirOutput {
+            root: dir,
             entries: dir_entries,
             total_files,
         },
         streams,
+        nothing_found,
     )?;
 
-    if scan.walked == 0 {
+    if nothing_found {
         return Ok(Outcome::NothingFound(format!(
             "no Markdown files in {}",
             dir.display()

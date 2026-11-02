@@ -52,8 +52,8 @@ proptest! {
             let json = serde_json::from_str::<serde_json::Value>(&stdout);
             prop_assert!(json.is_ok(), "toc -f json printed invalid JSON: {}", stdout);
             let json = json.unwrap();
-            let sections = json.get("sections").and_then(|s| s.as_array());
-            prop_assert!(sections.is_some(), "missing sections array: {}", stdout);
+            let sections = json.get("items").and_then(|s| s.as_array());
+            prop_assert!(sections.is_some(), "missing items array: {}", stdout);
             for section in sections.unwrap() {
                 let offset = section.get("offset").and_then(serde_json::Value::as_u64).unwrap_or(0);
                 let limit = section.get("limit").and_then(serde_json::Value::as_u64).unwrap_or(0);
@@ -85,8 +85,8 @@ proptest! {
             let json = serde_json::from_str::<serde_json::Value>(&toc_str);
             prop_assert!(json.is_ok(), "toc -f json printed invalid JSON: {}", toc_str);
             let json = json.unwrap();
-            let sections = json.get("sections").and_then(|s| s.as_array());
-            prop_assert!(sections.is_some(), "missing sections array: {}", toc_str);
+            let sections = json.get("items").and_then(|s| s.as_array());
+            prop_assert!(sections.is_some(), "missing items array: {}", toc_str);
             for section in sections.unwrap() {
                 let limit = section.get("limit").and_then(serde_json::Value::as_u64).unwrap_or(0);
                 // Section limit must not exceed total file lines
@@ -348,7 +348,7 @@ fn parser_handles_many_headings() {
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
     let json: serde_json::Value = serde_json::from_str(&stdout).unwrap();
-    let sections = json.get("sections").unwrap().as_array().unwrap();
+    let sections = json.get("items").unwrap().as_array().unwrap();
     assert_eq!(sections.len(), 200);
 }
 

@@ -41,7 +41,9 @@ pub struct TocDirEntry {
     pub min_level: u8,
 }
 
-pub struct TocDirOutput {
+pub struct TocDirOutput<'a> {
+    /// The directory as typed on the command line.
+    pub root: &'a Path,
     pub entries: Vec<TocDirEntry>,
     pub total_files: usize,
 }
@@ -222,7 +224,7 @@ impl Render for TocFileOutput<'_> {
     }
 }
 
-impl Render for TocDirOutput {
+impl Render for TocDirOutput<'_> {
     fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
         human::render_toc_dir(self, s)
     }
