@@ -1,13 +1,12 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
 use super::Outcome;
 use crate::cli::{MapArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{self, HotFile, MapOutput, StructureRow};
+use crate::output::{self, HotFile, MapOutput, Streams, StructureRow};
 use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
@@ -16,7 +15,7 @@ pub fn run(
     args: &MapArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let path = &args.path;
     if !path.exists() {
@@ -152,7 +151,7 @@ pub fn run(
             with_tables: total_with_tables,
             with_code: total_with_code,
         },
-        out,
+        streams,
     )?;
 
     if scan.walked == 0 {

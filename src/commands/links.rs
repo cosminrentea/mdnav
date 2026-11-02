@@ -1,10 +1,9 @@
-use std::io::Write;
 use std::path::PathBuf;
 
 use super::Outcome;
 use crate::cli::{LinksArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{self, LinkRow, LinkStatus, LinksOutput};
+use crate::output::{self, LinkRow, LinkStatus, LinksOutput, Streams};
 use crate::parse::Link;
 use crate::query::{self, Options};
 
@@ -12,7 +11,7 @@ pub fn run(
     args: &LinksArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let LinksArgs {
         path,
@@ -78,13 +77,14 @@ pub fn run(
         }
     }
 
-    output::emit(format, &LinksOutput { rows }, out)?;
+    output::emit(format, &LinksOutput { rows }, streams)?;
 
     if check {
-        eprintln!("\n{total} links total, {broken_count} broken");
+        writeln!(streams.err, "\n{total} links total, {broken_count} broken")
     } else {
-        eprintln!("\n{total} links total");
+        writeln!(streams.err, "\n{total} links total")
     }
+    .map_err(MddError::Output)?;
 
     if broken_count > 0 {
         return Ok(Outcome::BrokenLinks);

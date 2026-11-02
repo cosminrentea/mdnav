@@ -3,7 +3,7 @@ use std::path::Path;
 
 use super::view::LINK_KIND;
 use super::{
-    AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
+    AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, Streams, TocDirOutput,
     TocFileOutput, fmt_size, headings_suffix, signature_suffix,
 };
 use crate::parse::Section;
@@ -31,10 +31,10 @@ fn heading_line(w: &mut dyn Write, indent: &str, path: &Path, s: &Section) -> io
     )
 }
 
-pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()> {
+pub fn render_toc_dir(output: &TocDirOutput, s: &mut Streams<'_>) -> io::Result<()> {
     for entry in &output.entries {
         writeln!(
-            w,
+            s.out,
             "[{}] ({} lines, {}) {}",
             entry.rel_path.display(),
             entry.total_lines,
@@ -42,13 +42,13 @@ pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()
             entry.first_heading,
         )?;
 
-        for s in &entry.sub_headings {
-            let indent = "  ".repeat((s.level - entry.min_level) as usize);
-            writeln!(w, "  {}{}", indent, s.title)?;
+        for sub in &entry.sub_headings {
+            let indent = "  ".repeat((sub.level - entry.min_level) as usize);
+            writeln!(s.out, "  {}{}", indent, sub.title)?;
         }
     }
 
-    eprintln!("\n{} files", output.total_files);
+    writeln!(s.err, "\n{} files", output.total_files)?;
     Ok(())
 }
 

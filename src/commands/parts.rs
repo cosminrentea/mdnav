@@ -1,9 +1,7 @@
-use std::io::Write;
-
 use super::Outcome;
 use crate::cli::{OutputFormat, PartsArgs};
 use crate::error::{MddError, Result};
-use crate::output::{self, PartsEntry, PartsOutput};
+use crate::output::{self, PartsEntry, PartsOutput, Streams};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
@@ -11,7 +9,7 @@ pub fn run(
     args: &PartsArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let PartsArgs { path, filter } = args;
     if !path.exists() {
@@ -88,7 +86,7 @@ pub fn run(
             file: rel_path,
             entries,
         },
-        out,
+        streams,
     )?;
 
     if shown == 0 {
@@ -97,6 +95,12 @@ pub fn run(
             md.entries.len()
         )));
     }
-    eprintln!("{} entries shown (of {} total)", shown, md.entries.len());
+    writeln!(
+        streams.err,
+        "{} entries shown (of {} total)",
+        shown,
+        md.entries.len()
+    )
+    .map_err(MddError::Output)?;
     Ok(Outcome::Found)
 }

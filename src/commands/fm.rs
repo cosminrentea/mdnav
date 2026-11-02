@@ -1,10 +1,9 @@
 use std::collections::BTreeSet;
-use std::io::Write;
 
 use super::Outcome;
 use crate::cli::{FmArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{self, FmOutput};
+use crate::output::{self, FmOutput, Streams};
 use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
@@ -13,7 +12,7 @@ pub fn run(
     args: &FmArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let FmArgs { path, list_values } = args;
     if !path.exists() {
@@ -21,10 +20,10 @@ pub fn run(
     }
 
     if let Some(field) = list_values {
-        return list_field_values(path, field, format, opts, out);
+        return list_field_values(path, field, format, opts, streams);
     }
 
-    show_frontmatter(path, format, opts, out)
+    show_frontmatter(path, format, opts, streams)
 }
 
 fn list_field_values(
@@ -32,7 +31,7 @@ fn list_field_values(
     field: &str,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let mut values = BTreeSet::new();
 
@@ -49,8 +48,8 @@ fn list_field_values(
             "no values found for field '{field}'"
         )));
     }
-    output::emit(format, &FmOutput::Values(&values), out)?;
-    eprintln!("\n{} unique values", values.len());
+    output::emit(format, &FmOutput::Values(&values), streams)?;
+    writeln!(streams.err, "\n{} unique values", values.len()).map_err(MddError::Output)?;
 
     Ok(Outcome::Found)
 }
@@ -69,7 +68,7 @@ fn show_frontmatter(
     path: &std::path::Path,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     if path.is_file() {
         let md = query::parse_checked(path, opts)?;
@@ -85,7 +84,7 @@ fn show_frontmatter(
                 path.display()
             )));
         }
-        output::emit(format, &FmOutput::Fields(fields), out)?;
+        output::emit(format, &FmOutput::Fields(fields), streams)?;
     } else {
         let scan = query::scan(path, opts)?;
 
@@ -103,7 +102,7 @@ fn show_frontmatter(
                 with_frontmatter: with_fm,
                 files: count,
             },
-            out,
+            streams,
         )?;
         if scan.walked == 0 {
             return Ok(Outcome::NothingFound(format!(

@@ -1,9 +1,7 @@
-use std::io::Write;
-
 use super::Outcome;
 use crate::cli::{AtArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{self, AtOutput};
+use crate::output::{self, AtOutput, Streams};
 use crate::parse::Section;
 use crate::query::{self, Options};
 
@@ -11,7 +9,7 @@ pub fn run(
     args: &AtArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let AtArgs { path, line, level } = args;
     let (line, level) = (*line, *level);
@@ -74,7 +72,7 @@ pub fn run(
             section: target,
             content: section_content,
         },
-        out,
+        streams,
     )?;
 
     Ok(Outcome::Found)

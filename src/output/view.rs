@@ -1,24 +1,24 @@
 //! Typed output of each command, and how each renders in every format.
 
 use std::collections::BTreeSet;
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
-use super::{Render, agent, human, json, text};
+use super::{Render, Streams, agent, human, json, text};
 use crate::parse::Section;
 
 /// Implements [`Render`] for a view whose commands ignore `-f`: every format prints the same text.
 macro_rules! impl_render_as_text {
     ($view:ty, $render:path) => {
         impl Render for $view {
-            fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-                $render(self, w)
+            fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+                $render(self, s.out)
             }
-            fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-                $render(self, w)
+            fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+                $render(self, s.out)
             }
-            fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-                $render(self, w)
+            fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+                $render(self, s.out)
             }
         }
     };
@@ -211,74 +211,74 @@ pub struct AtOutput<'a> {
 }
 
 impl Render for TocFileOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_toc_file(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_toc_file(self, s.out)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_toc_file(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_toc_file(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_toc_file(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_toc_file(self, s.out)
     }
 }
 
 impl Render for TocDirOutput {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_toc_dir(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_toc_dir(self, s)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_toc_dir(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_toc_dir(self, s)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_toc_dir(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_toc_dir(self, s.out)
     }
 }
 
 impl Render for FindOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_find(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_find(self, s.out)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_find(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_find(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_find(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_find(self, s.out)
     }
 }
 
 impl Render for LinksOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_links(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_links(self, s.out)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_links(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_links(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_links(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_links(self, s.out)
     }
 }
 
 impl Render for PartsOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_parts(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_parts(self, s.out)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_parts(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_parts(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_parts(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_parts(self, s.out)
     }
 }
 
 impl Render for AggOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_agg(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_agg(self, s.out)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_agg(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_agg(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_agg(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_agg(self, s.out)
     }
 }
 
@@ -287,25 +287,25 @@ impl_render_as_text!(StatsOutput<'_>, text::render_stats);
 impl_render_as_text!(FmOutput<'_>, text::render_fm);
 
 impl Render for SecOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_sec(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_sec(self, s.out)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_sec(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_sec(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_sec(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_sec(self, s.out)
     }
 }
 
 impl Render for AtOutput<'_> {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
-        human::render_at(self, w)
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        human::render_at(self, s)
     }
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
-        agent::render_at(self, w)
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        agent::render_at(self, s.out)
     }
-    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
-        json::render_at(self, w)
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()> {
+        json::render_at(self, s.out)
     }
 }

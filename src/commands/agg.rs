@@ -1,17 +1,16 @@
-use std::io::Write;
 use std::time::SystemTime;
 
 use super::Outcome;
 use crate::cli::{AggArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{self, AggOutput, AggSection};
+use crate::output::{self, AggOutput, AggSection, Streams};
 use crate::query::{self, Options};
 
 pub fn run(
     args: &AggArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let dir = &args.dir;
     let budget = args.budget;
@@ -76,17 +75,25 @@ pub fn run(
     }
     let emitted = sections.len();
 
-    output::emit(format, &AggOutput { sections }, out)?;
+    output::emit(format, &AggOutput { sections }, streams)?;
 
     // Truncation notice
     let (remaining, remaining_lines) = rest.fold((0usize, 0usize), |(n, lines), m| {
         (n + 1, lines + m.section.limit)
     });
     if remaining > 0 {
-        eprintln!("--- ({remaining} more sections, {remaining_lines} lines truncated) ---");
+        writeln!(
+            streams.err,
+            "--- ({remaining} more sections, {remaining_lines} lines truncated) ---"
+        )
+        .map_err(MddError::Output)?;
     }
 
-    eprintln!("{emitted} sections emitted ({lines_used} lines)");
+    writeln!(
+        streams.err,
+        "{emitted} sections emitted ({lines_used} lines)"
+    )
+    .map_err(MddError::Output)?;
 
     Ok(Outcome::Found)
 }

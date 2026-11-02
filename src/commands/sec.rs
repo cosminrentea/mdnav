@@ -1,9 +1,7 @@
-use std::io::Write;
-
 use super::Outcome;
 use crate::cli::{OutputFormat, SecArgs};
 use crate::error::{MddError, Result};
-use crate::output::{self, SecMatch, SecOutput};
+use crate::output::{self, SecMatch, SecOutput, Streams};
 use crate::parse::Section;
 use crate::query::{self, Options};
 
@@ -11,7 +9,7 @@ pub fn run(
     args: &SecArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let SecArgs { path, patterns } = args;
     if !path.exists() {
@@ -56,7 +54,12 @@ pub fn run(
     }
 
     if !unmatched.is_empty() {
-        eprintln!("mdd: warning: no match for: {}", unmatched.join(", "));
+        writeln!(
+            streams.err,
+            "mdd: warning: no match for: {}",
+            unmatched.join(", ")
+        )
+        .map_err(MddError::Output)?;
     }
 
     output::emit(
@@ -65,7 +68,7 @@ pub fn run(
             path,
             matches: all_matches,
         },
-        out,
+        streams,
     )?;
 
     Ok(Outcome::Found)

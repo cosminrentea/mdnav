@@ -3,8 +3,8 @@ use std::io::{self, Write};
 use owo_colors::OwoColorize;
 
 use super::{
-    AggOutput, AtOutput, FindOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
-    headings_suffix, range_label,
+    AggOutput, AtOutput, FindOutput, PartsOutput, SecOutput, Streams, TocDirOutput, TocFileOutput,
+    fmt_size, headings_suffix, range_label,
 };
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -22,10 +22,10 @@ pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<
     Ok(())
 }
 
-pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()> {
+pub fn render_toc_dir(output: &TocDirOutput, s: &mut Streams<'_>) -> io::Result<()> {
     for entry in &output.entries {
         writeln!(
-            w,
+            s.out,
             "{} {} -- {}",
             entry.rel_path.display().to_string().bold(),
             format!(
@@ -37,13 +37,17 @@ pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()
             entry.first_heading.green(),
         )?;
 
-        for s in &entry.sub_headings {
-            let indent = "  ".repeat((s.level - entry.min_level) as usize);
-            writeln!(w, "  {}{}", indent, s.title)?;
+        for sub in &entry.sub_headings {
+            let indent = "  ".repeat((sub.level - entry.min_level) as usize);
+            writeln!(s.out, "  {}{}", indent, sub.title)?;
         }
     }
 
-    eprintln!("\n{}", format!("{} files", output.total_files).dimmed());
+    writeln!(
+        s.err,
+        "\n{}",
+        format!("{} files", output.total_files).dimmed()
+    )?;
     Ok(())
 }
 
@@ -59,9 +63,9 @@ pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
     Ok(())
 }
 
-pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
-    eprintln!("[{}]", output.breadcrumb.join(" > ").blue());
-    write!(w, "{}", output.content)?;
+pub fn render_at(output: &AtOutput, s: &mut Streams<'_>) -> io::Result<()> {
+    writeln!(s.err, "[{}]", output.breadcrumb.join(" > ").blue())?;
+    write!(s.out, "{}", output.content)?;
     Ok(())
 }
 

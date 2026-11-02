@@ -15,19 +15,27 @@ pub use view::{
     StructureRow, TocDirEntry, TocDirOutput, TocFileOutput,
 };
 
-/// A command's output as typed data. Each output format renders it to the writer.
-pub trait Render {
-    fn human(&self, w: &mut dyn Write) -> io::Result<()>;
-    fn agent(&self, w: &mut dyn Write) -> io::Result<()>;
-    fn json(&self, w: &mut dyn Write) -> io::Result<()>;
+/// The two output streams of a command: results on `out`, notices on `err`.
+///
+/// `main` passes the unbuffered process stderr so that its lines keep their order relative to stdout.
+pub struct Streams<'a> {
+    pub out: &'a mut dyn Write,
+    pub err: &'a mut dyn Write,
 }
 
-/// Renders `view` in `format` to `out`. A failed write is [`MddError::Output`].
-pub fn emit(format: OutputFormat, view: &dyn Render, out: &mut dyn Write) -> Result<()> {
+/// A command's output as typed data. Each output format renders it to the streams.
+pub trait Render {
+    fn human(&self, s: &mut Streams<'_>) -> io::Result<()>;
+    fn agent(&self, s: &mut Streams<'_>) -> io::Result<()>;
+    fn json(&self, s: &mut Streams<'_>) -> io::Result<()>;
+}
+
+/// Renders `view` in `format` to `s`. A failed write is [`MddError::Output`].
+pub fn emit(format: OutputFormat, view: &dyn Render, s: &mut Streams<'_>) -> Result<()> {
     match format {
-        OutputFormat::Human => view.human(out),
-        OutputFormat::Agent => view.agent(out),
-        OutputFormat::Json => view.json(out),
+        OutputFormat::Human => view.human(s),
+        OutputFormat::Agent => view.agent(s),
+        OutputFormat::Json => view.json(s),
     }
     .map_err(MddError::Output)?;
     Ok(())
@@ -142,8 +150,12 @@ mod tests {
             sections: sections.iter().collect(),
             min_level: 1,
         };
-        let mut buf = Vec::new();
-        emit(OutputFormat::Agent, &view, &mut buf).unwrap();
+        let (mut buf, mut err) = (Vec::new(), Vec::new());
+        let mut streams = Streams {
+            out: &mut buf,
+            err: &mut err,
+        };
+        emit(OutputFormat::Agent, &view, &mut streams).unwrap();
         assert_eq!(
             String::from_utf8(buf).unwrap(),
             "[d/a.md:3,5] # Top {words:7}\n  [d/a.md:3,5] ## Sub {words:7}\n"

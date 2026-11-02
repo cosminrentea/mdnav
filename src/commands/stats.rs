@@ -1,10 +1,9 @@
 use std::collections::BTreeMap;
-use std::io::Write;
 
 use super::Outcome;
 use crate::cli::{OutputFormat, StatsArgs};
 use crate::error::{MddError, Result};
-use crate::output::{self, StatsOutput};
+use crate::output::{self, StatsOutput, Streams};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
@@ -12,7 +11,7 @@ pub fn run(
     args: &StatsArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
@@ -119,7 +118,7 @@ pub fn run(
             avg_sections,
             max_depth,
         },
-        out,
+        streams,
     )?;
 
     Ok(Outcome::Found)

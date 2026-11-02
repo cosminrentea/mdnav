@@ -1,9 +1,7 @@
-use std::io::Write;
-
 use super::Outcome;
 use crate::cli::{FindArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{self, FindFile, FindOutput};
+use crate::output::{self, FindFile, FindOutput, Streams};
 use crate::parse::Section;
 use crate::query;
 use crate::query::Options;
@@ -13,7 +11,7 @@ pub fn run(
     args: &FindArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
@@ -51,8 +49,8 @@ pub fn run(
         ));
     }
     let match_count = files.len();
-    output::emit(format, &FindOutput { files }, out)?;
-    eprintln!("\n{match_count} files matched");
+    output::emit(format, &FindOutput { files }, streams)?;
+    writeln!(streams.err, "\n{match_count} files matched").map_err(MddError::Output)?;
 
     Ok(Outcome::Found)
 }

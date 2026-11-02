@@ -1,10 +1,8 @@
-use std::io::Write;
-
 use super::Outcome;
 use super::sec::clean_pattern;
 use crate::cli::{OutputFormat, TocArgs};
 use crate::error::Result;
-use crate::output::{self, TocDirEntry, TocDirOutput, TocFileOutput};
+use crate::output::{self, Streams, TocDirEntry, TocDirOutput, TocFileOutput};
 use crate::parse::Section;
 use crate::query::{self, Options};
 
@@ -12,12 +10,12 @@ pub fn run(
     args: &TocArgs,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     if args.path.is_dir() {
-        run_dir(&args.path, args.pattern.as_deref(), format, opts, out)
+        run_dir(&args.path, args.pattern.as_deref(), format, opts, streams)
     } else {
-        run_file(&args.path, args.pattern.as_deref(), format, opts, out)
+        run_file(&args.path, args.pattern.as_deref(), format, opts, streams)
     }
 }
 
@@ -26,7 +24,7 @@ fn run_file(
     pattern: Option<&str>,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let md = query::parse_checked(path, opts)?;
     let all_sections: Vec<&Section> = md.entries.iter().flat_map(|e| &e.sections).collect();
@@ -61,7 +59,7 @@ fn run_file(
             sections: filtered,
             min_level,
         },
-        out,
+        streams,
     )?;
 
     Ok(Outcome::Found)
@@ -76,7 +74,7 @@ fn run_dir(
     pattern: Option<&str>,
     format: OutputFormat,
     opts: Options,
-    out: &mut dyn Write,
+    streams: &mut Streams<'_>,
 ) -> Result<Outcome> {
     let scan = query::scan(dir, opts)?;
 
@@ -137,7 +135,7 @@ fn run_dir(
             entries: dir_entries,
             total_files,
         },
-        out,
+        streams,
     )?;
 
     if scan.walked == 0 {
@@ -151,6 +149,8 @@ fn run_dir(
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+
     use super::*;
     use crate::error::MddError;
 
@@ -176,7 +176,11 @@ mod tests {
             strict: false,
             all_files: false,
         };
-        let err = run(&args, OutputFormat::Agent, opts, &mut FailingWriter).unwrap_err();
+        let mut streams = Streams {
+            out: &mut FailingWriter,
+            err: &mut Vec::new(),
+        };
+        let err = run(&args, OutputFormat::Agent, opts, &mut streams).unwrap_err();
         assert!(matches!(err, MddError::Output(_)), "{err:?}");
     }
 }
