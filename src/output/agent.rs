@@ -1,7 +1,9 @@
 use std::io::{self, Write};
 
+use super::view::LINK_KIND;
 use super::{
-    AtOutput, FindOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size, format_signature,
+    AtOutput, FindOutput, LinksOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
+    format_signature,
 };
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -97,6 +99,28 @@ pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
                 sig_suffix,
             )?;
         }
+    }
+    Ok(())
+}
+
+/// Also the human format: `links` prints the same text for both.
+pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {
+    for row in &output.rows {
+        let status = row.status.as_str();
+        let status_suffix = if status.is_empty() {
+            String::new()
+        } else {
+            format!(", {status}")
+        };
+        writeln!(
+            w,
+            "[{}:{}] -> {} ({}{})",
+            row.file.display(),
+            row.line,
+            row.target,
+            LINK_KIND,
+            status_suffix,
+        )?;
     }
     Ok(())
 }

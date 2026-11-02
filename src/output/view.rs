@@ -41,6 +41,42 @@ pub struct FindOutput<'a> {
     pub files: Vec<FindFile<'a>>,
 }
 
+// -- LINKS output types --
+
+#[derive(Clone, Copy)]
+pub enum LinkStatus {
+    Ok,
+    Broken,
+    External,
+    Unchecked,
+}
+
+impl LinkStatus {
+    /// The status word shown next to a link; empty when the link was not checked.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ok => "OK",
+            Self::Broken => "BROKEN",
+            Self::External => "External",
+            Self::Unchecked => "",
+        }
+    }
+}
+
+pub struct LinkRow<'a> {
+    pub file: &'a Path,
+    pub line: usize,
+    pub target: &'a str,
+    pub status: LinkStatus,
+}
+
+pub struct LinksOutput<'a> {
+    pub rows: Vec<LinkRow<'a>>,
+}
+
+/// Every link is a Markdown link.
+pub(super) const LINK_KIND: &str = "Markdown";
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -97,6 +133,18 @@ impl Render for FindOutput<'_> {
     }
     fn json(&self, w: &mut dyn Write) -> io::Result<()> {
         json::render_find(self, w)
+    }
+}
+
+impl Render for LinksOutput<'_> {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_links(self, w)
+    }
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_links(self, w)
+    }
+    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+        json::render_links(self, w)
     }
 }
 

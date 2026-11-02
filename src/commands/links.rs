@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use super::Outcome;
 use crate::cli::{LinksArgs, OutputFormat};
 use crate::error::{MddError, Result};
+use crate::output::{self, LinkRow, LinkStatus, LinksOutput};
 use crate::parse::Link;
 use crate::query::{self, Options};
 
@@ -43,6 +44,7 @@ pub fn run(
 
     let mut total = 0usize;
     let mut broken_count = 0usize;
+    let mut rows: Vec<LinkRow> = Vec::new();
 
     for (rel_path, links) in &all_links {
         for link in links {
@@ -67,48 +69,16 @@ pub fn run(
                 continue;
             }
 
-            let kind_str = "Markdown";
-
-            let status_str = match status {
-                LinkStatus::Ok => "OK",
-                LinkStatus::Broken => "BROKEN",
-                LinkStatus::External => "External",
-                LinkStatus::Unchecked => "",
-            };
-
-            match format {
-                crate::cli::OutputFormat::Json => {
-                    writeln!(
-                        out,
-                        "{}",
-                        serde_json::json!({
-                            "file": rel_path.display().to_string(),
-                            "line": link.line,
-                            "target": link.target,
-                            "kind": kind_str,
-                            "status": status_str,
-                        })
-                    )?;
-                }
-                crate::cli::OutputFormat::Agent | crate::cli::OutputFormat::Human => {
-                    let status_suffix = if status_str.is_empty() {
-                        String::new()
-                    } else {
-                        format!(", {status_str}")
-                    };
-                    writeln!(
-                        out,
-                        "[{}:{}] -> {} ({}{})",
-                        rel_path.display(),
-                        link.line,
-                        link.target,
-                        kind_str,
-                        status_suffix,
-                    )?;
-                }
-            }
+            rows.push(LinkRow {
+                file: rel_path,
+                line: link.line,
+                target: &link.target,
+                status,
+            });
         }
     }
+
+    output::emit(format, &LinksOutput { rows }, out)?;
 
     if check {
         eprintln!("\n{total} links total, {broken_count} broken");
@@ -120,11 +90,4 @@ pub fn run(
         return Ok(Outcome::BrokenLinks);
     }
     Ok(Outcome::Found)
-}
-
-enum LinkStatus {
-    Ok,
-    Broken,
-    External,
-    Unchecked,
 }
