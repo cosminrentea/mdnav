@@ -2,28 +2,35 @@ use std::collections::BTreeSet;
 use std::io::Write;
 
 use super::Outcome;
-use crate::cli::FmArgs;
+use crate::cli::{FmArgs, OutputFormat};
 use crate::error::{MddError, Result};
+use crate::output::{self, FmOutput};
 use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
-pub fn run(args: &FmArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
+pub fn run(
+    args: &FmArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let FmArgs { path, list_values } = args;
     if !path.exists() {
         return Err(MddError::FileNotFound { path: path.clone() });
     }
 
     if let Some(field) = list_values {
-        return list_field_values(path, field, opts, out);
+        return list_field_values(path, field, format, opts, out);
     }
 
-    show_frontmatter(path, opts, out)
+    show_frontmatter(path, format, opts, out)
 }
 
 fn list_field_values(
     path: &std::path::Path,
     field: &str,
+    format: OutputFormat,
     opts: Options,
     out: &mut dyn Write,
 ) -> Result<Outcome> {
@@ -42,9 +49,7 @@ fn list_field_values(
             "no values found for field '{field}'"
         )));
     }
-    for val in &values {
-        writeln!(out, "{val}")?;
-    }
+    output::emit(format, &FmOutput::Values(&values), out)?;
     eprintln!("\n{} unique values", values.len());
 
     Ok(Outcome::Found)
@@ -60,24 +65,27 @@ fn collect_field_values(md: &MdFile, field: &str, values: &mut BTreeSet<String>)
     }
 }
 
-fn show_frontmatter(path: &std::path::Path, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
+fn show_frontmatter(
+    path: &std::path::Path,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     if path.is_file() {
         let md = query::parse_checked(path, opts)?;
-        let mut printed = 0usize;
-        for entry in &md.entries {
-            if let Some(ref fm) = entry.frontmatter {
-                for (key, val) in &fm.fields {
-                    writeln!(out, "{}: {}", key, format_yaml_value(val))?;
-                    printed += 1;
-                }
-            }
-        }
-        if printed == 0 {
+        let fields: Vec<(&str, &serde_norway::Value)> = md
+            .entries
+            .iter()
+            .filter_map(|entry| entry.frontmatter.as_ref())
+            .flat_map(|fm| fm.fields.iter().map(|(key, val)| (key.as_str(), val)))
+            .collect();
+        if fields.is_empty() {
             return Ok(Outcome::NothingFound(format!(
                 "no frontmatter in {}",
                 path.display()
             )));
         }
+        output::emit(format, &FmOutput::Fields(fields), out)?;
     } else {
         let scan = query::scan(path, opts)?;
 
@@ -89,16 +97,13 @@ fn show_frontmatter(path: &std::path::Path, opts: Options, out: &mut dyn Write) 
                 with_fm += 1;
             }
         }
-        writeln!(
+        output::emit(
+            format,
+            &FmOutput::Coverage {
+                with_frontmatter: with_fm,
+                files: count,
+            },
             out,
-            "{}/{} files have frontmatter ({:.0}%)",
-            with_fm,
-            count,
-            if count > 0 {
-                f64::from(with_fm) / f64::from(count) * 100.0
-            } else {
-                0.0
-            }
         )?;
         if scan.walked == 0 {
             return Ok(Outcome::NothingFound(format!(
@@ -108,90 +113,4 @@ fn show_frontmatter(path: &std::path::Path, opts: Options, out: &mut dyn Write) 
         }
     }
     Ok(Outcome::Found)
-}
-
-fn format_yaml_value(val: &serde_norway::Value) -> String {
-    match val {
-        serde_norway::Value::String(s) => s.clone(),
-        serde_norway::Value::Number(n) => n.to_string(),
-        serde_norway::Value::Bool(b) => b.to_string(),
-        serde_norway::Value::Null => "null".to_owned(),
-        serde_norway::Value::Sequence(seq) => {
-            let items: Vec<String> = seq.iter().map(format_yaml_value).collect();
-            format!("[{}]", items.join(", "))
-        }
-        serde_norway::Value::Mapping(_) | serde_norway::Value::Tagged(_) => {
-            serde_norway::to_string(val)
-                .unwrap_or_default()
-                .trim()
-                .to_owned()
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pins_format_yaml_value() {
-        let raw = concat!(
-            "map:\n",
-            "  yes_s: \"yes\"\n",
-            "  one: \"1\"\n",
-            "  empty: \"\"\n",
-            "  colon: \"a: b\"\n",
-            "  lead: \" x\"\n",
-            "  trail: \"x \"\n",
-            "  real_bool: true\n",
-            "  nul: ~\n",
-            "  n: 5\n",
-            "  f: 1.5\n",
-            "  nested:\n",
-            "    k: v\n",
-            "multi: \"l1\\nl2\\n\"\n",
-            "seq_of_maps:\n",
-            "  - x: 1\n",
-            "    y: \"yes\"\n",
-            "  - z: [1, 2]\n",
-            "seq_scalars: [a, \"b c\", \"1\", yes, \"\"]\n",
-            "tag: !custom x\n",
-            "tag_map: !custom\n",
-            "  k: v\n",
-            "tag_seq: !custom [1, 2]\n",
-        );
-        let fm = crate::parse::frontmatter::parse_frontmatter(raw)
-            .unwrap()
-            .unwrap();
-        let shown = |key: &str| format_yaml_value(&fm.fields[key]);
-
-        assert_eq!(
-            shown("map"),
-            "yes_s: yes\none: '1'\nempty: ''\ncolon: 'a: b'\nlead: ' x'\ntrail: 'x '\nreal_bool: true\nnul: null\nn: 5\nf: 1.5\nnested:\n  k: v"
-        );
-        assert_eq!(shown("multi"), "l1\nl2\n");
-        assert_eq!(shown("seq_of_maps"), "[x: 1\ny: yes, z:\n- 1\n- 2]");
-        assert_eq!(shown("seq_scalars"), "[a, b c, 1, yes, ]");
-        assert_eq!(shown("tag"), "!custom x");
-        assert_eq!(shown("tag_map"), "!custom\nk: v");
-        assert_eq!(shown("tag_seq"), "!custom\n- 1\n- 2");
-    }
-
-    #[test]
-    fn pins_format_yaml_value_numbers() {
-        let raw = "a: 1e3\nb: .5\nc: -0.0\nd: .inf\ne: -.inf\nf: .nan\ng: 18446744073709551615\nh: -9223372036854775808\ni: [1e3, .inf, .nan]";
-        let fm = crate::parse::frontmatter::parse_frontmatter(raw)
-            .unwrap()
-            .unwrap();
-        let shown = |key: &str| format_yaml_value(&fm.fields[key]);
-        assert_eq!(shown("a"), "1000.0");
-        assert_eq!(shown("b"), "0.5");
-        assert_eq!(shown("c"), "-0.0");
-        assert_eq!(shown("d"), ".inf");
-        assert_eq!(shown("e"), "-.inf");
-        assert_eq!(shown("f"), ".nan");
-        assert_eq!(shown("g"), u64::MAX.to_string());
-        assert_eq!(shown("h"), i64::MIN.to_string());
-        assert_eq!(shown("i"), "[1000.0, .inf, .nan]");
-    }
 }

@@ -1,5 +1,6 @@
 //! Typed output of each command, and how each renders in every format.
 
+use std::collections::BTreeSet;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -175,6 +176,17 @@ pub struct StatsOutput<'a> {
     pub max_depth: u8,
 }
 
+// -- FM output types --
+
+pub enum FmOutput<'a> {
+    /// `fm --list-values`: the distinct values of one field.
+    Values(&'a BTreeSet<String>),
+    /// `fm <file>`: every frontmatter field in document order.
+    Fields(Vec<(&'a str, &'a serde_norway::Value)>),
+    /// `fm <dir>`: how many Markdown files have frontmatter.
+    Coverage { with_frontmatter: u32, files: u32 },
+}
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -272,6 +284,7 @@ impl Render for AggOutput<'_> {
 
 impl_render_as_text!(MapOutput<'_>, text::render_map);
 impl_render_as_text!(StatsOutput<'_>, text::render_stats);
+impl_render_as_text!(FmOutput<'_>, text::render_fm);
 
 impl Render for SecOutput<'_> {
     fn human(&self, w: &mut dyn Write) -> io::Result<()> {

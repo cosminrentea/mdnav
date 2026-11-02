@@ -43,7 +43,7 @@ fn main() -> ExitCode {
         Command::At(args) => commands::at::run(&args, format, opts, out),
         Command::Map(args) => commands::map::run(&args, format, opts, out),
         Command::Find(args) => commands::find::run(&args, format, opts, out),
-        Command::Fm(args) => commands::fm::run(&args, opts, out),
+        Command::Fm(args) => commands::fm::run(&args, format, opts, out),
         Command::Links(args) => commands::links::run(&args, format, opts, out),
         Command::Agg(args) => commands::agg::run(&args, format, opts, out),
         Command::Parts(args) => commands::parts::run(&args, format, opts, out),

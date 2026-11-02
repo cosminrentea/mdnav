@@ -10,7 +10,7 @@ use crate::parse::{ContentFeatures, Section};
 use std::io::{self, IsTerminal, Write};
 
 pub use view::{
-    AggOutput, AggSection, AtOutput, FindFile, FindOutput, HotFile, LinkRow, LinkStatus,
+    AggOutput, AggSection, AtOutput, FindFile, FindOutput, FmOutput, HotFile, LinkRow, LinkStatus,
     LinksOutput, MapOutput, PartsEntry, PartsOutput, SecMatch, SecOutput, StatsOutput,
     StructureRow, TocDirEntry, TocDirOutput, TocFileOutput,
 };

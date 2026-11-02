@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 
-use super::{MapOutput, StatsOutput, fmt_size};
+use super::{FmOutput, MapOutput, StatsOutput, fmt_size};
 
 pub fn render_map(output: &MapOutput, w: &mut dyn Write) -> io::Result<()> {
     writeln!(
@@ -114,5 +114,122 @@ fn format_number(n: usize) -> String {
         format!("{},{:03}", n / 1000, n % 1000)
     } else {
         n.to_string()
+    }
+}
+fn format_yaml_value(val: &serde_norway::Value) -> String {
+    match val {
+        serde_norway::Value::String(s) => s.clone(),
+        serde_norway::Value::Number(n) => n.to_string(),
+        serde_norway::Value::Bool(b) => b.to_string(),
+        serde_norway::Value::Null => "null".to_owned(),
+        serde_norway::Value::Sequence(seq) => {
+            let items: Vec<String> = seq.iter().map(format_yaml_value).collect();
+            format!("[{}]", items.join(", "))
+        }
+        serde_norway::Value::Mapping(_) | serde_norway::Value::Tagged(_) => {
+            serde_norway::to_string(val)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        }
+    }
+}
+
+pub fn render_fm(output: &FmOutput, w: &mut dyn Write) -> io::Result<()> {
+    match output {
+        FmOutput::Values(values) => {
+            for val in *values {
+                writeln!(w, "{val}")?;
+            }
+        }
+        FmOutput::Fields(fields) => {
+            for (key, val) in fields {
+                writeln!(w, "{}: {}", key, format_yaml_value(val))?;
+            }
+        }
+        FmOutput::Coverage {
+            with_frontmatter,
+            files,
+        } => {
+            writeln!(
+                w,
+                "{}/{} files have frontmatter ({:.0}%)",
+                with_frontmatter,
+                files,
+                if *files > 0 {
+                    f64::from(*with_frontmatter) / f64::from(*files) * 100.0
+                } else {
+                    0.0
+                }
+            )?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pins_format_yaml_value() {
+        let raw = concat!(
+            "map:\n",
+            "  yes_s: \"yes\"\n",
+            "  one: \"1\"\n",
+            "  empty: \"\"\n",
+            "  colon: \"a: b\"\n",
+            "  lead: \" x\"\n",
+            "  trail: \"x \"\n",
+            "  real_bool: true\n",
+            "  nul: ~\n",
+            "  n: 5\n",
+            "  f: 1.5\n",
+            "  nested:\n",
+            "    k: v\n",
+            "multi: \"l1\\nl2\\n\"\n",
+            "seq_of_maps:\n",
+            "  - x: 1\n",
+            "    y: \"yes\"\n",
+            "  - z: [1, 2]\n",
+            "seq_scalars: [a, \"b c\", \"1\", yes, \"\"]\n",
+            "tag: !custom x\n",
+            "tag_map: !custom\n",
+            "  k: v\n",
+            "tag_seq: !custom [1, 2]\n",
+        );
+        let fm = crate::parse::frontmatter::parse_frontmatter(raw)
+            .unwrap()
+            .unwrap();
+        let shown = |key: &str| format_yaml_value(&fm.fields[key]);
+
+        assert_eq!(
+            shown("map"),
+            "yes_s: yes\none: '1'\nempty: ''\ncolon: 'a: b'\nlead: ' x'\ntrail: 'x '\nreal_bool: true\nnul: null\nn: 5\nf: 1.5\nnested:\n  k: v"
+        );
+        assert_eq!(shown("multi"), "l1\nl2\n");
+        assert_eq!(shown("seq_of_maps"), "[x: 1\ny: yes, z:\n- 1\n- 2]");
+        assert_eq!(shown("seq_scalars"), "[a, b c, 1, yes, ]");
+        assert_eq!(shown("tag"), "!custom x");
+        assert_eq!(shown("tag_map"), "!custom\nk: v");
+        assert_eq!(shown("tag_seq"), "!custom\n- 1\n- 2");
+    }
+
+    #[test]
+    fn pins_format_yaml_value_numbers() {
+        let raw = "a: 1e3\nb: .5\nc: -0.0\nd: .inf\ne: -.inf\nf: .nan\ng: 18446744073709551615\nh: -9223372036854775808\ni: [1e3, .inf, .nan]";
+        let fm = crate::parse::frontmatter::parse_frontmatter(raw)
+            .unwrap()
+            .unwrap();
+        let shown = |key: &str| format_yaml_value(&fm.fields[key]);
+        assert_eq!(shown("a"), "1000.0");
+        assert_eq!(shown("b"), "0.5");
+        assert_eq!(shown("c"), "-0.0");
+        assert_eq!(shown("d"), ".inf");
+        assert_eq!(shown("e"), "-.inf");
+        assert_eq!(shown("f"), ".nan");
+        assert_eq!(shown("g"), u64::MAX.to_string());
+        assert_eq!(shown("h"), i64::MIN.to_string());
+        assert_eq!(shown("i"), "[1000.0, .inf, .nan]");
     }
 }
