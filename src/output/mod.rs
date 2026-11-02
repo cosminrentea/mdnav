@@ -123,6 +123,9 @@ pub fn fmt_size(nbytes: usize) -> String {
 }
 
 #[cfg(test)]
+mod render_tests;
+
+#[cfg(test)]
 mod tests {
     use std::path::Path;
 
