@@ -2,14 +2,18 @@ use std::collections::BTreeMap;
 use std::io::Write;
 
 use super::Outcome;
-use crate::cli::StatsArgs;
+use crate::cli::{OutputFormat, StatsArgs};
 use crate::error::{MddError, Result};
-use crate::output::fmt_size;
+use crate::output::{self, StatsOutput};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
-#[allow(clippy::cast_possible_truncation, reason = "file sizes fit in usize")]
-pub fn run(args: &StatsArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
+pub fn run(
+    args: &StatsArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
         return Err(MddError::FileNotFound { path: dir.clone() });
@@ -91,48 +95,32 @@ pub fn run(args: &StatsArgs, opts: Options, out: &mut dyn Write) -> Result<Outco
         0.0
     };
 
-    let dir_display = dir.file_name().unwrap_or(dir.as_os_str()).to_string_lossy();
+    let dir_display = dir
+        .file_name()
+        .unwrap_or(dir.as_os_str())
+        .to_string_lossy()
+        .into_owned();
 
-    writeln!(out, "=== stats for {dir_display}/ ===")?;
-    writeln!(
-        out,
-        "Files: {} ({} lines, {})",
-        file_count,
-        format_number(total_lines),
-        fmt_size(total_bytes as usize),
-    )?;
+    let mut types: Vec<(&String, &usize)> = type_counts.iter().collect();
+    types.sort_by(|a, b| b.1.cmp(a.1));
 
-    let coverage_pct = with_frontmatter as f64 / file_count as f64 * 100.0;
-    writeln!(
+    output::emit(
+        format,
+        &StatsOutput {
+            dir_display,
+            file_count,
+            total_lines,
+            total_bytes,
+            with_frontmatter,
+            types: types.into_iter().map(|(k, v)| (k.as_str(), *v)).collect(),
+            with_tables,
+            with_code,
+            with_lists,
+            avg_sections,
+            max_depth,
+        },
         out,
-        "Frontmatter: {with_frontmatter}/{file_count} ({coverage_pct:.0}% coverage)"
-    )?;
-
-    if !type_counts.is_empty() {
-        let mut sorted: Vec<(&String, &usize)> = type_counts.iter().collect();
-        sorted.sort_by(|a, b| b.1.cmp(a.1));
-        let type_str: Vec<String> = sorted.iter().map(|(k, v)| format!("{k}({v})")).collect();
-        writeln!(out, "  type: {}", type_str.join(", "))?;
-    }
-
-    writeln!(
-        out,
-        "Content: {with_tables} with tables, {with_code} with code, {with_lists} with lists"
-    )?;
-    writeln!(
-        out,
-        "Headings: avg {avg_sections:.1}/file, max depth {max_depth}"
     )?;
 
     Ok(Outcome::Found)
-}
-
-fn format_number(n: usize) -> String {
-    if n >= 1_000_000 {
-        format!("{:.1}M", n as f64 / 1_000_000.0)
-    } else if n >= 1_000 {
-        format!("{},{:03}", n / 1000, n % 1000)
-    } else {
-        n.to_string()
-    }
 }

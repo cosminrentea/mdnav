@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 
-use super::MapOutput;
+use super::{MapOutput, StatsOutput, fmt_size};
 
 pub fn render_map(output: &MapOutput, w: &mut dyn Write) -> io::Result<()> {
     writeln!(
@@ -65,4 +65,54 @@ pub fn render_map(output: &MapOutput, w: &mut dyn Write) -> io::Result<()> {
         output.file_count, output.with_tables, output.with_code
     )?;
     Ok(())
+}
+
+#[allow(clippy::cast_possible_truncation, reason = "file sizes fit in usize")]
+pub fn render_stats(output: &StatsOutput, w: &mut dyn Write) -> io::Result<()> {
+    writeln!(w, "=== stats for {}/ ===", output.dir_display)?;
+    writeln!(
+        w,
+        "Files: {} ({} lines, {})",
+        output.file_count,
+        format_number(output.total_lines),
+        fmt_size(output.total_bytes as usize),
+    )?;
+
+    let coverage_pct = output.with_frontmatter as f64 / output.file_count as f64 * 100.0;
+    writeln!(
+        w,
+        "Frontmatter: {}/{} ({coverage_pct:.0}% coverage)",
+        output.with_frontmatter, output.file_count
+    )?;
+
+    if !output.types.is_empty() {
+        let types: Vec<String> = output
+            .types
+            .iter()
+            .map(|(k, v)| format!("{k}({v})"))
+            .collect();
+        writeln!(w, "  type: {}", types.join(", "))?;
+    }
+
+    writeln!(
+        w,
+        "Content: {} with tables, {} with code, {} with lists",
+        output.with_tables, output.with_code, output.with_lists
+    )?;
+    writeln!(
+        w,
+        "Headings: avg {:.1}/file, max depth {}",
+        output.avg_sections, output.max_depth
+    )?;
+    Ok(())
+}
+
+fn format_number(n: usize) -> String {
+    if n >= 1_000_000 {
+        format!("{:.1}M", n as f64 / 1_000_000.0)
+    } else if n >= 1_000 {
+        format!("{},{:03}", n / 1000, n % 1000)
+    } else {
+        n.to_string()
+    }
 }

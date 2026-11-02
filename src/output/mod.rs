@@ -11,8 +11,8 @@ use std::io::{self, IsTerminal, Write};
 
 pub use view::{
     AggOutput, AggSection, AtOutput, FindFile, FindOutput, HotFile, LinkRow, LinkStatus,
-    LinksOutput, MapOutput, PartsEntry, PartsOutput, SecMatch, SecOutput, StructureRow,
-    TocDirEntry, TocDirOutput, TocFileOutput,
+    LinksOutput, MapOutput, PartsEntry, PartsOutput, SecMatch, SecOutput, StatsOutput,
+    StructureRow, TocDirEntry, TocDirOutput, TocFileOutput,
 };
 
 /// A command's output as typed data. Each output format renders it to the writer.

@@ -158,6 +158,23 @@ pub struct MapOutput<'a> {
     pub with_code: usize,
 }
 
+// -- STATS output types --
+
+pub struct StatsOutput<'a> {
+    pub dir_display: String,
+    pub file_count: usize,
+    pub total_lines: usize,
+    pub total_bytes: u64,
+    pub with_frontmatter: usize,
+    /// Frontmatter `type` values, most frequent first.
+    pub types: Vec<(&'a str, usize)>,
+    pub with_tables: usize,
+    pub with_code: usize,
+    pub with_lists: usize,
+    pub avg_sections: f64,
+    pub max_depth: u8,
+}
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -254,6 +271,7 @@ impl Render for AggOutput<'_> {
 }
 
 impl_render_as_text!(MapOutput<'_>, text::render_map);
+impl_render_as_text!(StatsOutput<'_>, text::render_stats);
 
 impl Render for SecOutput<'_> {
     fn human(&self, w: &mut dyn Write) -> io::Result<()> {

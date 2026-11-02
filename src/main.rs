@@ -47,7 +47,7 @@ fn main() -> ExitCode {
         Command::Links(args) => commands::links::run(&args, format, opts, out),
         Command::Agg(args) => commands::agg::run(&args, format, opts, out),
         Command::Parts(args) => commands::parts::run(&args, format, opts, out),
-        Command::Stats(args) => commands::stats::run(&args, opts, out),
+        Command::Stats(args) => commands::stats::run(&args, format, opts, out),
     };
 
     match result {
