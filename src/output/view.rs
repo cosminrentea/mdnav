@@ -86,3 +86,15 @@ impl Render for SecOutput<'_> {
         json::render_sec(self, w)
     }
 }
+
+impl Render for AtOutput<'_> {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+        human::render_at(self, w)
+    }
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_at(self, w)
+    }
+    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+        json::render_at(self, w)
+    }
+}

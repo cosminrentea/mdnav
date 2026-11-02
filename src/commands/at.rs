@@ -66,7 +66,7 @@ pub fn run(
 
     let section_content = target.slice(&lines_vec);
 
-    output::render_at(
+    output::emit(
         format,
         &AtOutput {
             path,

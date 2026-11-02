@@ -40,16 +40,6 @@ pub fn resolve_format(explicit: Option<OutputFormat>) -> OutputFormat {
     }
 }
 
-// -- Rendering dispatch (commands not yet on `Render`) --
-
-pub fn render_at(format: OutputFormat, output: &AtOutput<'_>, w: &mut dyn Write) -> io::Result<()> {
-    match format {
-        OutputFormat::Human => human::render_at(output, w),
-        OutputFormat::Agent => agent::render_at(output, w),
-        OutputFormat::Json => json::render_at(output, w),
-    }
-}
-
 // -- Shared helpers --
 
 pub fn format_signature(features: &ContentFeatures) -> String {
