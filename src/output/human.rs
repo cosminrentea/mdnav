@@ -1,23 +1,28 @@
+use std::io::{self, Write};
+
 use owo_colors::OwoColorize;
 
 use super::{AtOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size};
 
-pub fn render_toc_file(output: &TocFileOutput) {
+pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     for section in &output.sections {
         let indent = "  ".repeat((section.level - output.min_level) as usize);
-        println!(
+        writeln!(
+            w,
             "{}{} {} {}",
             indent,
             "-".dimmed(),
             section.title.bold(),
             format!("(offset={}, limit={})", section.offset, section.limit).dimmed(),
-        );
+        )?;
     }
+    Ok(())
 }
 
-pub fn render_toc_dir(output: &TocDirOutput) {
+pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()> {
     for entry in &output.entries {
-        println!(
+        writeln!(
+            w,
             "{} {} -- {}",
             entry.rel_path.display().to_string().bold(),
             format!(
@@ -27,29 +32,32 @@ pub fn render_toc_dir(output: &TocDirOutput) {
             )
             .dimmed(),
             entry.first_heading.green(),
-        );
+        )?;
 
         for s in &entry.sub_headings {
             let indent = "  ".repeat((s.level - entry.min_level) as usize);
-            println!("  {}{}", indent, s.title);
+            writeln!(w, "  {}{}", indent, s.title)?;
         }
     }
 
     eprintln!("\n{}", format!("{} files", output.total_files).dimmed());
+    Ok(())
 }
 
-pub fn render_sec(output: &SecOutput) {
+pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
     let mut first = true;
     for m in &output.matches {
         if !first {
-            println!("\n{}\n", "---".dimmed());
+            writeln!(w, "\n{}\n", "---".dimmed())?;
         }
         first = false;
-        print!("{}", m.content);
+        write!(w, "{}", m.content)?;
     }
+    Ok(())
 }
 
-pub fn render_at(output: &AtOutput) {
+pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
     eprintln!("[{}]", output.breadcrumb.join(" > ").blue());
-    print!("{}", output.content);
+    write!(w, "{}", output.content)?;
+    Ok(())
 }

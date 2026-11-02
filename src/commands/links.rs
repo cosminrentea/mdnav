@@ -1,3 +1,4 @@
+use std::io::Write;
 use std::path::PathBuf;
 
 use super::Outcome;
@@ -6,7 +7,12 @@ use crate::error::{MddError, Result};
 use crate::parse::Link;
 use crate::query::{self, Options};
 
-pub fn run(args: &LinksArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &LinksArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let LinksArgs {
         path,
         check,
@@ -72,7 +78,8 @@ pub fn run(args: &LinksArgs, format: OutputFormat, opts: Options) -> Result<Outc
 
             match format {
                 crate::cli::OutputFormat::Json => {
-                    println!(
+                    writeln!(
+                        out,
                         "{}",
                         serde_json::json!({
                             "file": rel_path.display().to_string(),
@@ -81,7 +88,7 @@ pub fn run(args: &LinksArgs, format: OutputFormat, opts: Options) -> Result<Outc
                             "kind": kind_str,
                             "status": status_str,
                         })
-                    );
+                    )?;
                 }
                 crate::cli::OutputFormat::Agent | crate::cli::OutputFormat::Human => {
                     let status_suffix = if status_str.is_empty() {
@@ -89,14 +96,15 @@ pub fn run(args: &LinksArgs, format: OutputFormat, opts: Options) -> Result<Outc
                     } else {
                         format!(", {status_str}")
                     };
-                    println!(
+                    writeln!(
+                        out,
                         "[{}:{}] -> {} ({}{})",
                         rel_path.display(),
                         link.line,
                         link.target,
                         kind_str,
                         status_suffix,
-                    );
+                    )?;
                 }
             }
         }

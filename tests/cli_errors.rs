@@ -62,3 +62,22 @@ fn usage_errors_exit_2() {
     mdd(&["at", "tests/fixtures/simple.md", "xyz"]).code(2);
     mdd(&["--bogus"]).code(2);
 }
+
+#[test]
+fn a_failed_stdout_write_is_an_io_error_not_a_panic() {
+    // /dev/full exists on Linux only; elsewhere there is no portable failing sink.
+    let Ok(full) = std::fs::OpenOptions::new().write(true).open("/dev/full") else {
+        return;
+    };
+    let bin = Command::cargo_bin("mdd").unwrap();
+    let output = std::process::Command::new(bin.get_program())
+        .args(["toc", "tests/fixtures/simple.md"])
+        .stdout(full)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(
+        String::from_utf8(output.stderr).unwrap(),
+        "mdd: error[io]: failed to write output\n  caused by: No space left on device (os error 28)\n"
+    );
+}

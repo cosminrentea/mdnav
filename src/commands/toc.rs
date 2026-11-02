@@ -1,3 +1,5 @@
+use std::io::Write;
+
 use super::Outcome;
 use super::sec::clean_pattern;
 use crate::cli::{OutputFormat, TocArgs};
@@ -6,11 +8,16 @@ use crate::output::{self, TocDirEntry, TocDirOutput, TocFileOutput};
 use crate::parse::Section;
 use crate::query::{self, Options};
 
-pub fn run(args: &TocArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &TocArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     if args.path.is_dir() {
-        run_dir(&args.path, args.pattern.as_deref(), format, opts)
+        run_dir(&args.path, args.pattern.as_deref(), format, opts, out)
     } else {
-        run_file(&args.path, args.pattern.as_deref(), format, opts)
+        run_file(&args.path, args.pattern.as_deref(), format, opts, out)
     }
 }
 
@@ -19,6 +26,7 @@ fn run_file(
     pattern: Option<&str>,
     format: OutputFormat,
     opts: Options,
+    out: &mut dyn Write,
 ) -> Result<Outcome> {
     let md = query::parse_checked(path, opts)?;
     let all_sections: Vec<&Section> = md.entries.iter().flat_map(|e| &e.sections).collect();
@@ -53,7 +61,8 @@ fn run_file(
             sections: filtered,
             min_level,
         },
-    );
+        out,
+    )?;
 
     Ok(Outcome::Found)
 }
@@ -67,6 +76,7 @@ fn run_dir(
     pattern: Option<&str>,
     format: OutputFormat,
     opts: Options,
+    out: &mut dyn Write,
 ) -> Result<Outcome> {
     let scan = query::scan(dir, opts)?;
 
@@ -127,7 +137,8 @@ fn run_dir(
             entries: dir_entries,
             total_files,
         },
-    );
+        out,
+    )?;
 
     if scan.walked == 0 {
         return Ok(Outcome::NothingFound(format!(
@@ -136,4 +147,36 @@ fn run_dir(
         )));
     }
     Ok(Outcome::Found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::error::MddError;
+
+    struct FailingWriter;
+
+    impl Write for FailingWriter {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("sink closed"))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_failed_write_is_an_output_error() {
+        let args = TocArgs {
+            path: "tests/fixtures/simple.md".into(),
+            pattern: None,
+        };
+        let opts = Options {
+            strict: false,
+            all_files: false,
+        };
+        let err = run(&args, OutputFormat::Agent, opts, &mut FailingWriter).unwrap_err();
+        assert!(matches!(err, MddError::Output(_)), "{err:?}");
+    }
 }

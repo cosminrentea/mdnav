@@ -1,3 +1,5 @@
+use std::io::Write;
+
 use super::Outcome;
 use crate::cli::{OutputFormat, SecArgs};
 use crate::error::{MddError, Result};
@@ -5,7 +7,12 @@ use crate::output::{self, SecMatch, SecOutput};
 use crate::parse::Section;
 use crate::query::{self, Options};
 
-pub fn run(args: &SecArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &SecArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let SecArgs { path, patterns } = args;
     if !path.exists() {
         return Err(MddError::FileNotFound { path: path.clone() });
@@ -58,7 +65,8 @@ pub fn run(args: &SecArgs, format: OutputFormat, opts: Options) -> Result<Outcom
             path,
             matches: all_matches,
         },
-    );
+        out,
+    )?;
 
     Ok(Outcome::Found)
 }

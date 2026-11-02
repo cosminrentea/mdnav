@@ -1,3 +1,5 @@
+use std::io::Write;
+
 use super::Outcome;
 use crate::cli::{FindArgs, OutputFormat};
 use crate::error::{MddError, Result};
@@ -8,7 +10,12 @@ use crate::query::Options;
 use crate::query::filter::Filter;
 
 #[allow(clippy::cast_possible_truncation, reason = "file sizes fit in usize")]
-pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &FindArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
         return Err(MddError::FileNotFound { path: dir.clone() });
@@ -47,7 +54,8 @@ pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outco
                         })
                     })
                     .collect();
-                println!(
+                writeln!(
+                    out,
                     "{}",
                     serde_json::json!({
                         "path": rel_path.display().to_string(),
@@ -55,7 +63,7 @@ pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outco
                         "byte_size": md.byte_size,
                         "sections": sections_json,
                     })
-                );
+                )?;
             }
             crate::cli::OutputFormat::Agent => {
                 for s in &matching_sections {
@@ -65,7 +73,8 @@ pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outco
                     } else {
                         format!(" {sig}")
                     };
-                    println!(
+                    writeln!(
+                        out,
                         "[{}:{},{}] {} {}{}",
                         rel_path.display(),
                         s.offset,
@@ -73,12 +82,13 @@ pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outco
                         "#".repeat(s.level as usize),
                         s.title,
                         sig_suffix,
-                    );
+                    )?;
                 }
             }
             crate::cli::OutputFormat::Human => {
                 use owo_colors::OwoColorize;
-                println!(
+                writeln!(
+                    out,
                     "{} {}",
                     rel_path.display().to_string().bold(),
                     format!(
@@ -87,15 +97,16 @@ pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outco
                         fmt_size(md.byte_size as usize)
                     )
                     .dimmed(),
-                );
+                )?;
                 for s in &matching_sections {
                     let indent = "  ".repeat((s.level.saturating_sub(1)) as usize);
-                    println!(
+                    writeln!(
+                        out,
                         "  {}{} {}",
                         indent,
                         s.title,
                         format!("(offset={}, limit={})", s.offset, s.limit).dimmed(),
-                    );
+                    )?;
                 }
             }
         }

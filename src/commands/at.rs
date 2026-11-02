@@ -1,3 +1,5 @@
+use std::io::Write;
+
 use super::Outcome;
 use crate::cli::{AtArgs, OutputFormat};
 use crate::error::{MddError, Result};
@@ -5,7 +7,12 @@ use crate::output::{self, AtOutput};
 use crate::parse::Section;
 use crate::query::{self, Options};
 
-pub fn run(args: &AtArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &AtArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let AtArgs { path, line, level } = args;
     let (line, level) = (*line, *level);
     if !path.exists() {
@@ -67,7 +74,8 @@ pub fn run(args: &AtArgs, format: OutputFormat, opts: Options) -> Result<Outcome
             section: target,
             content: section_content,
         },
-    );
+        out,
+    )?;
 
     Ok(Outcome::Found)
 }

@@ -1,6 +1,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write;
+use std::fmt::Write as _;
+use std::io::Write;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
@@ -11,7 +12,7 @@ use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
-pub fn run(args: &MapArgs, opts: Options) -> Result<Outcome> {
+pub fn run(args: &MapArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
     let path = &args.path;
     if !path.exists() {
         return Err(MddError::FileNotFound { path: path.clone() });
@@ -88,16 +89,17 @@ pub fn run(args: &MapArgs, opts: Options) -> Result<Outcome> {
         .file_name()
         .unwrap_or(path.as_os_str())
         .to_string_lossy();
-    println!(
+    writeln!(
+        out,
         "=== {}/ ({} files, {}K lines) ===",
         dir_display,
         parsed.len(),
         total_lines / 1000,
-    );
+    )?;
 
     // HOT section
     if !hot_files.is_empty() {
-        println!("\nHOT (modified last 3 days):");
+        writeln!(out, "\nHOT (modified last 3 days):")?;
         for (fp, md) in hot_files.iter().take(10) {
             let rel = fp.strip_prefix(path).unwrap_or(fp);
             let headings: Vec<&str> = md
@@ -129,13 +131,13 @@ pub fn run(args: &MapArgs, opts: Options) -> Result<Outcome> {
                         .join(", ")
                 );
             }
-            println!("  {} {}", rel.display(), desc);
+            writeln!(out, "  {} {}", rel.display(), desc)?;
         }
     }
 
     // STRUCTURE section
     if dir_stats.len() > 1 {
-        println!("\nSTRUCTURE:");
+        writeln!(out, "\nSTRUCTURE:")?;
         for (dir, info) in &dir_stats {
             if dir == "." {
                 continue;
@@ -155,10 +157,11 @@ pub fn run(args: &MapArgs, opts: Options) -> Result<Outcome> {
                     .collect();
                 format!(", fields: {}", fields.join(", "))
             };
-            println!(
+            writeln!(
+                out,
                 "  {}/ ({} files) -- frontmatter: {:.0}%{}",
                 dir, info.file_count, coverage, fields_str
-            );
+            )?;
         }
     }
 
@@ -171,16 +174,17 @@ pub fn run(args: &MapArgs, opts: Options) -> Result<Outcome> {
             .take(8)
             .map(|(k, v)| format!("{k}({v})"))
             .collect();
-        println!("\nTOP TOPICS: {}", top.join(", "));
+        writeln!(out, "\nTOP TOPICS: {}", top.join(", "))?;
     }
 
     // TOTAL line
-    println!(
+    writeln!(
+        out,
         "TOTAL: {} files, {} with tables, {} with code blocks",
         parsed.len(),
         total_with_tables,
         total_with_code
-    );
+    )?;
 
     if scan.walked == 0 {
         return Ok(Outcome::NothingFound(format!(

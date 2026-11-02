@@ -1,8 +1,10 @@
+use std::io::{self, Write};
+
 use serde_json::{Value, json};
 
 use super::{AtOutput, SecOutput, TocDirOutput, TocFileOutput};
 
-pub fn render_toc_file(output: &TocFileOutput) {
+pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     let sections: Vec<Value> = output
         .sections
         .iter()
@@ -21,10 +23,11 @@ pub fn render_toc_file(output: &TocFileOutput) {
         "path": output.path.display().to_string(),
         "sections": sections,
     });
-    println!("{doc:#}");
+    writeln!(w, "{doc:#}")?;
+    Ok(())
 }
 
-pub fn render_toc_dir(output: &TocDirOutput) {
+pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()> {
     let entries: Vec<Value> = output
         .entries
         .iter()
@@ -55,10 +58,11 @@ pub fn render_toc_dir(output: &TocDirOutput) {
         "total_files": output.total_files,
         "entries": entries,
     });
-    println!("{doc:#}");
+    writeln!(w, "{doc:#}")?;
+    Ok(())
 }
 
-pub fn render_sec(output: &SecOutput) {
+pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
     let matches: Vec<Value> = output
         .matches
         .iter()
@@ -76,10 +80,11 @@ pub fn render_sec(output: &SecOutput) {
         "path": output.path.display().to_string(),
         "matches": matches,
     });
-    println!("{doc:#}");
+    writeln!(w, "{doc:#}")?;
+    Ok(())
 }
 
-pub fn render_at(output: &AtOutput) {
+pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
     let doc = json!({
         "path": output.path.display().to_string(),
         "breadcrumb": output.breadcrumb,
@@ -92,7 +97,8 @@ pub fn render_at(output: &AtOutput) {
         },
         "content": output.content,
     });
-    println!("{doc:#}");
+    writeln!(w, "{doc:#}")?;
+    Ok(())
 }
 
 fn features_json(f: &crate::parse::ContentFeatures) -> Value {

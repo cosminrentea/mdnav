@@ -1,4 +1,5 @@
 use std::collections::BTreeSet;
+use std::io::Write;
 
 use super::Outcome;
 use crate::cli::FmArgs;
@@ -7,20 +8,25 @@ use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
-pub fn run(args: &FmArgs, opts: Options) -> Result<Outcome> {
+pub fn run(args: &FmArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
     let FmArgs { path, list_values } = args;
     if !path.exists() {
         return Err(MddError::FileNotFound { path: path.clone() });
     }
 
     if let Some(field) = list_values {
-        return list_field_values(path, field, opts);
+        return list_field_values(path, field, opts, out);
     }
 
-    show_frontmatter(path, opts)
+    show_frontmatter(path, opts, out)
 }
 
-fn list_field_values(path: &std::path::Path, field: &str, opts: Options) -> Result<Outcome> {
+fn list_field_values(
+    path: &std::path::Path,
+    field: &str,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let mut values = BTreeSet::new();
 
     if path.is_file() {
@@ -37,7 +43,7 @@ fn list_field_values(path: &std::path::Path, field: &str, opts: Options) -> Resu
         )));
     }
     for val in &values {
-        println!("{val}");
+        writeln!(out, "{val}")?;
     }
     eprintln!("\n{} unique values", values.len());
 
@@ -54,14 +60,14 @@ fn collect_field_values(md: &MdFile, field: &str, values: &mut BTreeSet<String>)
     }
 }
 
-fn show_frontmatter(path: &std::path::Path, opts: Options) -> Result<Outcome> {
+fn show_frontmatter(path: &std::path::Path, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
     if path.is_file() {
         let md = query::parse_checked(path, opts)?;
         let mut printed = 0usize;
         for entry in &md.entries {
             if let Some(ref fm) = entry.frontmatter {
                 for (key, val) in &fm.fields {
-                    println!("{}: {}", key, format_yaml_value(val));
+                    writeln!(out, "{}: {}", key, format_yaml_value(val))?;
                     printed += 1;
                 }
             }
@@ -83,7 +89,8 @@ fn show_frontmatter(path: &std::path::Path, opts: Options) -> Result<Outcome> {
                 with_fm += 1;
             }
         }
-        println!(
+        writeln!(
+            out,
             "{}/{} files have frontmatter ({:.0}%)",
             with_fm,
             count,
@@ -92,7 +99,7 @@ fn show_frontmatter(path: &std::path::Path, opts: Options) -> Result<Outcome> {
             } else {
                 0.0
             }
-        );
+        )?;
         if scan.walked == 0 {
             return Ok(Outcome::NothingFound(format!(
                 "no Markdown files in {}",

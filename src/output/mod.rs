@@ -2,7 +2,7 @@ pub mod agent;
 pub mod human;
 pub mod json;
 
-use std::io::{self, IsTerminal};
+use std::io::{self, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 
 use crate::cli::OutputFormat;
@@ -68,35 +68,47 @@ pub struct AtOutput<'a> {
 
 // -- Rendering dispatch --
 
-pub fn render_toc_file(format: OutputFormat, output: &TocFileOutput) {
+pub fn render_toc_file(
+    format: OutputFormat,
+    output: &TocFileOutput,
+    w: &mut dyn Write,
+) -> io::Result<()> {
     match format {
-        OutputFormat::Human => human::render_toc_file(output),
-        OutputFormat::Agent => agent::render_toc_file(output),
-        OutputFormat::Json => json::render_toc_file(output),
+        OutputFormat::Human => human::render_toc_file(output, w),
+        OutputFormat::Agent => agent::render_toc_file(output, w),
+        OutputFormat::Json => json::render_toc_file(output, w),
     }
 }
 
-pub fn render_toc_dir(format: OutputFormat, output: &TocDirOutput) {
+pub fn render_toc_dir(
+    format: OutputFormat,
+    output: &TocDirOutput,
+    w: &mut dyn Write,
+) -> io::Result<()> {
     match format {
-        OutputFormat::Human => human::render_toc_dir(output),
-        OutputFormat::Agent => agent::render_toc_dir(output),
-        OutputFormat::Json => json::render_toc_dir(output),
+        OutputFormat::Human => human::render_toc_dir(output, w),
+        OutputFormat::Agent => agent::render_toc_dir(output, w),
+        OutputFormat::Json => json::render_toc_dir(output, w),
     }
 }
 
-pub fn render_sec(format: OutputFormat, output: &SecOutput<'_>) {
+pub fn render_sec(
+    format: OutputFormat,
+    output: &SecOutput<'_>,
+    w: &mut dyn Write,
+) -> io::Result<()> {
     match format {
-        OutputFormat::Human => human::render_sec(output),
-        OutputFormat::Agent => agent::render_sec(output),
-        OutputFormat::Json => json::render_sec(output),
+        OutputFormat::Human => human::render_sec(output, w),
+        OutputFormat::Agent => agent::render_sec(output, w),
+        OutputFormat::Json => json::render_sec(output, w),
     }
 }
 
-pub fn render_at(format: OutputFormat, output: &AtOutput<'_>) {
+pub fn render_at(format: OutputFormat, output: &AtOutput<'_>, w: &mut dyn Write) -> io::Result<()> {
     match format {
-        OutputFormat::Human => human::render_at(output),
-        OutputFormat::Agent => agent::render_at(output),
-        OutputFormat::Json => json::render_at(output),
+        OutputFormat::Human => human::render_at(output, w),
+        OutputFormat::Agent => agent::render_at(output, w),
+        OutputFormat::Json => json::render_at(output, w),
     }
 }
 

@@ -34,6 +34,10 @@ pub enum MddError {
     /// A file or walk entry that cannot be read during a directory scan. By default only a warning.
     #[error("skipping {path}: {reason}")]
     Skipped { path: PathBuf, reason: String },
+
+    /// Writing the command output failed (for example a full disk behind a redirected stdout).
+    #[error("failed to write output")]
+    Output(#[from] std::io::Error),
 }
 
 impl MddError {
@@ -44,7 +48,7 @@ impl MddError {
             Self::LineOutOfRange { .. } => "line_out_of_range",
             Self::NotADirectory { .. } => "not_a_directory",
             Self::InvalidFrontmatter { .. } => "invalid_frontmatter",
-            Self::Io { .. } | Self::Skipped { .. } => "io",
+            Self::Io { .. } | Self::Skipped { .. } | Self::Output(_) => "io",
         }
     }
 }
@@ -121,6 +125,7 @@ mod tests {
                 },
                 "io",
             ),
+            (MddError::Output(io()), "io"),
         ];
         for (err, code) in cases {
             assert_eq!(err.code(), code);
@@ -135,6 +140,13 @@ mod tests {
         };
         assert_eq!(err.to_string(), "failed to read file: p");
         assert_eq!(err.source().unwrap().to_string(), "boom");
+    }
+
+    #[test]
+    fn output_error_exposes_the_write_failure_as_its_source() {
+        let err = MddError::from(std::io::Error::other("disk full"));
+        assert_eq!(err.to_string(), "failed to write output");
+        assert_eq!(err.source().unwrap().to_string(), "disk full");
     }
 
     #[test]

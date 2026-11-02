@@ -1,6 +1,8 @@
+use std::io::{self, Write};
+
 use super::{AtOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size, format_signature};
 
-pub fn render_toc_file(output: &TocFileOutput) {
+pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     let path_str = output.path.display();
     for section in &output.sections {
         let indent = "  ".repeat((section.level - output.min_level) as usize);
@@ -10,7 +12,8 @@ pub fn render_toc_file(output: &TocFileOutput) {
         } else {
             format!(" {sig}")
         };
-        println!(
+        writeln!(
+            w,
             "{}[{}:{},{}] {} {}{}",
             indent,
             path_str,
@@ -19,49 +22,55 @@ pub fn render_toc_file(output: &TocFileOutput) {
             "#".repeat(section.level as usize),
             section.title,
             sig_suffix,
-        );
+        )?;
     }
+    Ok(())
 }
 
-pub fn render_toc_dir(output: &TocDirOutput) {
+pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()> {
     for entry in &output.entries {
-        println!(
+        writeln!(
+            w,
             "[{}] ({} lines, {}) {}",
             entry.rel_path.display(),
             entry.total_lines,
             fmt_size(entry.byte_size),
             entry.first_heading,
-        );
+        )?;
 
         for s in &entry.sub_headings {
             let indent = "  ".repeat((s.level - entry.min_level) as usize);
-            println!("  {}{}", indent, s.title);
+            writeln!(w, "  {}{}", indent, s.title)?;
         }
     }
 
     eprintln!("\n{} files", output.total_files);
+    Ok(())
 }
 
-pub fn render_sec(output: &SecOutput) {
+pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
     let mut first = true;
     for m in &output.matches {
         if !first {
-            println!("\n---\n");
+            writeln!(w, "\n---\n")?;
         }
         first = false;
-        println!("[{}:{},{}]", output.path.display(), m.offset, m.limit);
-        print!("{}", m.content);
+        writeln!(w, "[{}:{},{}]", output.path.display(), m.offset, m.limit)?;
+        write!(w, "{}", m.content)?;
     }
+    Ok(())
 }
 
-pub fn render_at(output: &AtOutput) {
-    println!(
+pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
+    writeln!(
+        w,
         "[{}:{},{}] {} {}",
         output.path.display(),
         output.section.offset,
         output.section.limit,
         "#".repeat(output.section.level as usize),
         output.breadcrumb.last().unwrap_or(&String::new()),
-    );
-    print!("{}", output.content);
+    )?;
+    write!(w, "{}", output.content)?;
+    Ok(())
 }

@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::io::Write;
 
 use super::Outcome;
 use crate::cli::StatsArgs;
@@ -8,7 +9,7 @@ use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
 #[allow(clippy::cast_possible_truncation, reason = "file sizes fit in usize")]
-pub fn run(args: &StatsArgs, opts: Options) -> Result<Outcome> {
+pub fn run(args: &StatsArgs, opts: Options, out: &mut dyn Write) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
         return Err(MddError::FileNotFound { path: dir.clone() });
@@ -92,26 +93,36 @@ pub fn run(args: &StatsArgs, opts: Options) -> Result<Outcome> {
 
     let dir_display = dir.file_name().unwrap_or(dir.as_os_str()).to_string_lossy();
 
-    println!("=== stats for {dir_display}/ ===");
-    println!(
+    writeln!(out, "=== stats for {dir_display}/ ===")?;
+    writeln!(
+        out,
         "Files: {} ({} lines, {})",
         file_count,
         format_number(total_lines),
         fmt_size(total_bytes as usize),
-    );
+    )?;
 
     let coverage_pct = with_frontmatter as f64 / file_count as f64 * 100.0;
-    println!("Frontmatter: {with_frontmatter}/{file_count} ({coverage_pct:.0}% coverage)");
+    writeln!(
+        out,
+        "Frontmatter: {with_frontmatter}/{file_count} ({coverage_pct:.0}% coverage)"
+    )?;
 
     if !type_counts.is_empty() {
         let mut sorted: Vec<(&String, &usize)> = type_counts.iter().collect();
         sorted.sort_by(|a, b| b.1.cmp(a.1));
         let type_str: Vec<String> = sorted.iter().map(|(k, v)| format!("{k}({v})")).collect();
-        println!("  type: {}", type_str.join(", "));
+        writeln!(out, "  type: {}", type_str.join(", "))?;
     }
 
-    println!("Content: {with_tables} with tables, {with_code} with code, {with_lists} with lists");
-    println!("Headings: avg {avg_sections:.1}/file, max depth {max_depth}");
+    writeln!(
+        out,
+        "Content: {with_tables} with tables, {with_code} with code, {with_lists} with lists"
+    )?;
+    writeln!(
+        out,
+        "Headings: avg {avg_sections:.1}/file, max depth {max_depth}"
+    )?;
 
     Ok(Outcome::Found)
 }

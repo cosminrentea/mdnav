@@ -1,3 +1,4 @@
+use std::io::Write;
 use std::path::PathBuf;
 use std::time::SystemTime;
 
@@ -19,7 +20,12 @@ struct AggMatch {
     mtime: SystemTime,
 }
 
-pub fn run(args: &AggArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &AggArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let dir = &args.dir;
     let budget = args.budget;
     if !dir.exists() {
@@ -93,7 +99,7 @@ pub fn run(args: &AggArgs, format: OutputFormat, opts: Options) -> Result<Outcom
                 lines_used += m.limit;
                 emitted += 1;
             }
-            println!("{:#}", serde_json::Value::Array(json_sections));
+            writeln!(out, "{:#}", serde_json::Value::Array(json_sections))?;
         }
         crate::cli::OutputFormat::Agent => {
             for m in &matches {
@@ -105,7 +111,8 @@ pub fn run(args: &AggArgs, format: OutputFormat, opts: Options) -> Result<Outcom
                 } else {
                     format!(" {}", m.signature)
                 };
-                println!(
+                writeln!(
+                    out,
                     "[{}:{},{}] {} {}{}",
                     m.rel_path.display(),
                     m.offset,
@@ -113,8 +120,8 @@ pub fn run(args: &AggArgs, format: OutputFormat, opts: Options) -> Result<Outcom
                     "#".repeat(m.level as usize),
                     m.title,
                     sig_suffix,
-                );
-                println!("{}\n", m.content);
+                )?;
+                writeln!(out, "{}\n", m.content)?;
                 lines_used += m.limit;
                 emitted += 1;
             }
@@ -125,12 +132,13 @@ pub fn run(args: &AggArgs, format: OutputFormat, opts: Options) -> Result<Outcom
                 if lines_used + m.limit > budget && emitted > 0 {
                     break;
                 }
-                println!(
+                writeln!(
+                    out,
                     "{} {}",
                     format!("[{}:{},{}]", m.rel_path.display(), m.offset, m.limit).dimmed(),
                     m.title.bold(),
-                );
-                println!("{}\n", m.content);
+                )?;
+                writeln!(out, "{}\n", m.content)?;
                 lines_used += m.limit;
                 emitted += 1;
             }

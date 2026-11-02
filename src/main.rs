@@ -1,4 +1,5 @@
 use std::error::Error;
+use std::io;
 use std::process::ExitCode;
 
 use clap::Parser;
@@ -33,17 +34,20 @@ fn main() -> ExitCode {
 
     let format = output::resolve_format(format);
 
+    let stdout = io::stdout();
+    let mut out = stdout.lock();
+    let out = &mut out;
     let result = match command {
-        Command::Toc(args) => commands::toc::run(&args, format, opts),
-        Command::Sec(args) => commands::sec::run(&args, format, opts),
-        Command::At(args) => commands::at::run(&args, format, opts),
-        Command::Map(args) => commands::map::run(&args, opts),
-        Command::Find(args) => commands::find::run(&args, format, opts),
-        Command::Fm(args) => commands::fm::run(&args, opts),
-        Command::Links(args) => commands::links::run(&args, format, opts),
-        Command::Agg(args) => commands::agg::run(&args, format, opts),
-        Command::Parts(args) => commands::parts::run(&args, format, opts),
-        Command::Stats(args) => commands::stats::run(&args, opts),
+        Command::Toc(args) => commands::toc::run(&args, format, opts, out),
+        Command::Sec(args) => commands::sec::run(&args, format, opts, out),
+        Command::At(args) => commands::at::run(&args, format, opts, out),
+        Command::Map(args) => commands::map::run(&args, opts, out),
+        Command::Find(args) => commands::find::run(&args, format, opts, out),
+        Command::Fm(args) => commands::fm::run(&args, opts, out),
+        Command::Links(args) => commands::links::run(&args, format, opts, out),
+        Command::Agg(args) => commands::agg::run(&args, format, opts, out),
+        Command::Parts(args) => commands::parts::run(&args, format, opts, out),
+        Command::Stats(args) => commands::stats::run(&args, opts, out),
     };
 
     match result {

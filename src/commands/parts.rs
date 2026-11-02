@@ -1,10 +1,17 @@
+use std::io::Write;
+
 use super::Outcome;
 use crate::cli::{OutputFormat, PartsArgs};
 use crate::error::{MddError, Result};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
 
-pub fn run(args: &PartsArgs, format: OutputFormat, opts: Options) -> Result<Outcome> {
+pub fn run(
+    args: &PartsArgs,
+    format: OutputFormat,
+    opts: Options,
+    out: &mut dyn Write,
+) -> Result<Outcome> {
     let PartsArgs { path, filter } = args;
     if !path.exists() {
         return Err(MddError::FileNotFound { path: path.clone() });
@@ -83,7 +90,8 @@ pub fn run(args: &PartsArgs, format: OutputFormat, opts: Options) -> Result<Outc
                     .take(3)
                     .map(|s| s.title.as_str())
                     .collect();
-                println!(
+                writeln!(
+                    out,
                     "{}",
                     serde_json::json!({
                         "index": i + 1,
@@ -92,7 +100,7 @@ pub fn run(args: &PartsArgs, format: OutputFormat, opts: Options) -> Result<Outc
                         "frontmatter": fm_summary,
                         "headings": headings,
                     })
-                );
+                )?;
             }
             crate::cli::OutputFormat::Agent => {
                 let heading_suffix = if headings_str.is_empty() {
@@ -100,7 +108,8 @@ pub fn run(args: &PartsArgs, format: OutputFormat, opts: Options) -> Result<Outc
                 } else {
                     format!(" {{{headings_str}}}")
                 };
-                println!(
+                writeln!(
+                    out,
                     "[{}:{},{}] Entry {}: {}{}",
                     rel_path,
                     entry.offset,
@@ -108,7 +117,7 @@ pub fn run(args: &PartsArgs, format: OutputFormat, opts: Options) -> Result<Outc
                     i + 1,
                     fm_summary,
                     heading_suffix,
-                );
+                )?;
             }
             crate::cli::OutputFormat::Human => {
                 use owo_colors::OwoColorize;
@@ -117,13 +126,14 @@ pub fn run(args: &PartsArgs, format: OutputFormat, opts: Options) -> Result<Outc
                 } else {
                     format!(" {{{headings_str}}}")
                 };
-                println!(
+                writeln!(
+                    out,
                     "{} {} {}{}",
                     format!("Entry {}", i + 1).bold(),
                     format!("(offset={}, limit={})", entry.offset, entry_limit).dimmed(),
                     fm_summary,
                     heading_suffix,
-                );
+                )?;
             }
         }
     }
