@@ -1,34 +1,34 @@
 use std::io::{self, Write};
+use std::path::Path;
 
 use super::view::LINK_KIND;
 use super::{
     AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
-    TocFileOutput, fmt_size, format_signature, headings_suffix,
+    TocFileOutput, fmt_size, headings_suffix, signature_suffix,
 };
+use crate::parse::Section;
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
-    let path_str = output.path.display();
     for section in &output.sections {
         let indent = "  ".repeat((section.level - output.min_level) as usize);
-        let sig = format_signature(&section.features);
-        let sig_suffix = if sig.is_empty() {
-            String::new()
-        } else {
-            format!(" {sig}")
-        };
-        writeln!(
-            w,
-            "{}[{}:{},{}] {} {}{}",
-            indent,
-            path_str,
-            section.offset,
-            section.limit,
-            "#".repeat(section.level as usize),
-            section.title,
-            sig_suffix,
-        )?;
+        heading_line(w, &indent, output.path, section)?;
     }
     Ok(())
+}
+
+/// `[path:offset,limit] ### Title {signature}`, indented.
+fn heading_line(w: &mut dyn Write, indent: &str, path: &Path, s: &Section) -> io::Result<()> {
+    writeln!(
+        w,
+        "{}[{}:{},{}] {} {}{}",
+        indent,
+        path.display(),
+        s.offset,
+        s.limit,
+        "#".repeat(s.level as usize),
+        s.title,
+        signature_suffix(&s.features),
+    )
 }
 
 pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -82,28 +82,12 @@ pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
 pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
     for file in &output.files {
         for s in &file.sections {
-            let sig = format_signature(&s.features);
-            let sig_suffix = if sig.is_empty() {
-                String::new()
-            } else {
-                format!(" {sig}")
-            };
-            writeln!(
-                w,
-                "[{}:{},{}] {} {}{}",
-                file.rel_path.display(),
-                s.offset,
-                s.limit,
-                "#".repeat(s.level as usize),
-                s.title,
-                sig_suffix,
-            )?;
+            heading_line(w, "", file.rel_path, s)?;
         }
     }
     Ok(())
 }
 
-/// Also the human format: `links` prints the same text for both.
 pub fn render_links(output: &LinksOutput, w: &mut dyn Write) -> io::Result<()> {
     for row in &output.rows {
         let status = row.status.as_str();
@@ -143,22 +127,7 @@ pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
 
 pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
     for m in &output.sections {
-        let sig = format_signature(&m.section.features);
-        let sig_suffix = if sig.is_empty() {
-            String::new()
-        } else {
-            format!(" {sig}")
-        };
-        writeln!(
-            w,
-            "[{}:{},{}] {} {}{}",
-            m.rel_path.display(),
-            m.section.offset,
-            m.section.limit,
-            "#".repeat(m.section.level as usize),
-            m.section.title,
-            sig_suffix,
-        )?;
+        heading_line(w, "", m.rel_path, m.section)?;
         writeln!(w, "{}\n", m.content)?;
     }
     Ok(())

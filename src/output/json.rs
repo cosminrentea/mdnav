@@ -7,6 +7,7 @@ use super::{
     AggOutput, AtOutput, FindOutput, LinksOutput, PartsOutput, SecOutput, TocDirOutput,
     TocFileOutput,
 };
+use crate::parse::Section;
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     let sections: Vec<Value> = output
@@ -36,18 +37,7 @@ pub fn render_toc_dir(output: &TocDirOutput, w: &mut dyn Write) -> io::Result<()
         .entries
         .iter()
         .map(|e| {
-            let subs: Vec<Value> = e
-                .sub_headings
-                .iter()
-                .map(|s| {
-                    json!({
-                        "title": s.title,
-                        "level": s.level,
-                        "offset": s.offset,
-                        "limit": s.limit,
-                    })
-                })
-                .collect();
+            let subs: Vec<Value> = e.sub_headings.iter().map(section_ref).collect();
             json!({
                 "path": e.rel_path.display().to_string(),
                 "total_lines": e.total_lines,
@@ -119,18 +109,7 @@ fn features_json(f: &crate::parse::ContentFeatures) -> Value {
 
 pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
     for file in &output.files {
-        let sections: Vec<Value> = file
-            .sections
-            .iter()
-            .map(|s| {
-                json!({
-                    "title": s.title,
-                    "level": s.level,
-                    "offset": s.offset,
-                    "limit": s.limit,
-                })
-            })
-            .collect();
+        let sections: Vec<Value> = file.sections.iter().copied().map(section_ref).collect();
         writeln!(
             w,
             "{}",
@@ -196,4 +175,14 @@ pub fn render_agg(output: &AggOutput, w: &mut dyn Write) -> io::Result<()> {
         .collect();
     writeln!(w, "{:#}", Value::Array(sections))?;
     Ok(())
+}
+
+/// The heading and where to read it.
+fn section_ref(s: &Section) -> Value {
+    json!({
+        "title": s.title,
+        "level": s.level,
+        "offset": s.offset,
+        "limit": s.limit,
+    })
 }

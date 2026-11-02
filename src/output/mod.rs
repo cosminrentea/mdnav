@@ -88,6 +88,21 @@ pub fn format_signature(features: &ContentFeatures) -> String {
     }
 }
 
+/// ` {signature}` after a heading line, or nothing when the section has no features.
+pub fn signature_suffix(features: &ContentFeatures) -> String {
+    let sig = format_signature(features);
+    if sig.is_empty() {
+        sig
+    } else {
+        format!(" {sig}")
+    }
+}
+
+/// `(offset=N, limit=M)`, the human format's pointer into the file.
+fn range_label(offset: usize, limit: usize) -> String {
+    format!("(offset={offset}, limit={limit})")
+}
+
 pub fn fmt_size(nbytes: usize) -> String {
     if nbytes >= 1024 * 1024 {
         format!("{:.1}M", nbytes as f64 / (1024.0 * 1024.0))

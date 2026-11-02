@@ -4,7 +4,7 @@ use owo_colors::OwoColorize;
 
 use super::{
     AggOutput, AtOutput, FindOutput, PartsOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size,
-    headings_suffix,
+    headings_suffix, range_label,
 };
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
@@ -16,7 +16,7 @@ pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<
             indent,
             "-".dimmed(),
             section.title.bold(),
-            format!("(offset={}, limit={})", section.offset, section.limit).dimmed(),
+            range_label(section.offset, section.limit).dimmed(),
         )?;
     }
     Ok(())
@@ -86,7 +86,7 @@ pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
                 "  {}{} {}",
                 indent,
                 s.title,
-                format!("(offset={}, limit={})", s.offset, s.limit).dimmed(),
+                range_label(s.offset, s.limit).dimmed(),
             )?;
         }
     }
@@ -99,7 +99,7 @@ pub fn render_parts(output: &PartsOutput, w: &mut dyn Write) -> io::Result<()> {
             w,
             "{} {} {}{}",
             format!("Entry {}", e.index).bold(),
-            format!("(offset={}, limit={})", e.offset, e.limit).dimmed(),
+            range_label(e.offset, e.limit).dimmed(),
             e.frontmatter,
             headings_suffix(&e.headings),
         )?;
