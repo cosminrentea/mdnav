@@ -1,12 +1,31 @@
 pub mod agent;
 pub mod human;
 pub mod json;
-
-use std::io::{self, IsTerminal, Write};
-use std::path::{Path, PathBuf};
+mod view;
 
 use crate::cli::OutputFormat;
-use crate::parse::{ContentFeatures, Section};
+use crate::error::Result;
+use crate::parse::ContentFeatures;
+use std::io::{self, IsTerminal, Write};
+
+pub use view::{AtOutput, SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput};
+
+/// A command's output as typed data. Each output format renders it to the writer.
+pub trait Render {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()>;
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()>;
+    fn json(&self, w: &mut dyn Write) -> io::Result<()>;
+}
+
+/// Renders `view` in `format` to `out`. A failed write is [`MddError::Output`](crate::error::MddError::Output).
+pub fn emit(format: OutputFormat, view: &dyn Render, out: &mut dyn Write) -> Result<()> {
+    match format {
+        OutputFormat::Human => view.human(out),
+        OutputFormat::Agent => view.agent(out),
+        OutputFormat::Json => view.json(out),
+    }?;
+    Ok(())
+}
 
 pub fn resolve_format(explicit: Option<OutputFormat>) -> OutputFormat {
     match explicit {
@@ -21,76 +40,7 @@ pub fn resolve_format(explicit: Option<OutputFormat>) -> OutputFormat {
     }
 }
 
-// -- TOC output types --
-
-pub struct TocFileOutput<'a> {
-    pub path: &'a Path,
-    pub sections: Vec<&'a Section>,
-    pub min_level: u8,
-}
-
-pub struct TocDirEntry {
-    pub rel_path: PathBuf,
-    pub total_lines: usize,
-    pub byte_size: usize,
-    pub first_heading: String,
-    pub sub_headings: Vec<Section>,
-    pub min_level: u8,
-}
-
-pub struct TocDirOutput {
-    pub entries: Vec<TocDirEntry>,
-    pub total_files: usize,
-}
-
-// -- SEC output types --
-
-pub struct SecMatch {
-    pub title: String,
-    pub offset: usize,
-    pub limit: usize,
-    pub content: String,
-}
-
-pub struct SecOutput<'a> {
-    pub path: &'a Path,
-    pub matches: Vec<SecMatch>,
-}
-
-// -- AT output types --
-
-pub struct AtOutput<'a> {
-    pub path: &'a Path,
-    pub breadcrumb: Vec<String>,
-    pub section: &'a Section,
-    pub content: String,
-}
-
-// -- Rendering dispatch --
-
-pub fn render_toc_file(
-    format: OutputFormat,
-    output: &TocFileOutput,
-    w: &mut dyn Write,
-) -> io::Result<()> {
-    match format {
-        OutputFormat::Human => human::render_toc_file(output, w),
-        OutputFormat::Agent => agent::render_toc_file(output, w),
-        OutputFormat::Json => json::render_toc_file(output, w),
-    }
-}
-
-pub fn render_toc_dir(
-    format: OutputFormat,
-    output: &TocDirOutput,
-    w: &mut dyn Write,
-) -> io::Result<()> {
-    match format {
-        OutputFormat::Human => human::render_toc_dir(output, w),
-        OutputFormat::Agent => agent::render_toc_dir(output, w),
-        OutputFormat::Json => json::render_toc_dir(output, w),
-    }
-}
+// -- Rendering dispatch (commands not yet on `Render`) --
 
 pub fn render_sec(
     format: OutputFormat,
@@ -150,5 +100,42 @@ pub fn fmt_size(nbytes: usize) -> String {
         format!("{}K", nbytes / 1024)
     } else {
         format!("{nbytes}B")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::*;
+    use crate::parse::Section;
+
+    fn section(level: u8, title: &str) -> Section {
+        Section {
+            level,
+            title: title.to_owned(),
+            offset: 3,
+            limit: 5,
+            features: ContentFeatures {
+                word_count: 7,
+                ..ContentFeatures::default()
+            },
+        }
+    }
+
+    #[test]
+    fn emit_renders_a_view_model_into_a_byte_buffer() {
+        let sections = [section(1, "Top"), section(2, "Sub")];
+        let view = TocFileOutput {
+            path: Path::new("d/a.md"),
+            sections: sections.iter().collect(),
+            min_level: 1,
+        };
+        let mut buf = Vec::new();
+        emit(OutputFormat::Agent, &view, &mut buf).unwrap();
+        assert_eq!(
+            String::from_utf8(buf).unwrap(),
+            "[d/a.md:3,5] # Top {words:7}\n  [d/a.md:3,5] ## Sub {words:7}\n"
+        );
     }
 }

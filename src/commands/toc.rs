@@ -54,7 +54,7 @@ fn run_file(
 
     let min_level = filtered.iter().map(|s| s.level).min().unwrap_or(1);
 
-    output::render_toc_file(
+    output::emit(
         format,
         &TocFileOutput {
             path,
@@ -131,7 +131,7 @@ fn run_dir(
         return Ok(no_matching_sections(pat));
     }
 
-    output::render_toc_dir(
+    output::emit(
         format,
         &TocDirOutput {
             entries: dir_entries,
