@@ -2,7 +2,7 @@ use std::io::{self, Write};
 
 use serde_json::{Value, json};
 
-use super::{AtOutput, SecOutput, TocDirOutput, TocFileOutput};
+use super::{AtOutput, FindOutput, SecOutput, TocDirOutput, TocFileOutput};
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     let sections: Vec<Value> = output
@@ -111,4 +111,32 @@ fn features_json(f: &crate::parse::ContentFeatures) -> Value {
         "link_count": f.link_count,
         "word_count": f.word_count,
     })
+}
+
+pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
+    for file in &output.files {
+        let sections: Vec<Value> = file
+            .sections
+            .iter()
+            .map(|s| {
+                json!({
+                    "title": s.title,
+                    "level": s.level,
+                    "offset": s.offset,
+                    "limit": s.limit,
+                })
+            })
+            .collect();
+        writeln!(
+            w,
+            "{}",
+            json!({
+                "path": file.rel_path.display().to_string(),
+                "total_lines": file.total_lines,
+                "byte_size": file.byte_size,
+                "sections": sections,
+            })
+        )?;
+    }
+    Ok(())
 }

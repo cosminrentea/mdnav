@@ -3,13 +3,12 @@ use std::io::Write;
 use super::Outcome;
 use crate::cli::{FindArgs, OutputFormat};
 use crate::error::{MddError, Result};
-use crate::output::{fmt_size, format_signature};
+use crate::output::{self, FindFile, FindOutput};
 use crate::parse::Section;
 use crate::query;
 use crate::query::Options;
 use crate::query::filter::Filter;
 
-#[allow(clippy::cast_possible_truncation, reason = "file sizes fit in usize")]
 pub fn run(
     args: &FindArgs,
     format: OutputFormat,
@@ -23,7 +22,7 @@ pub fn run(
 
     let filter = args.filter();
     let parsed = query::scan(dir, opts)?.parsed;
-    let mut match_count = 0;
+    let mut files: Vec<FindFile> = Vec::new();
 
     for (file_path, md) in &parsed {
         if let Some(cutoff) = args.newer_than
@@ -32,91 +31,27 @@ pub fn run(
             continue;
         }
 
-        let matching_sections = find_matching_sections(md, &filter);
+        let sections = find_matching_sections(md, &filter);
 
-        if matching_sections.is_empty() {
+        if sections.is_empty() {
             continue;
         }
 
-        match_count += 1;
-        let rel_path = file_path.strip_prefix(dir).unwrap_or(file_path);
-
-        match format {
-            crate::cli::OutputFormat::Json => {
-                let sections_json: Vec<serde_json::Value> = matching_sections
-                    .iter()
-                    .map(|s| {
-                        serde_json::json!({
-                            "title": s.title,
-                            "level": s.level,
-                            "offset": s.offset,
-                            "limit": s.limit,
-                        })
-                    })
-                    .collect();
-                writeln!(
-                    out,
-                    "{}",
-                    serde_json::json!({
-                        "path": rel_path.display().to_string(),
-                        "total_lines": md.total_lines,
-                        "byte_size": md.byte_size,
-                        "sections": sections_json,
-                    })
-                )?;
-            }
-            crate::cli::OutputFormat::Agent => {
-                for s in &matching_sections {
-                    let sig = format_signature(&s.features);
-                    let sig_suffix = if sig.is_empty() {
-                        String::new()
-                    } else {
-                        format!(" {sig}")
-                    };
-                    writeln!(
-                        out,
-                        "[{}:{},{}] {} {}{}",
-                        rel_path.display(),
-                        s.offset,
-                        s.limit,
-                        "#".repeat(s.level as usize),
-                        s.title,
-                        sig_suffix,
-                    )?;
-                }
-            }
-            crate::cli::OutputFormat::Human => {
-                use owo_colors::OwoColorize;
-                writeln!(
-                    out,
-                    "{} {}",
-                    rel_path.display().to_string().bold(),
-                    format!(
-                        "({} lines, {})",
-                        md.total_lines,
-                        fmt_size(md.byte_size as usize)
-                    )
-                    .dimmed(),
-                )?;
-                for s in &matching_sections {
-                    let indent = "  ".repeat((s.level.saturating_sub(1)) as usize);
-                    writeln!(
-                        out,
-                        "  {}{} {}",
-                        indent,
-                        s.title,
-                        format!("(offset={}, limit={})", s.offset, s.limit).dimmed(),
-                    )?;
-                }
-            }
-        }
+        files.push(FindFile {
+            rel_path: file_path.strip_prefix(dir).unwrap_or(file_path),
+            total_lines: md.total_lines,
+            byte_size: md.byte_size,
+            sections,
+        });
     }
 
-    if match_count == 0 {
+    if files.is_empty() {
         return Ok(Outcome::NothingFound(
             "no files matched the given filters".to_owned(),
         ));
     }
+    let match_count = files.len();
+    output::emit(format, &FindOutput { files }, out)?;
     eprintln!("\n{match_count} files matched");
 
     Ok(Outcome::Found)

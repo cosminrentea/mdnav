@@ -8,7 +8,9 @@ use crate::error::Result;
 use crate::parse::ContentFeatures;
 use std::io::{self, IsTerminal, Write};
 
-pub use view::{AtOutput, SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput};
+pub use view::{
+    AtOutput, FindFile, FindOutput, SecMatch, SecOutput, TocDirEntry, TocDirOutput, TocFileOutput,
+};
 
 /// A command's output as typed data. Each output format renders it to the writer.
 pub trait Render {

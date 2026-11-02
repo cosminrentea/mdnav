@@ -28,6 +28,19 @@ pub struct TocDirOutput {
     pub total_files: usize,
 }
 
+// -- FIND output types --
+
+pub struct FindFile<'a> {
+    pub rel_path: &'a Path,
+    pub total_lines: usize,
+    pub byte_size: u64,
+    pub sections: Vec<&'a Section>,
+}
+
+pub struct FindOutput<'a> {
+    pub files: Vec<FindFile<'a>>,
+}
+
 // -- SEC output types --
 
 pub struct SecMatch {
@@ -72,6 +85,18 @@ impl Render for TocDirOutput {
     }
     fn json(&self, w: &mut dyn Write) -> io::Result<()> {
         json::render_toc_dir(self, w)
+    }
+}
+
+impl Render for FindOutput<'_> {
+    fn human(&self, w: &mut dyn Write) -> io::Result<()> {
+        human::render_find(self, w)
+    }
+    fn agent(&self, w: &mut dyn Write) -> io::Result<()> {
+        agent::render_find(self, w)
+    }
+    fn json(&self, w: &mut dyn Write) -> io::Result<()> {
+        json::render_find(self, w)
     }
 }
 

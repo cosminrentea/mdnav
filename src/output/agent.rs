@@ -1,6 +1,8 @@
 use std::io::{self, Write};
 
-use super::{AtOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size, format_signature};
+use super::{
+    AtOutput, FindOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size, format_signature,
+};
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     let path_str = output.path.display();
@@ -72,5 +74,29 @@ pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
         output.breadcrumb.last().unwrap_or(&String::new()),
     )?;
     write!(w, "{}", output.content)?;
+    Ok(())
+}
+
+pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
+    for file in &output.files {
+        for s in &file.sections {
+            let sig = format_signature(&s.features);
+            let sig_suffix = if sig.is_empty() {
+                String::new()
+            } else {
+                format!(" {sig}")
+            };
+            writeln!(
+                w,
+                "[{}:{},{}] {} {}{}",
+                file.rel_path.display(),
+                s.offset,
+                s.limit,
+                "#".repeat(s.level as usize),
+                s.title,
+                sig_suffix,
+            )?;
+        }
+    }
     Ok(())
 }

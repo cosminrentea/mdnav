@@ -2,7 +2,7 @@ use std::io::{self, Write};
 
 use owo_colors::OwoColorize;
 
-use super::{AtOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size};
+use super::{AtOutput, FindOutput, SecOutput, TocDirOutput, TocFileOutput, fmt_size};
 
 pub fn render_toc_file(output: &TocFileOutput, w: &mut dyn Write) -> io::Result<()> {
     for section in &output.sections {
@@ -59,5 +59,33 @@ pub fn render_sec(output: &SecOutput, w: &mut dyn Write) -> io::Result<()> {
 pub fn render_at(output: &AtOutput, w: &mut dyn Write) -> io::Result<()> {
     eprintln!("[{}]", output.breadcrumb.join(" > ").blue());
     write!(w, "{}", output.content)?;
+    Ok(())
+}
+
+#[allow(clippy::cast_possible_truncation, reason = "file sizes fit in usize")]
+pub fn render_find(output: &FindOutput, w: &mut dyn Write) -> io::Result<()> {
+    for file in &output.files {
+        writeln!(
+            w,
+            "{} {}",
+            file.rel_path.display().to_string().bold(),
+            format!(
+                "({} lines, {})",
+                file.total_lines,
+                fmt_size(file.byte_size as usize)
+            )
+            .dimmed(),
+        )?;
+        for s in &file.sections {
+            let indent = "  ".repeat((s.level.saturating_sub(1)) as usize);
+            writeln!(
+                w,
+                "  {}{} {}",
+                indent,
+                s.title,
+                format!("(offset={}, limit={})", s.offset, s.limit).dimmed(),
+            )?;
+        }
+    }
     Ok(())
 }
