@@ -75,6 +75,7 @@ pub fn parse_content(content: &str) -> MdFile {
 
 /// `parse_content` for a caller that already owns the text: it is moved into
 /// `MdFile::source` instead of being copied. Link targets are resolved against `file_dir`.
+#[allow(clippy::too_many_lines, reason = "split in the parser step")]
 fn parse_owned(source: String, file_dir: &Path) -> MdFile {
     let content = source.as_str();
     // Pre-compute a table mapping line numbers to byte offsets.

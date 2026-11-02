@@ -63,7 +63,5 @@ dbg_macro = "warn"
 todo = "warn"
 unimplemented = "warn"
 unwrap_used = "warn"
-# Structural, revisited with later refactors
-too_many_lines = "allow"
 # Statistics and display arithmetic
 cast_precision_loss = "allow"
