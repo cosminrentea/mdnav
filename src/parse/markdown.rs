@@ -6,6 +6,7 @@
 // byte offsets to 1-based line numbers using a pre-computed lookup table.
 
 use std::fs;
+use std::ops::Range;
 use std::path::Path;
 use std::time::SystemTime;
 
@@ -75,7 +76,6 @@ pub fn parse_content(content: &str) -> MdFile {
 
 /// `parse_content` for a caller that already owns the text: it is moved into
 /// `MdFile::source` instead of being copied. Link targets are resolved against `file_dir`.
-#[allow(clippy::too_many_lines, reason = "split in the parser step")]
 fn parse_owned(source: String, file_dir: &Path) -> MdFile {
     let content = source.as_str();
     // Pre-compute a table mapping line numbers to byte offsets.
@@ -104,161 +104,11 @@ fn parse_owned(source: String, file_dir: &Path) -> MdFile {
     opts.insert(Options::ENABLE_YAML_STYLE_METADATA_BLOCKS);
 
     let parser = Parser::new_ext(content, opts);
-    let offset_iter = parser.into_offset_iter();
-
-    // ─── State machine ────────────────────────────────────────────────────────
-    let mut entries: Vec<DocEntry> = Vec::new();
-
-    // Current entry being built (None before first MetadataBlock)
-    let mut current_entry_sections: Vec<Section> = Vec::new();
-    let mut current_entry_fm: Option<Frontmatter> = None;
-    let mut current_entry_start_line: usize = 1;
-    let mut seen_metadata_block = false;
-
-    // Heading tracking
-    let mut in_heading = false;
-    let mut heading_level: u8 = 0;
-    let mut heading_text = String::new();
-    let mut heading_byte_start: usize = 0;
-
-    // MetadataBlock tracking
-    let mut in_metadata = false;
-    let mut metadata_text = String::new();
-    let mut metadata_byte_start: usize = 0;
-
-    // Feature accumulation for the current section
-    let mut current_features = FeatureAccumulator::new();
-
-    let mut links: Vec<Link> = Vec::new();
-    let mut invalid_frontmatter: Vec<InvalidFrontmatter> = Vec::new();
-
-    for (event, range) in offset_iter {
-        // Links are recorded before the state machine so that no state (heading,
-        // metadata) can hide one. Images and autolinks are other event kinds.
-        if let Event::Start(Tag::Link {
-            link_type:
-                LinkType::Inline | LinkType::Reference | LinkType::Collapsed | LinkType::Shortcut,
-            ref dest_url,
-            ..
-        }) = event
-        {
-            let line = byte_to_line(&line_starts, range.start);
-            links.extend(make_link(dest_url, line, file_dir));
-        }
-
-        match event {
-            // ─── MetadataBlock (entry boundary) ───────────────────────────
-            Event::Start(Tag::MetadataBlock(MetadataBlockKind::YamlStyle)) => {
-                in_metadata = true;
-                metadata_text.clear();
-                metadata_byte_start = range.start;
-            }
-            Event::Text(ref text) if in_metadata => {
-                metadata_text.push_str(text);
-            }
-            Event::End(TagEnd::MetadataBlock(MetadataBlockKind::YamlStyle)) => {
-                in_metadata = false;
-                let fm_line = byte_to_line(&line_starts, metadata_byte_start);
-
-                if seen_metadata_block {
-                    // Finalize the previous entry before starting a new one.
-                    let prev_end = if fm_line > 1 { fm_line - 1 } else { 1 };
-                    finalize_sections(&mut current_entry_sections, prev_end, current_features);
-                    entries.push(DocEntry {
-                        frontmatter: current_entry_fm.take(),
-                        sections: std::mem::take(&mut current_entry_sections),
-                        offset: current_entry_start_line,
-                        end_offset: prev_end,
-                    });
-                    current_features = FeatureAccumulator::new();
-                }
-
-                seen_metadata_block = true;
-                current_entry_start_line = fm_line;
-                current_entry_fm = match parse_frontmatter(&metadata_text) {
-                    Ok(fm) => fm,
-                    Err(reason) => {
-                        invalid_frontmatter.push(InvalidFrontmatter {
-                            line: fm_line,
-                            reason,
-                        });
-                        None
-                    }
-                };
-
-                // Any headings collected before the first metadata block
-                // precede the first entry and belong to no entry. Discard them.
-                if entries.is_empty() && !current_entry_sections.is_empty() {
-                    current_entry_sections.clear();
-                    current_features = FeatureAccumulator::new();
-                }
-            }
-
-            // ─── Headings ─────────────────────────────────────────────────
-            Event::Start(Tag::Heading { level, .. }) => {
-                in_heading = true;
-                heading_level = heading_level_to_u8(level);
-                heading_text.clear();
-                heading_byte_start = range.start;
-            }
-            Event::Text(ref text) if in_heading => {
-                heading_text.push_str(text);
-            }
-            Event::Code(ref text) if in_heading => {
-                heading_text.push_str(text);
-            }
-            Event::End(TagEnd::Heading(_)) => {
-                in_heading = false;
-                let line = byte_to_line(&line_starts, heading_byte_start);
-
-                // Store the accumulated features for the previous section (if any).
-                if let Some(prev) = current_entry_sections.last_mut()
-                    && prev.features.word_count == 0
-                    && !prev.features.has_table
-                    && !prev.features.has_code_block
-                    && !prev.features.has_list
-                {
-                    prev.features = std::mem::take(&mut current_features).finish();
-                }
-                current_features = FeatureAccumulator::new();
-
-                current_entry_sections.push(Section {
-                    level: heading_level,
-                    title: heading_text.clone(),
-                    offset: line,
-                    limit: 0, // computed post-hoc by compute_limits()
-                    features: ContentFeatures::default(),
-                });
-            }
-
-            // ─── All other events: feed to feature accumulator ────────────
-            ref evt if !in_heading && !in_metadata => {
-                current_features.process_event(evt);
-            }
-
-            _ => {}
-        }
+    let mut builder = DocBuilder::new(line_starts, file_dir);
+    for (event, range) in parser.into_offset_iter() {
+        builder.on_event(&event, range);
     }
-
-    // ─── Finalize last entry ──────────────────────────────────────────────────
-    finalize_sections(&mut current_entry_sections, total_lines, current_features);
-
-    if seen_metadata_block {
-        entries.push(DocEntry {
-            frontmatter: current_entry_fm,
-            sections: current_entry_sections,
-            offset: current_entry_start_line,
-            end_offset: total_lines,
-        });
-    } else {
-        // No metadata block found -- treat entire file as a single entry with no frontmatter.
-        entries.push(DocEntry {
-            frontmatter: None,
-            sections: current_entry_sections,
-            offset: 1,
-            end_offset: total_lines,
-        });
-    }
+    let (entries, links, invalid_frontmatter) = builder.finish(total_lines);
 
     MdFile {
         path: std::path::PathBuf::new(),
@@ -269,6 +119,202 @@ fn parse_owned(source: String, file_dir: &Path) -> MdFile {
         byte_size: content.len() as u64,
         mtime: SystemTime::UNIX_EPOCH,
         source,
+    }
+}
+
+/// The parser state machine: fed one pulldown-cmark event at a time, it builds the entries,
+/// sections, links and invalid-frontmatter records of a document.
+struct DocBuilder<'a> {
+    line_starts: Vec<usize>,
+    file_dir: &'a Path,
+    entries: Vec<DocEntry>,
+
+    // Current entry being built (None before first MetadataBlock)
+    current_entry_sections: Vec<Section>,
+    current_entry_fm: Option<Frontmatter>,
+    current_entry_start_line: usize,
+    seen_metadata_block: bool,
+
+    // Heading tracking
+    in_heading: bool,
+    heading_level: u8,
+    heading_text: String,
+    heading_byte_start: usize,
+
+    // MetadataBlock tracking
+    in_metadata: bool,
+    metadata_text: String,
+    metadata_byte_start: usize,
+
+    // Feature accumulation for the current section
+    current_features: FeatureAccumulator,
+
+    links: Vec<Link>,
+    invalid_frontmatter: Vec<InvalidFrontmatter>,
+}
+
+impl<'a> DocBuilder<'a> {
+    fn new(line_starts: Vec<usize>, file_dir: &'a Path) -> Self {
+        Self {
+            line_starts,
+            file_dir,
+            entries: Vec::new(),
+            current_entry_sections: Vec::new(),
+            current_entry_fm: None,
+            current_entry_start_line: 1,
+            seen_metadata_block: false,
+            in_heading: false,
+            heading_level: 0,
+            heading_text: String::new(),
+            heading_byte_start: 0,
+            in_metadata: false,
+            metadata_text: String::new(),
+            metadata_byte_start: 0,
+            current_features: FeatureAccumulator::new(),
+            links: Vec::new(),
+            invalid_frontmatter: Vec::new(),
+        }
+    }
+
+    #[allow(clippy::too_many_lines, reason = "split in the parser step")]
+    fn on_event(&mut self, event: &Event, range: Range<usize>) {
+        // Links are recorded before the state machine so that no state (heading,
+        // metadata) can hide one. Images and autolinks are other event kinds.
+        if let Event::Start(Tag::Link {
+            link_type:
+                LinkType::Inline | LinkType::Reference | LinkType::Collapsed | LinkType::Shortcut,
+            dest_url,
+            ..
+        }) = event
+        {
+            let line = byte_to_line(&self.line_starts, range.start);
+            self.links.extend(make_link(dest_url, line, self.file_dir));
+        }
+
+        match event {
+            // ─── MetadataBlock (entry boundary) ───────────────────────────
+            Event::Start(Tag::MetadataBlock(MetadataBlockKind::YamlStyle)) => {
+                self.in_metadata = true;
+                self.metadata_text.clear();
+                self.metadata_byte_start = range.start;
+            }
+            Event::Text(text) if self.in_metadata => {
+                self.metadata_text.push_str(text);
+            }
+            Event::End(TagEnd::MetadataBlock(MetadataBlockKind::YamlStyle)) => {
+                self.in_metadata = false;
+                let fm_line = byte_to_line(&self.line_starts, self.metadata_byte_start);
+
+                if self.seen_metadata_block {
+                    // Finalize the previous entry before starting a new one.
+                    let prev_end = if fm_line > 1 { fm_line - 1 } else { 1 };
+                    finalize_sections(
+                        &mut self.current_entry_sections,
+                        prev_end,
+                        std::mem::take(&mut self.current_features),
+                    );
+                    self.entries.push(DocEntry {
+                        frontmatter: self.current_entry_fm.take(),
+                        sections: std::mem::take(&mut self.current_entry_sections),
+                        offset: self.current_entry_start_line,
+                        end_offset: prev_end,
+                    });
+                    self.current_features = FeatureAccumulator::new();
+                }
+
+                self.seen_metadata_block = true;
+                self.current_entry_start_line = fm_line;
+                self.current_entry_fm = match parse_frontmatter(&self.metadata_text) {
+                    Ok(fm) => fm,
+                    Err(reason) => {
+                        self.invalid_frontmatter.push(InvalidFrontmatter {
+                            line: fm_line,
+                            reason,
+                        });
+                        None
+                    }
+                };
+
+                // Any headings collected before the first metadata block
+                // precede the first entry and belong to no entry. Discard them.
+                if self.entries.is_empty() && !self.current_entry_sections.is_empty() {
+                    self.current_entry_sections.clear();
+                    self.current_features = FeatureAccumulator::new();
+                }
+            }
+
+            // ─── Headings ─────────────────────────────────────────────────
+            Event::Start(Tag::Heading { level, .. }) => {
+                self.in_heading = true;
+                self.heading_level = heading_level_to_u8(*level);
+                self.heading_text.clear();
+                self.heading_byte_start = range.start;
+            }
+            Event::Text(text) if self.in_heading => {
+                self.heading_text.push_str(text);
+            }
+            Event::Code(text) if self.in_heading => {
+                self.heading_text.push_str(text);
+            }
+            Event::End(TagEnd::Heading(_)) => {
+                self.in_heading = false;
+                let line = byte_to_line(&self.line_starts, self.heading_byte_start);
+
+                // Store the accumulated features for the previous section (if any).
+                if let Some(prev) = self.current_entry_sections.last_mut()
+                    && prev.features.word_count == 0
+                    && !prev.features.has_table
+                    && !prev.features.has_code_block
+                    && !prev.features.has_list
+                {
+                    prev.features = std::mem::take(&mut self.current_features).finish();
+                }
+                self.current_features = FeatureAccumulator::new();
+
+                self.current_entry_sections.push(Section {
+                    level: self.heading_level,
+                    title: self.heading_text.clone(),
+                    offset: line,
+                    limit: 0, // computed post-hoc by compute_limits()
+                    features: ContentFeatures::default(),
+                });
+            }
+
+            // ─── All other events: feed to feature accumulator ────────────
+            evt if !self.in_heading && !self.in_metadata => {
+                self.current_features.process_event(evt);
+            }
+
+            _ => {}
+        }
+    }
+
+    /// Close the last entry and hand back everything collected.
+    fn finish(mut self, total_lines: usize) -> (Vec<DocEntry>, Vec<Link>, Vec<InvalidFrontmatter>) {
+        finalize_sections(
+            &mut self.current_entry_sections,
+            total_lines,
+            self.current_features,
+        );
+
+        if self.seen_metadata_block {
+            self.entries.push(DocEntry {
+                frontmatter: self.current_entry_fm,
+                sections: self.current_entry_sections,
+                offset: self.current_entry_start_line,
+                end_offset: total_lines,
+            });
+        } else {
+            // No metadata block found -- treat entire file as a single entry with no frontmatter.
+            self.entries.push(DocEntry {
+                frontmatter: None,
+                sections: self.current_entry_sections,
+                offset: 1,
+                end_offset: total_lines,
+            });
+        }
+
+        (self.entries, self.links, self.invalid_frontmatter)
     }
 }
 
