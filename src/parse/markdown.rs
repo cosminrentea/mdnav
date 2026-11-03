@@ -289,16 +289,12 @@ impl<'a> DocBuilder<'a> {
         };
         let line = byte_to_line(&self.line_starts, heading.byte_start);
 
-        // Store the accumulated features for the previous section (if any).
-        if let Some(prev) = self.entry.sections.last_mut()
-            && prev.features.word_count == 0
-            && !prev.features.has_table
-            && !prev.features.has_code_block
-            && !prev.features.has_list
-        {
-            prev.features = std::mem::take(&mut self.features).finish();
-        }
-        self.features = FeatureAccumulator::new();
+        // Store the accumulated features for the previous section (if any); the new
+        // section starts with a fresh accumulator.
+        store_features(
+            self.entry.sections.last_mut(),
+            std::mem::take(&mut self.features),
+        );
 
         self.entry.sections.push(Section {
             level: heading.level,
@@ -399,6 +395,18 @@ fn compute_limits(sections: &mut [Section], end_of_entry: usize) {
     }
 }
 
+/// Give `section` the accumulated `features`, unless it already has some.
+fn store_features(section: Option<&mut Section>, features: FeatureAccumulator) {
+    if let Some(section) = section
+        && section.features.word_count == 0
+        && !section.features.has_table
+        && !section.features.has_code_block
+        && !section.features.has_list
+    {
+        section.features = features.finish();
+    }
+}
+
 /// Store trailing features on the last section and compute all limits.
 fn finalize_sections(
     sections: &mut [Section],
@@ -406,14 +414,7 @@ fn finalize_sections(
     current_features: FeatureAccumulator,
 ) {
     // Give the last section any trailing features.
-    if let Some(last) = sections.last_mut()
-        && last.features.word_count == 0
-        && !last.features.has_table
-        && !last.features.has_code_block
-        && !last.features.has_list
-    {
-        last.features = current_features.finish();
-    }
+    store_features(sections.last_mut(), current_features);
     compute_limits(sections, end_of_entry);
 }
 
