@@ -7,7 +7,7 @@
 
 use std::fs;
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use pulldown_cmark::{
@@ -48,10 +48,8 @@ pub fn parse_file(path: &Path) -> Result<MdFile> {
 
     // Links resolve against the file's own directory.
     let file_dir = path.parent().unwrap_or(Path::new("."));
-    let mut md_file = parse_owned(content, file_dir);
-    path.clone_into(&mut md_file.path);
+    let mut md_file = parse_owned(content, file_dir, path.to_owned(), mtime);
     md_file.byte_size = byte_size;
-    md_file.mtime = mtime;
 
     Ok(md_file)
 }
@@ -66,17 +64,23 @@ pub fn parse_file(path: &Path) -> Result<MdFile> {
 /// 5. Accumulates `ContentFeatures` per section
 /// 6. Collects the links (resolved against an empty directory)
 ///
-/// Returns an `MdFile` with path set to an empty `PathBuf` (caller fills it in)
+/// Returns an `MdFile` with path set to an empty `PathBuf`, mtime set to the Unix epoch
 /// and `source` set to a copy of `content`. Only the unit tests parse text that did
 /// not come from a file.
 #[cfg(test)]
 pub fn parse_content(content: &str) -> MdFile {
-    parse_owned(content.to_owned(), Path::new(""))
+    parse_owned(
+        content.to_owned(),
+        Path::new(""),
+        PathBuf::new(),
+        SystemTime::UNIX_EPOCH,
+    )
 }
 
 /// `parse_content` for a caller that already owns the text: it is moved into
-/// `MdFile::source` instead of being copied. Link targets are resolved against `file_dir`.
-fn parse_owned(source: String, file_dir: &Path) -> MdFile {
+/// `MdFile::source` instead of being copied. Link targets are resolved against `file_dir`;
+/// `path` and `mtime` go into the result as given.
+fn parse_owned(source: String, file_dir: &Path, path: PathBuf, mtime: SystemTime) -> MdFile {
     let content = source.as_str();
     // Pre-compute a table mapping line numbers to byte offsets.
     // Index 0 = byte offset of line 1's start (always 0).
@@ -111,13 +115,13 @@ fn parse_owned(source: String, file_dir: &Path) -> MdFile {
     let (entries, links, invalid_frontmatter) = builder.finish(total_lines);
 
     MdFile {
-        path: std::path::PathBuf::new(),
+        path,
         entries,
         links,
         invalid_frontmatter,
         total_lines,
         byte_size: content.len() as u64,
-        mtime: SystemTime::UNIX_EPOCH,
+        mtime,
         source,
     }
 }
@@ -179,7 +183,6 @@ impl<'a> DocBuilder<'a> {
         }
     }
 
-    #[allow(clippy::too_many_lines, reason = "split in the parser step")]
     fn on_event(&mut self, event: &Event, range: Range<usize>) {
         // Links are recorded before the state machine so that no state (heading,
         // metadata) can hide one. Images and autolinks are other event kinds.
