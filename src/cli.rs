@@ -235,3 +235,46 @@ pub enum OutputFormat {
     /// Structured JSON
     Json,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::parse_date;
+
+    #[test]
+    fn parse_date_accepts_valid_dates() {
+        for s in [
+            "2026-01-05",
+            "2024-02-29",
+            "1969-12-31",
+            "0001-01-01",
+            "9999-12-31",
+        ] {
+            assert!(parse_date(s).is_ok(), "should accept {s:?}");
+        }
+    }
+
+    #[test]
+    fn parse_date_rejects_invalid_dates() {
+        for s in [
+            "2026-02-30",
+            "2023-02-29",
+            "2026-13-01",
+            "2026-00-10",
+            "2026-01-00",
+            "2026-01-05 ",
+            "10000-01-01",
+            "02026-01-05",
+            "2026/01/05",
+            "20260105",
+            "2026-01-05T00:00",
+            "not-a-date",
+            "",
+        ] {
+            assert_eq!(
+                parse_date(s),
+                Err("expected a date as YYYY-MM-DD".to_owned()),
+                "should reject {s:?}"
+            );
+        }
+    }
+}
