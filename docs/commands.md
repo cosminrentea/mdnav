@@ -1,8 +1,8 @@
 # Command reference
 
-Updated: 2026-11-02
+Updated: 2026-11-29
 
-Run `mdd --help` or `mdd <command> --help` for the installed version's options. This reference describes the repository's 0.2.1 source.
+Run `mdd --help` or `mdd <command> --help` for the installed version's options. This reference describes the repository's 0.3.0 source.
 
 ## Global options and output
 

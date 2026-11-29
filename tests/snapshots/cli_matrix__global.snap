@@ -89,19 +89,19 @@ Options:
 $ mdd -f human --version
 exit: 0
 --- stdout
-mdd 0.2.1
+mdd 0.3.0
 --- stderr
 
 $ mdd -f agent --version
 exit: 0
 --- stdout
-mdd 0.2.1
+mdd 0.3.0
 --- stderr
 
 $ mdd -f json --version
 exit: 0
 --- stdout
-mdd 0.2.1
+mdd 0.3.0
 --- stderr
 
 $ mdd -f human --bogus
