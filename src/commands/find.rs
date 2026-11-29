@@ -1,5 +1,3 @@
-use chrono::{DateTime, NaiveTime, Utc};
-
 use super::Outcome;
 use crate::cli::{FindArgs, OutputFormat};
 use crate::error::{MddError, Result};
@@ -16,17 +14,13 @@ pub fn run(args: &FindArgs, format: OutputFormat, opts: Options) -> Result<Outco
         return Err(MddError::FileNotFound { path: dir.clone() });
     }
 
-    let newer_cutoff = args
-        .newer_than
-        .map(|d| d.and_time(NaiveTime::MIN).and_utc());
-
     let filter = args.filter();
     let parsed = query::scan(dir, opts)?.parsed;
     let mut match_count = 0;
 
     for (file_path, md) in &parsed {
-        if let Some(cutoff) = newer_cutoff
-            && DateTime::<Utc>::from(md.mtime) < cutoff
+        if let Some(cutoff) = args.newer_than
+            && md.mtime < cutoff
         {
             continue;
         }

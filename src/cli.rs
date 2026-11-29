@@ -1,6 +1,6 @@
-use chrono::NaiveDate;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
+use std::time::{Duration, SystemTime};
 
 use crate::query::filter::Filter;
 
@@ -28,8 +28,36 @@ pub struct Cli {
     pub all_files: bool,
 }
 
-fn parse_date(s: &str) -> Result<NaiveDate, String> {
-    NaiveDate::parse_from_str(s, "%Y-%m-%d").map_err(|_| "expected a date as YYYY-MM-DD".to_owned())
+/// Parses exactly `YYYY-MM-DD` into the instant of that date at 00:00 UTC.
+fn parse_date(s: &str) -> Result<SystemTime, String> {
+    let err = || "expected a date as YYYY-MM-DD".to_owned();
+    let b = s.as_bytes();
+    let digits = |r: std::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    if b.len() != 10
+        || b[4] != b'-'
+        || b[7] != b'-'
+        || !digits(0..4)
+        || !digits(5..7)
+        || !digits(8..10)
+    {
+        return Err(err());
+    }
+    let year = s[0..4].parse::<i16>().map_err(|_| err())?;
+    let month = s[5..7].parse::<i8>().map_err(|_| err())?;
+    let day = s[8..10].parse::<i8>().map_err(|_| err())?;
+    let date = jiff::civil::Date::new(year, month, day).map_err(|_| err())?;
+    // Whole days since 1970-01-01 are exact over the full year range; a `jiff::Timestamp`
+    // cannot represent 9999-12-31T00:00Z.
+    let secs = date
+        .duration_since(jiff::civil::Date::constant(1970, 1, 1))
+        .as_secs();
+    let offset = Duration::from_secs(secs.unsigned_abs());
+    if secs >= 0 {
+        SystemTime::UNIX_EPOCH.checked_add(offset)
+    } else {
+        SystemTime::UNIX_EPOCH.checked_sub(offset)
+    }
+    .ok_or_else(err)
 }
 
 #[derive(Subcommand, Debug)]
@@ -134,7 +162,7 @@ pub struct FindArgs {
 
     /// Only files modified after this date (YYYY-MM-DD)
     #[arg(long, value_parser = parse_date)]
-    pub newer_than: Option<NaiveDate>,
+    pub newer_than: Option<SystemTime>,
 }
 
 impl FindArgs {
@@ -269,6 +297,10 @@ mod tests {
             "2026-01-05T00:00",
             "not-a-date",
             "",
+            "2026-1-5",
+            "+2026-01-05",
+            " 2026-01-05",
+            "２０２６-01-05",
         ] {
             assert_eq!(
                 parse_date(s),
@@ -276,5 +308,13 @@ mod tests {
                 "should reject {s:?}"
             );
         }
+    }
+
+    #[test]
+    fn parse_date_is_utc_midnight() {
+        assert_eq!(
+            parse_date("1970-01-02"),
+            Ok(std::time::UNIX_EPOCH + std::time::Duration::from_secs(86_400))
+        );
     }
 }
