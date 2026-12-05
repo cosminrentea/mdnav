@@ -74,7 +74,7 @@ Updated: 2026-12-05
 
 The rule for agents: for a Markdown file over 50 lines or over 3,000 bytes, run `mdnav toc -f agent` first, then read only the sections needed with `mdnav sec` or a ranged read.
 
-- **Skill**: copy or symlink `skills/mdnav/` into your agent's skills directory (for example `~/.claude/skills/`).
+- **Skill**: copy or symlink [`skills/mdnav/`](skills/mdnav/SKILL.md) into your agent's skills directory (for example `~/.claude/skills/`).
 - **Claude Code hook**: merge `hooks/claude/settings.snippet.json` into your Claude Code settings. It runs `hooks/mdnav-read-guard.sh` before each full read of a large Markdown file and points the agent at `mdnav` instead. Set the absolute path to `mdnav-read-guard.sh` in the snippet's `command`; it ships as a placeholder.
 - **Copilot hook**: copy `hooks/copilot/mdnav-read-guard.json` into `.github/hooks/` of your repository, together with `hooks/mdnav-read-guard.sh`.
 
