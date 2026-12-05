@@ -5,30 +5,30 @@ use predicates::prelude::*;
 
 #[test]
 fn help_flag_works() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .arg("--help")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Markdown-Driven Development"));
+        .stdout(predicate::str::contains("Navigate Markdown by structure"));
 }
 
 #[test]
 fn version_flag_works() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .arg("--version")
         .assert()
         .success()
         .stdout(predicate::str::contains(format!(
-            "mdd {}",
+            "mdnav {}",
             env!("CARGO_PKG_VERSION")
         )));
 }
 
 #[test]
 fn toc_human_produces_offset_limit() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "human", "toc", "tests/fixtures/simple.md"])
         .assert()
@@ -41,7 +41,7 @@ fn toc_human_produces_offset_limit() {
 
 #[test]
 fn toc_agent_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "toc", "tests/fixtures/simple.md"])
         .assert()
@@ -53,7 +53,7 @@ fn toc_agent_format() {
 
 #[test]
 fn toc_json_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "toc", "tests/fixtures/simple.md"])
         .assert()
@@ -68,7 +68,7 @@ fn toc_json_format() {
 
 #[test]
 fn toc_with_pattern_filters() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "human", "toc", "tests/fixtures/simple.md", "Three"])
         .assert()
@@ -79,7 +79,7 @@ fn toc_with_pattern_filters() {
 
 #[test]
 fn sec_extracts_content() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -96,7 +96,7 @@ fn sec_extracts_content() {
 
 #[test]
 fn sec_no_match_fails() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["sec", "tests/fixtures/simple.md", "NONEXISTENT"])
         .assert()
@@ -105,7 +105,7 @@ fn sec_no_match_fails() {
 
 #[test]
 fn at_finds_section() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "human", "at", "tests/fixtures/simple.md", "20"])
         .assert()
@@ -115,7 +115,7 @@ fn at_finds_section() {
 
 #[test]
 fn at_shows_breadcrumb_human() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "human", "at", "tests/fixtures/simple.md", "35", "1"])
         .assert()
@@ -126,7 +126,7 @@ fn at_shows_breadcrumb_human() {
 
 #[test]
 fn at_agent_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "at", "tests/fixtures/simple.md", "20"])
         .assert()
@@ -137,7 +137,7 @@ fn at_agent_format() {
 
 #[test]
 fn sec_agent_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -154,7 +154,7 @@ fn sec_agent_format() {
 
 #[test]
 fn find_lists_files() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "find", "tests/fixtures/"])
         .assert()
@@ -165,7 +165,7 @@ fn find_lists_files() {
 
 #[test]
 fn find_filters_by_table() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "find", "tests/fixtures/", "--has-table"])
         .assert()
@@ -176,7 +176,7 @@ fn find_filters_by_table() {
 
 #[test]
 fn find_filters_by_type() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "find", "tests/fixtures/", "-t", "reference"])
         .assert()
@@ -186,7 +186,7 @@ fn find_filters_by_type() {
 
 #[test]
 fn map_shows_overview() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["map", "tests/fixtures/"])
         .assert()
@@ -199,7 +199,7 @@ fn map_shows_overview() {
 
 #[test]
 fn agg_filters_by_heading() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "agg", "tests/fixtures/", "-H", "Section One"])
         .assert()
@@ -210,7 +210,7 @@ fn agg_filters_by_heading() {
 
 #[test]
 fn agg_respects_budget() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -229,7 +229,7 @@ fn agg_respects_budget() {
 
 #[test]
 fn agg_empty_no_match() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["agg", "tests/fixtures/", "-H", "NONEXISTENT_HEADING_XYZ"])
         .assert()
@@ -241,7 +241,7 @@ fn agg_empty_no_match() {
 
 #[test]
 fn links_lists_from_file() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/links-test.md"])
         .assert()
@@ -251,7 +251,7 @@ fn links_lists_from_file() {
 
 #[test]
 fn links_check_finds_broken() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/links-test.md", "--broken"])
         .assert()
@@ -261,7 +261,7 @@ fn links_check_finds_broken() {
 
 #[test]
 fn links_skips_pure_anchors() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/links-test.md", "--check"])
         .assert()
@@ -273,7 +273,7 @@ fn links_skips_pure_anchors() {
 
 #[test]
 fn parts_lists_entries() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "parts", "tests/fixtures/lrn-two-entries.md"])
         .assert()
@@ -284,7 +284,7 @@ fn parts_lists_entries() {
 
 #[test]
 fn parts_shows_correct_heading_level() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "parts", "tests/fixtures/lrn-two-entries.md"])
         .assert()
@@ -295,7 +295,7 @@ fn parts_shows_correct_heading_level() {
 
 #[test]
 fn parts_filter_by_type() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -315,7 +315,7 @@ fn parts_filter_by_type() {
 
 #[test]
 fn stats_shows_counts() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["stats", "tests/fixtures/"])
         .assert()
@@ -329,7 +329,7 @@ fn stats_shows_counts() {
 
 #[test]
 fn toc_service_doc_shows_nested_headings() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "toc", "tests/fixtures/service-doc.md"])
         .assert()
@@ -343,7 +343,7 @@ fn toc_service_doc_shows_nested_headings() {
 #[test]
 fn toc_pattern_filters_nested() {
     // "Queue" matches both "### Queue Bindings" and "### High Queue Backlog"
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -361,7 +361,7 @@ fn toc_pattern_filters_nested() {
 
 #[test]
 fn toc_json_has_all_fields() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "toc", "tests/fixtures/service-doc.md"])
         .assert()
@@ -380,7 +380,7 @@ fn toc_json_has_all_fields() {
 
 #[test]
 fn sec_extracts_nested_section_with_code() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -398,7 +398,7 @@ fn sec_extracts_nested_section_with_code() {
 
 #[test]
 fn sec_extracts_section_with_table() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -415,7 +415,7 @@ fn sec_extracts_section_with_table() {
 
 #[test]
 fn sec_case_insensitive_match() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["sec", "tests/fixtures/service-doc.md", "store timeout"])
         .assert()
@@ -428,7 +428,7 @@ fn sec_case_insensitive_match() {
 #[test]
 fn at_finds_section_in_service_doc() {
     // Line 7 is inside the "# Nexus Ingestion Pipeline" section (after frontmatter)
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "at", "tests/fixtures/service-doc.md", "7"])
         .assert()
@@ -438,7 +438,7 @@ fn at_finds_section_in_service_doc() {
 
 #[test]
 fn at_json_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "at", "./tests/fixtures/service-doc.md", "15"])
         .assert()
@@ -458,7 +458,7 @@ fn at_json_format() {
 
 #[test]
 fn find_filters_by_topic() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -476,7 +476,7 @@ fn find_filters_by_topic() {
 
 #[test]
 fn find_filters_by_code_language() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -493,7 +493,7 @@ fn find_filters_by_code_language() {
 
 #[test]
 fn find_type_feedback() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "find", "tests/fixtures/", "-t", "feedback"])
         .assert()
@@ -504,7 +504,7 @@ fn find_type_feedback() {
 
 #[test]
 fn find_json_output() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "find", "tests/fixtures/", "-t", "reference"])
         .assert()
@@ -522,7 +522,7 @@ fn find_json_output() {
 
 #[test]
 fn find_nonexistent_dir_fails() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["find", "tests/fixtures/nonexistent-dir/"])
         .assert()
@@ -533,7 +533,7 @@ fn find_nonexistent_dir_fails() {
 
 #[test]
 fn map_lists_directory_files() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["map", "tests/fixtures/"])
         .assert()
@@ -546,7 +546,7 @@ fn map_lists_directory_files() {
 
 #[test]
 fn agg_type_filter() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -566,7 +566,7 @@ fn agg_type_filter() {
 
 #[test]
 fn agg_emits_content_with_provenance() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -585,7 +585,7 @@ fn agg_emits_content_with_provenance() {
 
 #[test]
 fn agg_json_includes_content() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -611,7 +611,7 @@ fn agg_json_includes_content() {
 #[test]
 fn agg_budget_zero_emits_at_least_one() {
     // Budget 0 should still emit at least one section (budget check is "if over AND emitted > 0")
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -633,7 +633,7 @@ fn agg_budget_zero_emits_at_least_one() {
 
 #[test]
 fn links_resolves_relative_paths() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/cross-refs.md", "--check"])
         .assert()
@@ -649,7 +649,7 @@ fn links_resolves_relative_paths() {
 
 #[test]
 fn links_external_not_checked() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/cross-refs.md", "--check"])
         .assert()
@@ -660,7 +660,7 @@ fn links_external_not_checked() {
 
 #[test]
 fn links_broken_only_shows_broken() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/cross-refs.md", "--broken"])
         .assert()
@@ -674,7 +674,7 @@ fn links_broken_only_shows_broken() {
 
 #[test]
 fn links_directory_mode() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", "tests/fixtures/", "--check"])
         .assert()
@@ -684,7 +684,7 @@ fn links_directory_mode() {
 
 #[test]
 fn links_json_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "links", "tests/fixtures/cross-refs.md"])
         .assert()
@@ -705,7 +705,7 @@ fn links_json_format() {
 
 #[test]
 fn parts_three_entries_lrn() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "parts", "tests/fixtures/multipart-lrn.md"])
         .assert()
@@ -718,7 +718,7 @@ fn parts_three_entries_lrn() {
 
 #[test]
 fn parts_filter_topic() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -736,7 +736,7 @@ fn parts_filter_topic() {
 
 #[test]
 fn parts_filter_level() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -754,7 +754,7 @@ fn parts_filter_level() {
 
 #[test]
 fn parts_json_format() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "parts", "tests/fixtures/multipart-lrn.md"])
         .assert()
@@ -773,7 +773,7 @@ fn parts_json_format() {
 
 #[test]
 fn parts_no_filter_match() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -792,7 +792,7 @@ fn parts_no_filter_match() {
 
 #[test]
 fn stats_type_distribution() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["stats", "tests/fixtures/"])
         .assert()
@@ -803,7 +803,7 @@ fn stats_type_distribution() {
 
 #[test]
 fn stats_content_features() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["stats", "tests/fixtures/"])
         .assert()
@@ -815,7 +815,7 @@ fn stats_content_features() {
 
 #[test]
 fn stats_heading_metrics() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["stats", "tests/fixtures/"])
         .assert()
@@ -826,7 +826,7 @@ fn stats_heading_metrics() {
 
 #[test]
 fn stats_nonexistent_dir_fails() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["stats", "tests/fixtures/nonexistent-dir/"])
         .assert()
@@ -837,7 +837,7 @@ fn stats_nonexistent_dir_fails() {
 
 #[test]
 fn toc_file_without_frontmatter() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "toc", "tests/fixtures/no-frontmatter.md"])
         .assert()
@@ -846,7 +846,7 @@ fn toc_file_without_frontmatter() {
 
 #[test]
 fn sec_partial_match_finds_section() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["sec", "tests/fixtures/service-doc.md", "Queue"])
         .assert()
@@ -856,7 +856,7 @@ fn sec_partial_match_finds_section() {
 
 #[test]
 fn sec_multi_pattern_both_match() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -875,7 +875,7 @@ fn sec_multi_pattern_both_match() {
 
 #[test]
 fn sec_multi_pattern_partial_miss() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "sec",
@@ -887,13 +887,13 @@ fn sec_multi_pattern_partial_miss() {
         .success()
         .stdout(predicate::str::contains("### Queue Bindings"))
         .stderr(predicate::str::contains(
-            "mdd: warning: no match for: NONEXISTENT_HEADING_XYZ",
+            "mdnav: warning: no match for: NONEXISTENT_HEADING_XYZ",
         ));
 }
 
 #[test]
 fn sec_multi_pattern_all_miss() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "sec",
@@ -907,7 +907,7 @@ fn sec_multi_pattern_all_miss() {
 
 #[test]
 fn find_has_table_finds_service_doc() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "find", "tests/fixtures/", "--has-table"])
         .assert()
@@ -917,7 +917,7 @@ fn find_has_table_finds_service_doc() {
 
 #[test]
 fn find_has_code_yaml() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -952,7 +952,7 @@ fn write_with_mtime(dir: &std::path::Path, name: &str, unix_secs: i64) {
 }
 
 fn find_newer_than(dir: &std::path::Path, date: &str) -> assert_cmd::assert::Assert {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "find"])
         .arg(dir)
@@ -1019,7 +1019,7 @@ fn closed_stdout_pipe_does_not_panic() {
     let path = tmp.path().join("big.md");
     std::fs::write(&path, doc).unwrap();
 
-    let mut child = StdCommand::new(assert_cmd::cargo::cargo_bin("mdd"))
+    let mut child = StdCommand::new(assert_cmd::cargo::cargo_bin("mdnav"))
         .args(["toc", "--format", "agent"])
         .arg(&path)
         .stdout(Stdio::piped())
@@ -1058,7 +1058,7 @@ fn toc_dir_handles_shallower_heading_after_deeper_first_heading() {
     .unwrap();
 
     for format in ["human", "agent", "json"] {
-        let out = Command::cargo_bin("mdd")
+        let out = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", format, "toc"])
             .arg(tmp.path())
@@ -1077,7 +1077,7 @@ fn toc_dir_handles_shallower_heading_after_deeper_first_heading() {
 
 #[test]
 fn sec_in_first_entry_does_not_include_next_entry() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args([
             "-f",
@@ -1094,7 +1094,7 @@ fn sec_in_first_entry_does_not_include_next_entry() {
 
 #[test]
 fn at_in_first_entry_stays_inside_the_entry() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "at", "tests/fixtures/multipart-lrn.md", "25"])
         .assert()
@@ -1126,7 +1126,7 @@ fn infrastructure_files_dir() -> tempfile::TempDir {
 #[test]
 fn fm_directory_coverage_skips_infrastructure_files() {
     let tmp = infrastructure_files_dir();
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .arg("fm")
         .arg(tmp.path())
@@ -1138,7 +1138,7 @@ fn fm_directory_coverage_skips_infrastructure_files() {
 #[test]
 fn fm_directory_list_values_skips_infrastructure_files() {
     let tmp = infrastructure_files_dir();
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .arg("fm")
         .arg(tmp.path())
@@ -1152,7 +1152,7 @@ fn fm_directory_list_values_skips_infrastructure_files() {
 #[test]
 fn fm_single_infrastructure_file_is_still_read() {
     let tmp = infrastructure_files_dir();
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .arg("fm")
         .arg(tmp.path().join("README.md"))
@@ -1170,7 +1170,7 @@ fn fm_set_and_apply_are_usage_errors_and_leave_the_file_alone() {
     let doc = "---\ntype: a\n---\n\n# H\n";
     std::fs::write(&path, doc).unwrap();
     for extra in [vec!["--set", "type=b"], vec!["--set", "type=b", "--apply"]] {
-        Command::cargo_bin("mdd")
+        Command::cargo_bin("mdnav")
             .unwrap()
             .arg("fm")
             .arg(&path)
@@ -1180,7 +1180,7 @@ fn fm_set_and_apply_are_usage_errors_and_leave_the_file_alone() {
             .stdout("")
             .stderr(predicate::str::contains("unexpected argument '--set'"));
     }
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .arg("fm")
         .arg(&path)
@@ -1193,7 +1193,7 @@ fn fm_set_and_apply_are_usage_errors_and_leave_the_file_alone() {
 
 #[test]
 fn fm_help_lists_no_write_options() {
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["fm", "--help"])
         .assert()

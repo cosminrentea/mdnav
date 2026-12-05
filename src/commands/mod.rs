@@ -17,7 +17,7 @@ mod stderr_tests;
 pub enum Outcome {
     /// Something was found or the report succeeded: exit 0.
     Found,
-    /// Nothing was found: exit 1, with the single stderr line `mdd: no match: <detail>`.
+    /// Nothing was found: exit 1, with the single stderr line `mdnav: no match: <detail>`.
     NothingFound(String),
     /// `links --check` or `--broken` found a broken local target: exit 1, no extra line.
     BrokenLinks,

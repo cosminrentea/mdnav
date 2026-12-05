@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use super::Outcome;
 use crate::cli::{FmArgs, OutputFormat};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, FmOutput, Streams};
 use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
@@ -16,7 +16,7 @@ pub fn run(
 ) -> Result<Outcome> {
     let FmArgs { path, list_values } = args;
     if !path.exists() {
-        return Err(MddError::FileNotFound { path: path.clone() });
+        return Err(MdnavError::FileNotFound { path: path.clone() });
     }
 
     if let Some(field) = list_values {
@@ -53,7 +53,7 @@ fn list_field_values(
         values: &values,
     };
     output::emit(format, &view, streams)?;
-    writeln!(streams.err, "\n{} unique values", values.len()).map_err(MddError::Output)?;
+    writeln!(streams.err, "\n{} unique values", values.len()).map_err(MdnavError::Output)?;
 
     Ok(Outcome::Found)
 }

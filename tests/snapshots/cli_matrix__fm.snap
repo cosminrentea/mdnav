@@ -2,135 +2,135 @@
 source: tests/cli_matrix.rs
 expression: render(stringify! (fm))
 ---
-$ mdd -f human --strict fm edge12
+$ mdnav -f human --strict fm edge12
 exit: 2
 --- stdout
 --- stderr
-mdd: error[invalid_frontmatter]: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: error[invalid_frontmatter]: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 
-$ mdd -f agent --strict fm edge12
+$ mdnav -f agent --strict fm edge12
 exit: 2
 --- stdout
 --- stderr
-mdd: error[invalid_frontmatter]: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: error[invalid_frontmatter]: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 
-$ mdd -f json --strict fm edge12
+$ mdnav -f json --strict fm edge12
 exit: 2
 --- stdout
 --- stderr
-mdd: error[invalid_frontmatter]: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: error[invalid_frontmatter]: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 
-$ mdd -f human fm edge12
+$ mdnav -f human fm edge12
 exit: 0
 --- stdout
 1/3 files have frontmatter (33%)
 --- stderr
-mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f agent fm edge12
+$ mdnav -f agent fm edge12
 exit: 0
 --- stdout
 1/3 files have frontmatter (33%)
 --- stderr
-mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f json fm edge12
+$ mdnav -f json fm edge12
 exit: 0
 --- stdout
 {"command":"fm","items":[],"summary":{"files":3,"path":"edge12","with_frontmatter":1}}
 --- stderr
-mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge12/sub/listfm.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f human --all-files fm edge
+$ mdnav -f human --all-files fm edge
 exit: 0
 --- stdout
 8/12 files have frontmatter (67%)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f agent --all-files fm edge
+$ mdnav -f agent --all-files fm edge
 exit: 0
 --- stdout
 8/12 files have frontmatter (67%)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f json --all-files fm edge
+$ mdnav -f json --all-files fm edge
 exit: 0
 --- stdout
 {"command":"fm","items":[],"summary":{"files":12,"path":"edge","with_frontmatter":8}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f human fm edge/plain.md
+$ mdnav -f human fm edge/plain.md
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no frontmatter in edge/plain.md
+mdnav: no match: no frontmatter in edge/plain.md
 
-$ mdd -f agent fm edge/plain.md
+$ mdnav -f agent fm edge/plain.md
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no frontmatter in edge/plain.md
+mdnav: no match: no frontmatter in edge/plain.md
 
-$ mdd -f json fm edge/plain.md
+$ mdnav -f json fm edge/plain.md
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no frontmatter in edge/plain.md
+mdnav: no match: no frontmatter in edge/plain.md
 
-$ mdd -f human fm edge --list-values nosuchfield
+$ mdnav -f human fm edge --list-values nosuchfield
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'nosuchfield'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'nosuchfield'
 
-$ mdd -f agent fm edge --list-values nosuchfield
+$ mdnav -f agent fm edge --list-values nosuchfield
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'nosuchfield'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'nosuchfield'
 
-$ mdd -f json fm edge --list-values nosuchfield
+$ mdnav -f json fm edge --list-values nosuchfield
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'nosuchfield'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'nosuchfield'
 
-$ mdd -f human fm edge12/empty
-exit: 1
---- stdout
-0/0 files have frontmatter (0%)
---- stderr
-mdd: no match: no Markdown files in edge12/empty
-
-$ mdd -f agent fm edge12/empty
+$ mdnav -f human fm edge12/empty
 exit: 1
 --- stdout
 0/0 files have frontmatter (0%)
 --- stderr
-mdd: no match: no Markdown files in edge12/empty
+mdnav: no match: no Markdown files in edge12/empty
 
-$ mdd -f json fm edge12/empty
+$ mdnav -f agent fm edge12/empty
+exit: 1
+--- stdout
+0/0 files have frontmatter (0%)
+--- stderr
+mdnav: no match: no Markdown files in edge12/empty
+
+$ mdnav -f json fm edge12/empty
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no Markdown files in edge12/empty
+mdnav: no match: no Markdown files in edge12/empty
 
-$ mdd -f human fm edge --list-values type
+$ mdnav -f human fm edge --list-values type
 exit: 0
 --- stdout
 Reference
@@ -139,12 +139,12 @@ ref
 reference
 Étude
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 5 unique values
 
-$ mdd -f agent fm edge --list-values type
+$ mdnav -f agent fm edge --list-values type
 exit: 0
 --- stdout
 Reference
@@ -153,65 +153,65 @@ ref
 reference
 Étude
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 5 unique values
 
-$ mdd -f json fm edge --list-values type
+$ mdnav -f json fm edge --list-values type
 exit: 0
 --- stdout
 {"command":"fm","items":[{"value":"Reference"},{"value":"note"},{"value":"ref"},{"value":"reference"},{"value":"Étude"}],"summary":{"field":"type","unique_values":5}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 5 unique values
 
-$ mdd -f human fm edge/README.md
+$ mdnav -f human fm edge/README.md
 exit: 0
 --- stdout
 tags: [from-readme]
 type: readme-type
 --- stderr
 
-$ mdd -f agent fm edge/README.md
+$ mdnav -f agent fm edge/README.md
 exit: 0
 --- stdout
 tags: [from-readme]
 type: readme-type
 --- stderr
 
-$ mdd -f json fm edge/README.md
+$ mdnav -f json fm edge/README.md
 exit: 0
 --- stdout
 {"command":"fm","items":[{"key":"tags","value":["from-readme"]},{"key":"type","value":"readme-type"}],"summary":{"fields":2,"path":"edge/README.md"}}
 --- stderr
 
-$ mdd -f human fm edge/AGENTS.md
+$ mdnav -f human fm edge/AGENTS.md
 exit: 0
 --- stdout
 type: agents-type
 --- stderr
 
-$ mdd -f agent fm edge/AGENTS.md
+$ mdnav -f agent fm edge/AGENTS.md
 exit: 0
 --- stdout
 type: agents-type
 --- stderr
 
-$ mdd -f json fm edge/AGENTS.md
+$ mdnav -f json fm edge/AGENTS.md
 exit: 0
 --- stdout
 {"command":"fm","items":[{"key":"type","value":"agents-type"}],"summary":{"fields":1,"path":"edge/AGENTS.md"}}
 --- stderr
 
-$ mdd -f human fm -h
+$ mdnav -f human fm -h
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  Directory or file path
@@ -224,12 +224,12 @@ Options:
   -h, --help                       Print help (see more with '--help')
 --- stderr
 
-$ mdd -f agent fm -h
+$ mdnav -f agent fm -h
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  Directory or file path
@@ -242,12 +242,12 @@ Options:
   -h, --help                       Print help (see more with '--help')
 --- stderr
 
-$ mdd -f json fm -h
+$ mdnav -f json fm -h
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  Directory or file path
@@ -260,40 +260,40 @@ Options:
   -h, --help                       Print help (see more with '--help')
 --- stderr
 
-$ mdd -f human fm
+$ mdnav -f human fm
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm
+$ mdnav -f agent fm
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm
+$ mdnav -f json fm
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm fixtures --bogus
+$ mdnav -f human fm fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -301,11 +301,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm fixtures --bogus
+$ mdnav -f agent fm fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -313,11 +313,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm fixtures --bogus
+$ mdnav -f json fm fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -325,11 +325,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm edge/yaml.md
+$ mdnav -f human fm edge/yaml.md
 exit: 0
 --- stdout
 alias: shared
@@ -368,7 +368,7 @@ weight: 0.8
 yes_str: yes
 --- stderr
 
-$ mdd -f agent fm edge/yaml.md
+$ mdnav -f agent fm edge/yaml.md
 exit: 0
 --- stdout
 alias: shared
@@ -407,243 +407,243 @@ weight: 0.8
 yes_str: yes
 --- stderr
 
-$ mdd -f json fm edge/yaml.md
+$ mdnav -f json fm edge/yaml.md
 exit: 0
 --- stdout
 {"command":"fm","items":[{"key":"alias","value":"shared"},{"key":"anchor","value":"shared"},{"key":"big","value":12345678901234567890},{"key":"count","value":3},{"key":"date","value":"2026-11-01"},{"key":"empty","value":null},{"key":"flag","value":true},{"key":"folded","value":"folded text more\n"},{"key":"hex","value":31},{"key":"inf","value":null},{"key":"multi","value":"line one\nline two\n"},{"key":"nan","value":null},{"key":"neg","value":-7},{"key":"nested","value":{"k":"v","list":[1,2]}},{"key":"no_str","value":"no"},{"key":"nothing","value":null},{"key":"oct","value":15},{"key":"off","value":false},{"key":"on_str","value":"on"},{"key":"quoted","value":"x: y"},{"key":"single","value":"it's"},{"key":"tagged","value":"!custom value"},{"key":"tags","value":["a","b","c d"]},{"key":"topic","value":"yaml types"},{"key":"type","value":"reference"},{"key":"unicode","value":"héllo ☃"},{"key":"weight","value":0.8},{"key":"yes_str","value":"yes"}],"summary":{"fields":28,"path":"edge/yaml.md"}}
 --- stderr
 
-$ mdd -f human fm edge/bad.md
+$ mdnav -f human fm edge/bad.md
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: no match: no frontmatter in edge/bad.md
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: no match: no frontmatter in edge/bad.md
 
-$ mdd -f agent fm edge/bad.md
+$ mdnav -f agent fm edge/bad.md
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: no match: no frontmatter in edge/bad.md
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: no match: no frontmatter in edge/bad.md
 
-$ mdd -f json fm edge/bad.md
+$ mdnav -f json fm edge/bad.md
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: no match: no frontmatter in edge/bad.md
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: no match: no frontmatter in edge/bad.md
 
-$ mdd -f human fm edge/dup.md
+$ mdnav -f human fm edge/dup.md
 exit: 0
 --- stdout
 k: 2
 --- stderr
 
-$ mdd -f agent fm edge/dup.md
+$ mdnav -f agent fm edge/dup.md
 exit: 0
 --- stdout
 k: 2
 --- stderr
 
-$ mdd -f json fm edge/dup.md
+$ mdnav -f json fm edge/dup.md
 exit: 0
 --- stdout
 {"command":"fm","items":[{"key":"k","value":2}],"summary":{"fields":1,"path":"edge/dup.md"}}
 --- stderr
 
-$ mdd -f human fm edge/list.md
+$ mdnav -f human fm edge/list.md
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no frontmatter in edge/list.md
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no frontmatter in edge/list.md
 
-$ mdd -f agent fm edge/list.md
+$ mdnav -f agent fm edge/list.md
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no frontmatter in edge/list.md
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no frontmatter in edge/list.md
 
-$ mdd -f json fm edge/list.md
+$ mdnav -f json fm edge/list.md
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no frontmatter in edge/list.md
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no frontmatter in edge/list.md
 
-$ mdd -f human fm edge/empty.md
+$ mdnav -f human fm edge/empty.md
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no frontmatter in edge/empty.md
+mdnav: no match: no frontmatter in edge/empty.md
 
-$ mdd -f agent fm edge/empty.md
+$ mdnav -f agent fm edge/empty.md
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no frontmatter in edge/empty.md
+mdnav: no match: no frontmatter in edge/empty.md
 
-$ mdd -f json fm edge/empty.md
+$ mdnav -f json fm edge/empty.md
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: no frontmatter in edge/empty.md
+mdnav: no match: no frontmatter in edge/empty.md
 
-$ mdd -f human fm edge/keys.md
+$ mdnav -f human fm edge/keys.md
 exit: 0
 --- stdout
 1: numeric key
 true: bool key
 --- stderr
 
-$ mdd -f agent fm edge/keys.md
+$ mdnav -f agent fm edge/keys.md
 exit: 0
 --- stdout
 1: numeric key
 true: bool key
 --- stderr
 
-$ mdd -f json fm edge/keys.md
+$ mdnav -f json fm edge/keys.md
 exit: 0
 --- stdout
 {"command":"fm","items":[{"key":"1","value":"numeric key"},{"key":"true","value":"bool key"}],"summary":{"fields":2,"path":"edge/keys.md"}}
 --- stderr
 
-$ mdd -f human fm edge
+$ mdnav -f human fm edge
 exit: 0
 --- stdout
 6/10 files have frontmatter (60%)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f agent fm edge
+$ mdnav -f agent fm edge
 exit: 0
 --- stdout
 6/10 files have frontmatter (60%)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f json fm edge
+$ mdnav -f json fm edge
 exit: 0
 --- stdout
 {"command":"fm","items":[],"summary":{"files":10,"path":"edge","with_frontmatter":6}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
-$ mdd -f human fm edge --list-values tags
+$ mdnav -f human fm edge --list-values tags
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'tags'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'tags'
 
-$ mdd -f agent fm edge --list-values tags
+$ mdnav -f agent fm edge --list-values tags
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'tags'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'tags'
 
-$ mdd -f json fm edge --list-values tags
+$ mdnav -f json fm edge --list-values tags
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'tags'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'tags'
 
-$ mdd -f human fm edge --list-values nested
+$ mdnav -f human fm edge --list-values nested
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'nested'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'nested'
 
-$ mdd -f agent fm edge --list-values nested
+$ mdnav -f agent fm edge --list-values nested
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'nested'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'nested'
 
-$ mdd -f json fm edge --list-values nested
+$ mdnav -f json fm edge --list-values nested
 exit: 1
 --- stdout
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
-mdd: no match: no values found for field 'nested'
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: no match: no values found for field 'nested'
 
-$ mdd -f human fm edge --list-values weight
+$ mdnav -f human fm edge --list-values weight
 exit: 0
 --- stdout
 0.8
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 1 unique values
 
-$ mdd -f agent fm edge --list-values weight
+$ mdnav -f agent fm edge --list-values weight
 exit: 0
 --- stdout
 0.8
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 1 unique values
 
-$ mdd -f json fm edge --list-values weight
+$ mdnav -f json fm edge --list-values weight
 exit: 0
 --- stdout
 {"command":"fm","items":[{"value":"0.8"}],"summary":{"field":"weight","unique_values":1}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 1 unique values
 
-$ mdd -f human fm edge --list-values flag
+$ mdnav -f human fm edge --list-values flag
 exit: 0
 --- stdout
 true
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 1 unique values
 
-$ mdd -f agent fm edge --list-values flag
+$ mdnav -f agent fm edge --list-values flag
 exit: 0
 --- stdout
 true
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 1 unique values
 
-$ mdd -f json fm edge --list-values flag
+$ mdnav -f json fm edge --list-values flag
 exit: 0
 --- stdout
 {"command":"fm","items":[{"value":"true"}],"summary":{"field":"flag","unique_values":1}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 1 unique values
 
-$ mdd -f human fm edge/yaml.md --set type=zzz
+$ mdnav -f human fm edge/yaml.md --set type=zzz
 exit: 2
 --- stdout
 --- stderr
@@ -651,11 +651,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm edge/yaml.md --set type=zzz
+$ mdnav -f agent fm edge/yaml.md --set type=zzz
 exit: 2
 --- stdout
 --- stderr
@@ -663,11 +663,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm edge/yaml.md --set type=zzz
+$ mdnav -f json fm edge/yaml.md --set type=zzz
 exit: 2
 --- stdout
 --- stderr
@@ -675,11 +675,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm edge/yaml.md --set newkey=v
+$ mdnav -f human fm edge/yaml.md --set newkey=v
 exit: 2
 --- stdout
 --- stderr
@@ -687,11 +687,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm edge/yaml.md --set newkey=v
+$ mdnav -f agent fm edge/yaml.md --set newkey=v
 exit: 2
 --- stdout
 --- stderr
@@ -699,11 +699,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm edge/yaml.md --set newkey=v
+$ mdnav -f json fm edge/yaml.md --set newkey=v
 exit: 2
 --- stdout
 --- stderr
@@ -711,11 +711,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm edge/dup.md --set k=9
+$ mdnav -f human fm edge/dup.md --set k=9
 exit: 2
 --- stdout
 --- stderr
@@ -723,11 +723,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm edge/dup.md --set k=9
+$ mdnav -f agent fm edge/dup.md --set k=9
 exit: 2
 --- stdout
 --- stderr
@@ -735,11 +735,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm edge/dup.md --set k=9
+$ mdnav -f json fm edge/dup.md --set k=9
 exit: 2
 --- stdout
 --- stderr
@@ -747,29 +747,29 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm fixtures
+$ mdnav -f human fm fixtures
 exit: 0
 --- stdout
 8/11 files have frontmatter (73%)
 --- stderr
 
-$ mdd -f agent fm fixtures
+$ mdnav -f agent fm fixtures
 exit: 0
 --- stdout
 8/11 files have frontmatter (73%)
 --- stderr
 
-$ mdd -f json fm fixtures
+$ mdnav -f json fm fixtures
 exit: 0
 --- stdout
 {"command":"fm","items":[],"summary":{"files":11,"path":"fixtures","with_frontmatter":8}}
 --- stderr
 
-$ mdd -f human fm fixtures/service-doc.md
+$ mdnav -f human fm fixtures/service-doc.md
 exit: 0
 --- stdout
 last_updated: 2026-04-18
@@ -777,7 +777,7 @@ topic: ingestion
 type: reference
 --- stderr
 
-$ mdd -f agent fm fixtures/service-doc.md
+$ mdnav -f agent fm fixtures/service-doc.md
 exit: 0
 --- stdout
 last_updated: 2026-04-18
@@ -785,13 +785,13 @@ topic: ingestion
 type: reference
 --- stderr
 
-$ mdd -f json fm fixtures/service-doc.md
+$ mdnav -f json fm fixtures/service-doc.md
 exit: 0
 --- stdout
 {"command":"fm","items":[{"key":"last_updated","value":"2026-04-18"},{"key":"topic","value":"ingestion"},{"key":"type","value":"reference"}],"summary":{"fields":3,"path":"fixtures/service-doc.md"}}
 --- stderr
 
-$ mdd -f human fm fixtures --list-values type
+$ mdnav -f human fm fixtures --list-values type
 exit: 0
 --- stdout
 feedback
@@ -801,7 +801,7 @@ reference
 
 3 unique values
 
-$ mdd -f agent fm fixtures --list-values type
+$ mdnav -f agent fm fixtures --list-values type
 exit: 0
 --- stdout
 feedback
@@ -811,7 +811,7 @@ reference
 
 3 unique values
 
-$ mdd -f json fm fixtures --list-values type
+$ mdnav -f json fm fixtures --list-values type
 exit: 0
 --- stdout
 {"command":"fm","items":[{"value":"feedback"},{"value":"note"},{"value":"reference"}],"summary":{"field":"type","unique_values":3}}
@@ -819,7 +819,7 @@ exit: 0
 
 3 unique values
 
-$ mdd -f human fm fixtures --list-values topic
+$ mdnav -f human fm fixtures --list-values topic
 exit: 0
 --- stdout
 architecture
@@ -835,7 +835,7 @@ testing
 
 9 unique values
 
-$ mdd -f agent fm fixtures --list-values topic
+$ mdnav -f agent fm fixtures --list-values topic
 exit: 0
 --- stdout
 architecture
@@ -851,7 +851,7 @@ testing
 
 9 unique values
 
-$ mdd -f json fm fixtures --list-values topic
+$ mdnav -f json fm fixtures --list-values topic
 exit: 0
 --- stdout
 {"command":"fm","items":[{"value":"architecture"},{"value":"cache performance"},{"value":"deployment"},{"value":"ingestion"},{"value":"links"},{"value":"message broker configuration"},{"value":"parser"},{"value":"performance tuning"},{"value":"testing"}],"summary":{"field":"topic","unique_values":9}}
@@ -859,7 +859,7 @@ exit: 0
 
 9 unique values
 
-$ mdd -f human fm edge/multi.md --set type=zzz
+$ mdnav -f human fm edge/multi.md --set type=zzz
 exit: 2
 --- stdout
 --- stderr
@@ -867,11 +867,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm edge/multi.md --set type=zzz
+$ mdnav -f agent fm edge/multi.md --set type=zzz
 exit: 2
 --- stdout
 --- stderr
@@ -879,11 +879,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm edge/multi.md --set type=zzz
+$ mdnav -f json fm edge/multi.md --set type=zzz
 exit: 2
 --- stdout
 --- stderr
@@ -891,11 +891,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm fixtures --set a=b
+$ mdnav -f human fm fixtures --set a=b
 exit: 2
 --- stdout
 --- stderr
@@ -903,11 +903,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm fixtures --set a=b
+$ mdnav -f agent fm fixtures --set a=b
 exit: 2
 --- stdout
 --- stderr
@@ -915,11 +915,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm fixtures --set a=b
+$ mdnav -f json fm fixtures --set a=b
 exit: 2
 --- stdout
 --- stderr
@@ -927,29 +927,29 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm nonexistent
+$ mdnav -f human fm nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f agent fm nonexistent
+$ mdnav -f agent fm nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f json fm nonexistent
+$ mdnav -f json fm nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f human fm fixtures/no-frontmatter.md --set a=b
+$ mdnav -f human fm fixtures/no-frontmatter.md --set a=b
 exit: 2
 --- stdout
 --- stderr
@@ -957,11 +957,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm fixtures/no-frontmatter.md --set a=b
+$ mdnav -f agent fm fixtures/no-frontmatter.md --set a=b
 exit: 2
 --- stdout
 --- stderr
@@ -969,11 +969,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm fixtures/no-frontmatter.md --set a=b
+$ mdnav -f json fm fixtures/no-frontmatter.md --set a=b
 exit: 2
 --- stdout
 --- stderr
@@ -981,11 +981,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm fixtures/simple.md --set badassign
+$ mdnav -f human fm fixtures/simple.md --set badassign
 exit: 2
 --- stdout
 --- stderr
@@ -993,11 +993,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent fm fixtures/simple.md --set badassign
+$ mdnav -f agent fm fixtures/simple.md --set badassign
 exit: 2
 --- stdout
 --- stderr
@@ -1005,11 +1005,11 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json fm fixtures/simple.md --set badassign
+$ mdnav -f json fm fixtures/simple.md --set badassign
 exit: 2
 --- stdout
 --- stderr
@@ -1017,16 +1017,16 @@ error: unexpected argument '--set' found
 
   tip: to pass '--set' as a value, use '-- --set'
 
-Usage: mdd fm <PATH>
+Usage: mdnav fm <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human fm --help
+$ mdnav -f human fm --help
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -1054,12 +1054,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent fm --help
+$ mdnav -f agent fm --help
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -1087,12 +1087,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json fm --help
+$ mdnav -f json fm --help
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>

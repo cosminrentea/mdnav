@@ -56,7 +56,7 @@ pub struct DocEntry {
 /// Parsed YAML frontmatter.
 ///
 /// `BTreeMap` keeps keys sorted, which gives deterministic output
-/// when iterating (useful for tests and for predictable `mdd fm` output).
+/// when iterating (useful for tests and for predictable `mdnav fm` output).
 #[derive(Debug, Clone)]
 pub struct Frontmatter {
     pub fields: BTreeMap<String, serde_norway::Value>,

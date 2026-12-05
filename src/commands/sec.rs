@@ -1,6 +1,6 @@
 use super::Outcome;
 use crate::cli::{OutputFormat, SecArgs};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, SecMatch, SecOutput, Streams};
 use crate::parse::Section;
 use crate::query::{self, Options};
@@ -13,7 +13,7 @@ pub fn run(
 ) -> Result<Outcome> {
     let SecArgs { path, patterns } = args;
     if !path.exists() {
-        return Err(MddError::FileNotFound { path: path.clone() });
+        return Err(MdnavError::FileNotFound { path: path.clone() });
     }
 
     let md = query::parse_checked(path, opts)?;
@@ -56,10 +56,10 @@ pub fn run(
     if !unmatched.is_empty() {
         writeln!(
             streams.err,
-            "mdd: warning: no match for: {}",
+            "mdnav: warning: no match for: {}",
             unmatched.join(", ")
         )
-        .map_err(MddError::Output)?;
+        .map_err(MdnavError::Output)?;
     }
 
     output::emit(

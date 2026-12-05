@@ -246,7 +246,7 @@ fn sec_warns_on_stderr_about_each_pattern_without_a_match() {
     });
     assert_eq!(outcome, Outcome::Found);
     assert_eq!(out, format!("[{}:1,3]\n# Alpha\n\ntext", path.display()));
-    assert_eq!(err, "mdd: warning: no match for: zzz, qqq\n");
+    assert_eq!(err, "mdnav: warning: no match for: zzz, qqq\n");
 }
 
 #[test]

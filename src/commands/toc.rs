@@ -155,7 +155,7 @@ mod tests {
     use std::io::Write;
 
     use super::*;
-    use crate::error::MddError;
+    use crate::error::MdnavError;
 
     struct FailingWriter;
 
@@ -184,6 +184,6 @@ mod tests {
             err: &mut Vec::new(),
         };
         let err = run(&args, OutputFormat::Agent, opts, &mut streams).unwrap_err();
-        assert!(matches!(err, MddError::Output(_)), "{err:?}");
+        assert!(matches!(err, MdnavError::Output(_)), "{err:?}");
     }
 }

@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use super::Outcome;
 use crate::cli::{OutputFormat, StatsArgs};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, StatsOutput, Streams};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
@@ -15,10 +15,10 @@ pub fn run(
 ) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
-        return Err(MddError::FileNotFound { path: dir.clone() });
+        return Err(MdnavError::FileNotFound { path: dir.clone() });
     }
     if !dir.is_dir() {
-        return Err(MddError::NotADirectory { path: dir.clone() });
+        return Err(MdnavError::NotADirectory { path: dir.clone() });
     }
 
     let parsed = query::scan(dir, opts)?.parsed;

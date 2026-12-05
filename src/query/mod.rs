@@ -2,7 +2,7 @@ pub mod filter;
 
 use std::path::{Path, PathBuf};
 
-use crate::error::{MddError, Result, one_line};
+use crate::error::{MdnavError, Result, one_line};
 use crate::parse::MdFile;
 use crate::parse::markdown::parse_file;
 
@@ -18,12 +18,12 @@ pub struct Options {
     pub all_files: bool,
 }
 
-/// Reports one problem: a `mdd: warning: ...` line on stderr, or, with `--strict`, the error.
-fn report(problem: MddError, opts: Options) -> Result<()> {
+/// Reports one problem: a `mdnav: warning: ...` line on stderr, or, with `--strict`, the error.
+fn report(problem: MdnavError, opts: Options) -> Result<()> {
     if opts.strict {
         return Err(problem);
     }
-    eprintln!("mdd: warning: {problem}");
+    eprintln!("mdnav: warning: {problem}");
     Ok(())
 }
 
@@ -31,7 +31,7 @@ fn report(problem: MddError, opts: Options) -> Result<()> {
 fn report_frontmatter(md: &MdFile, opts: Options) -> Result<()> {
     for invalid in &md.invalid_frontmatter {
         report(
-            MddError::InvalidFrontmatter {
+            MdnavError::InvalidFrontmatter {
                 path: md.path.clone(),
                 line: invalid.line,
                 reason: invalid.reason.clone(),
@@ -53,13 +53,13 @@ pub fn parse_checked(path: &Path, opts: Options) -> Result<MdFile> {
 /// One result of walking a directory: a Markdown file or an entry that could not be read.
 enum Walked {
     File(PathBuf),
-    Unreadable(MddError),
+    Unreadable(MdnavError),
 }
 
 impl Walked {
     fn path(&self) -> &Path {
         match self {
-            Self::File(path) | Self::Unreadable(MddError::Skipped { path, .. }) => path,
+            Self::File(path) | Self::Unreadable(MdnavError::Skipped { path, .. }) => path,
             Self::Unreadable(_) => Path::new(""),
         }
     }
@@ -78,18 +78,18 @@ fn reason(err: &ignore::Error) -> String {
     one_line(&cause.to_string())
 }
 
-fn walk_problem(err: &ignore::Error, fallback: &Path) -> MddError {
+fn walk_problem(err: &ignore::Error, fallback: &Path) -> MdnavError {
     match err {
         ignore::Error::WithDepth { err, .. } => walk_problem(err, fallback),
-        ignore::Error::WithPath { path, err } => MddError::Skipped {
+        ignore::Error::WithPath { path, err } => MdnavError::Skipped {
             path: path.clone(),
             reason: reason(err),
         },
-        ignore::Error::Loop { child, .. } => MddError::Skipped {
+        ignore::Error::Loop { child, .. } => MdnavError::Skipped {
             path: child.clone(),
             reason: "file system loop found".to_owned(),
         },
-        other => MddError::Skipped {
+        other => MdnavError::Skipped {
             path: fallback.to_owned(),
             reason: reason(other),
         },

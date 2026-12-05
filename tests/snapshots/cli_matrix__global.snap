@@ -2,12 +2,12 @@
 source: tests/cli_matrix.rs
 expression: render(stringify! (global))
 ---
-$ mdd -f human -h
+$ mdnav -f human -h
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -30,12 +30,12 @@ Options:
   -V, --version          Print version
 --- stderr
 
-$ mdd -f agent -h
+$ mdnav -f agent -h
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -58,12 +58,12 @@ Options:
   -V, --version          Print version
 --- stderr
 
-$ mdd -f json -h
+$ mdnav -f json -h
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -86,60 +86,60 @@ Options:
   -V, --version          Print version
 --- stderr
 
-$ mdd -f human --version
+$ mdnav -f human --version
 exit: 0
 --- stdout
-mdd 0.3.0
+mdnav 0.3.0
 --- stderr
 
-$ mdd -f agent --version
+$ mdnav -f agent --version
 exit: 0
 --- stdout
-mdd 0.3.0
+mdnav 0.3.0
 --- stderr
 
-$ mdd -f json --version
+$ mdnav -f json --version
 exit: 0
 --- stdout
-mdd 0.3.0
+mdnav 0.3.0
 --- stderr
 
-$ mdd -f human --bogus
+$ mdnav -f human --bogus
 exit: 2
 --- stdout
 --- stderr
 error: unexpected argument '--bogus' found
 
-Usage: mdd --format <FORMAT> <COMMAND>
+Usage: mdnav --format <FORMAT> <COMMAND>
 
 For more information, try '--help'.
 
-$ mdd -f agent --bogus
+$ mdnav -f agent --bogus
 exit: 2
 --- stdout
 --- stderr
 error: unexpected argument '--bogus' found
 
-Usage: mdd --format <FORMAT> <COMMAND>
+Usage: mdnav --format <FORMAT> <COMMAND>
 
 For more information, try '--help'.
 
-$ mdd -f json --bogus
+$ mdnav -f json --bogus
 exit: 2
 --- stdout
 --- stderr
 error: unexpected argument '--bogus' found
 
-Usage: mdd --format <FORMAT> <COMMAND>
+Usage: mdnav --format <FORMAT> <COMMAND>
 
 For more information, try '--help'.
 
-$ mdd -f human --help
+$ mdnav -f human --help
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -176,12 +176,12 @@ Options:
           Print version
 --- stderr
 
-$ mdd -f agent --help
+$ mdnav -f agent --help
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -218,12 +218,12 @@ Options:
           Print version
 --- stderr
 
-$ mdd -f json --help
+$ mdnav -f json --help
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories

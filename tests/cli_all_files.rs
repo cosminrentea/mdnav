@@ -8,8 +8,8 @@ use predicates::prelude::*;
 
 const INFRA: [&str; 4] = ["README.md", "AGENTS.md", "CLAUDE.md", "CLAUDE.local.md"];
 
-fn mdd(args: &[&str]) -> assert_cmd::assert::Assert {
-    Command::cargo_bin("mdd").unwrap().args(args).assert()
+fn mdnav(args: &[&str]) -> assert_cmd::assert::Assert {
+    Command::cargo_bin("mdnav").unwrap().args(args).assert()
 }
 
 /// `note.md` plus the four infrastructure files; every file links to `target.md`.
@@ -39,26 +39,26 @@ fn path(dir: &tempfile::TempDir) -> &str {
 fn directory_commands_skip_infrastructure_files_by_default() {
     let tmp = dir_with_infrastructure_files();
     let dir = path(&tmp);
-    mdd(&["fm", dir])
+    mdnav(&["fm", dir])
         .code(0)
         .stdout("1/2 files have frontmatter (50%)\n");
-    mdd(&["stats", dir])
+    mdnav(&["stats", dir])
         .code(0)
         .stdout(predicate::str::contains("Files: 2 ("));
-    mdd(&["map", dir])
+    mdnav(&["map", dir])
         .code(0)
         .stdout(predicate::str::contains("TOTAL: 2 files"));
-    mdd(&["-f", "agent", "find", dir, "-t", "note-type"])
+    mdnav(&["-f", "agent", "find", dir, "-t", "note-type"])
         .code(0)
         .stderr(predicate::str::ends_with("1 files matched\n"));
-    mdd(&["-f", "agent", "toc", dir])
+    mdnav(&["-f", "agent", "toc", dir])
         .code(0)
         .stderr(predicate::str::ends_with("2 files\n"));
-    mdd(&["agg", dir, "-t", "infra-type"]).code(1);
-    mdd(&["links", dir])
+    mdnav(&["agg", dir, "-t", "infra-type"]).code(1);
+    mdnav(&["links", dir])
         .code(0)
         .stderr(predicate::str::ends_with("1 links total\n"));
-    mdd(&["fm", dir, "--list-values", "type"])
+    mdnav(&["fm", dir, "--list-values", "type"])
         .code(0)
         .stdout("note-type\n");
 }
@@ -67,16 +67,16 @@ fn directory_commands_skip_infrastructure_files_by_default() {
 fn all_files_includes_the_infrastructure_files_in_every_directory_command() {
     let tmp = dir_with_infrastructure_files();
     let dir = path(&tmp);
-    mdd(&["--all-files", "fm", dir])
+    mdnav(&["--all-files", "fm", dir])
         .code(0)
         .stdout("5/6 files have frontmatter (83%)\n");
-    mdd(&["--all-files", "stats", dir])
+    mdnav(&["--all-files", "stats", dir])
         .code(0)
         .stdout(predicate::str::contains("Files: 6 ("));
-    mdd(&["--all-files", "map", dir])
+    mdnav(&["--all-files", "map", dir])
         .code(0)
         .stdout(predicate::str::contains("TOTAL: 6 files"));
-    mdd(&[
+    mdnav(&[
         "--all-files",
         "-f",
         "agent",
@@ -87,16 +87,16 @@ fn all_files_includes_the_infrastructure_files_in_every_directory_command() {
     ])
     .code(0)
     .stderr(predicate::str::ends_with("4 files matched\n"));
-    mdd(&["--all-files", "-f", "agent", "toc", dir])
+    mdnav(&["--all-files", "-f", "agent", "toc", dir])
         .code(0)
         .stderr(predicate::str::ends_with("6 files\n"));
-    mdd(&["--all-files", "agg", dir, "-t", "infra-type"])
+    mdnav(&["--all-files", "agg", dir, "-t", "infra-type"])
         .code(0)
         .stderr(predicate::str::contains("4 sections emitted"));
-    mdd(&["--all-files", "links", dir])
+    mdnav(&["--all-files", "links", dir])
         .code(0)
         .stderr(predicate::str::ends_with("5 links total\n"));
-    mdd(&["--all-files", "fm", dir, "--list-values", "type"])
+    mdnav(&["--all-files", "fm", dir, "--list-values", "type"])
         .code(0)
         .stdout("infra-type\nnote-type\n");
 }
@@ -104,7 +104,7 @@ fn all_files_includes_the_infrastructure_files_in_every_directory_command() {
 #[test]
 fn all_files_is_global_and_works_after_the_subcommand() {
     let tmp = dir_with_infrastructure_files();
-    mdd(&["stats", path(&tmp), "--all-files"])
+    mdnav(&["stats", path(&tmp), "--all-files"])
         .code(0)
         .stdout(predicate::str::contains("Files: 6 ("));
 }
@@ -114,7 +114,7 @@ fn only_the_exact_infrastructure_names_are_skipped() {
     let tmp = dir_with_infrastructure_files();
     std::fs::write(tmp.path().join("MY-README.md"), "# prefixed\n").unwrap();
     std::fs::write(tmp.path().join("README.md.md"), "# double\n").unwrap();
-    mdd(&["stats", path(&tmp)])
+    mdnav(&["stats", path(&tmp)])
         .code(0)
         .stdout(predicate::str::contains("Files: 4 ("));
 }
@@ -123,8 +123,8 @@ fn only_the_exact_infrastructure_names_are_skipped() {
 fn a_directory_with_only_infrastructure_files_is_empty_without_the_flag() {
     let tmp = tempfile::tempdir().unwrap();
     std::fs::write(tmp.path().join("README.md"), "# Readme\n").unwrap();
-    mdd(&["stats", path(&tmp)]).code(1);
-    mdd(&["--all-files", "stats", path(&tmp)]).code(0);
+    mdnav(&["stats", path(&tmp)]).code(1);
+    mdnav(&["--all-files", "stats", path(&tmp)]).code(0);
 }
 
 #[test]
@@ -132,8 +132,8 @@ fn a_file_named_on_the_command_line_is_read_either_way() {
     let tmp = dir_with_infrastructure_files();
     let readme = tmp.path().join("README.md");
     let readme = readme.to_str().unwrap();
-    mdd(&["fm", readme]).code(0).stdout("type: infra-type\n");
-    mdd(&["--all-files", "fm", readme])
+    mdnav(&["fm", readme]).code(0).stdout("type: infra-type\n");
+    mdnav(&["--all-files", "fm", readme])
         .code(0)
         .stdout("type: infra-type\n");
 }
@@ -141,7 +141,7 @@ fn a_file_named_on_the_command_line_is_read_either_way() {
 #[test]
 fn every_help_screen_documents_the_option() {
     let help = |args: &[&str]| {
-        let assert = mdd(args).code(0);
+        let assert = mdnav(args).code(0);
         String::from_utf8(assert.get_output().stdout.clone()).unwrap()
     };
     let description =

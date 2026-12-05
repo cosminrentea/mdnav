@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime};
 
 use super::Outcome;
 use crate::cli::{MapArgs, OutputFormat};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, HotFile, MapOutput, Streams, StructureRow};
 use crate::parse::MdFile;
 use crate::parse::frontmatter::field_as_string;
@@ -19,10 +19,10 @@ pub fn run(
 ) -> Result<Outcome> {
     let path = &args.path;
     if !path.exists() {
-        return Err(MddError::FileNotFound { path: path.clone() });
+        return Err(MdnavError::FileNotFound { path: path.clone() });
     }
     if !path.is_dir() {
-        return Err(MddError::NotADirectory { path: path.clone() });
+        return Err(MdnavError::NotADirectory { path: path.clone() });
     }
 
     let scan = query::scan(path, opts)?;

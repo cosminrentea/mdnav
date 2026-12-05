@@ -1,8 +1,8 @@
 # Architecture and development
 
-Updated: 2026-11-02
+Updated: 2026-12-05
 
-`mdd` parses local Markdown into a structural model, applies the selected command, and renders the result.
+`mdnav` parses local Markdown into a structural model, applies the selected command, and renders the result.
 
 ```mermaid
 flowchart LR

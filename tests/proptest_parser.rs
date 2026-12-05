@@ -23,7 +23,7 @@ proptest! {
         let file = dir.path().join("test.md");
         std::fs::write(&file, &doc).unwrap();
 
-        let result = Command::cargo_bin("mdd")
+        let result = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", "agent", "toc", file.to_str().unwrap()])
             .output()
@@ -31,7 +31,7 @@ proptest! {
 
         // Must never panic (a Rust panic exits 101) -- may succeed or fail gracefully
         prop_assert!(result.status.code().is_some(), "process was killed by signal");
-        prop_assert_ne!(result.status.code(), Some(101), "mdd panicked");
+        prop_assert_ne!(result.status.code(), Some(101), "mdnav panicked");
     }
 
     #[test]
@@ -40,13 +40,13 @@ proptest! {
         let file = dir.path().join("test.md");
         std::fs::write(&file, &doc).unwrap();
 
-        let output = Command::cargo_bin("mdd")
+        let output = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", "json", "toc", file.to_str().unwrap()])
             .output()
             .unwrap();
 
-        prop_assert_ne!(output.status.code(), Some(101), "mdd panicked");
+        prop_assert_ne!(output.status.code(), Some(101), "mdnav panicked");
         if output.status.success() {
             let stdout = String::from_utf8_lossy(&output.stdout);
             let json = serde_json::from_str::<serde_json::Value>(&stdout);
@@ -73,13 +73,13 @@ proptest! {
         let total_lines = doc.lines().count();
 
         // Get TOC first to find a heading
-        let toc_out = Command::cargo_bin("mdd")
+        let toc_out = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", "json", "toc", file.to_str().unwrap()])
             .output()
             .unwrap();
 
-        prop_assert_ne!(toc_out.status.code(), Some(101), "mdd panicked");
+        prop_assert_ne!(toc_out.status.code(), Some(101), "mdnav panicked");
         if toc_out.status.success() {
             let toc_str = String::from_utf8_lossy(&toc_out.stdout);
             let json = serde_json::from_str::<serde_json::Value>(&toc_str);
@@ -108,7 +108,7 @@ proptest! {
         // Pick a random line in range
         let line = if line_count > 0 { (line_count / 2).max(1) } else { 1 };
 
-        let result = Command::cargo_bin("mdd")
+        let result = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", "agent", "at", file.to_str().unwrap(), &line.to_string()])
             .output()
@@ -128,14 +128,14 @@ proptest! {
             std::fs::write(&file, &doc).unwrap();
         }
 
-        let result = Command::cargo_bin("mdd")
+        let result = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", "agent", "find", dir.path().to_str().unwrap()])
             .output()
             .unwrap();
 
         prop_assert!(result.status.code().is_some());
-        prop_assert_ne!(result.status.code(), Some(101), "mdd panicked");
+        prop_assert_ne!(result.status.code(), Some(101), "mdnav panicked");
     }
 
     #[test]
@@ -147,7 +147,7 @@ proptest! {
             std::fs::write(&file, &doc).unwrap();
         }
 
-        let output = Command::cargo_bin("mdd")
+        let output = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["stats", dir.path().to_str().unwrap()])
             .output()
@@ -168,14 +168,14 @@ proptest! {
         let file = dir.path().join("test.md");
         std::fs::write(&file, &doc).unwrap();
 
-        let result = Command::cargo_bin("mdd")
+        let result = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["links", file.to_str().unwrap(), "--check"])
             .output()
             .unwrap();
 
         prop_assert!(result.status.code().is_some());
-        prop_assert_ne!(result.status.code(), Some(101), "mdd panicked");
+        prop_assert_ne!(result.status.code(), Some(101), "mdnav panicked");
     }
 
     #[test]
@@ -187,7 +187,7 @@ proptest! {
         }
 
         let budget = 10;
-        let output = Command::cargo_bin("mdd")
+        let output = Command::cargo_bin("mdnav")
             .unwrap()
             .args(["-f", "agent", "agg", dir.path().to_str().unwrap(), "--budget", &budget.to_string()])
             .output()
@@ -214,13 +214,13 @@ proptest! {
         std::fs::write(dir.path().join("doc.md"), &doc).unwrap();
 
         for format in ["human", "agent", "json"] {
-            let result = Command::cargo_bin("mdd")
+            let result = Command::cargo_bin("mdnav")
                 .unwrap()
                 .args(["-f", format, "toc", dir.path().to_str().unwrap()])
                 .output()
                 .unwrap();
 
-            prop_assert_ne!(result.status.code(), Some(101), "mdd panicked ({})", format);
+            prop_assert_ne!(result.status.code(), Some(101), "mdnav panicked ({})", format);
             prop_assert!(result.status.success(), "toc DIR failed ({}): {}", format, String::from_utf8_lossy(&result.stderr));
         }
     }
@@ -235,7 +235,7 @@ fn parser_handles_empty_file() {
     std::fs::write(&file, "").unwrap();
 
     // Empty file has no headings -> toc reports no match (graceful, not panic)
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "toc", file.to_str().unwrap()])
         .assert()
@@ -250,7 +250,7 @@ fn parser_handles_only_frontmatter() {
     std::fs::write(&file, "---\ntype: note\n---\n").unwrap();
 
     // Frontmatter-only file has no headings -> toc reports no match
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "toc", file.to_str().unwrap()])
         .assert()
@@ -275,7 +275,7 @@ fn parser_handles_deeply_nested_headings() {
         .join("\n");
     std::fs::write(&file, &content).unwrap();
 
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "toc", file.to_str().unwrap()])
         .assert()
@@ -290,7 +290,7 @@ fn parser_handles_consecutive_frontmatter_blocks() {
     let content = "# Title\n\n---\ntype: a\n---\n\n## First\n\nContent.\n\n---\ntype: b\n---\n\n## Second\n\nMore.\n";
     std::fs::write(&file, content).unwrap();
 
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "parts", file.to_str().unwrap()])
         .assert()
@@ -306,7 +306,7 @@ fn parser_handles_unicode_headings() {
     let content = "# Uberblick und Zusammenfassung\n\n## Losungsansatze\n\nKonzept hier.\n";
     std::fs::write(&file, content).unwrap();
 
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "toc", file.to_str().unwrap()])
         .assert()
@@ -322,7 +322,7 @@ fn parser_handles_very_long_lines() {
     let content = format!("# Title\n\n{long_word}\n\n## Next\n\nShort.\n");
     std::fs::write(&file, &content).unwrap();
 
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "agent", "toc", file.to_str().unwrap()])
         .assert()
@@ -339,7 +339,7 @@ fn parser_handles_many_headings() {
     });
     std::fs::write(&file, &content).unwrap();
 
-    let output = Command::cargo_bin("mdd")
+    let output = Command::cargo_bin("mdnav")
         .unwrap()
         .args(["-f", "json", "toc", file.to_str().unwrap()])
         .output()
@@ -359,7 +359,7 @@ fn links_handles_bracket_syntax_gracefully() {
     let content = "# Links\n\n[normal](./ok.md)\n[empty]() text\n";
     std::fs::write(&file, content).unwrap();
 
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", file.to_str().unwrap()])
         .assert()
@@ -373,7 +373,7 @@ fn links_handles_nested_brackets() {
     let content = "# Test\n\n[text [with] brackets](./file.md)\n[[note [1]]]\n";
     std::fs::write(&file, content).unwrap();
 
-    Command::cargo_bin("mdd")
+    Command::cargo_bin("mdnav")
         .unwrap()
         .args(["links", file.to_str().unwrap()])
         .assert()

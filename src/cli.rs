@@ -4,13 +4,13 @@ use std::time::{Duration, SystemTime};
 
 use crate::query::filter::Filter;
 
-/// mdd -- Markdown-Driven Development
+/// mdnav -- navigate Markdown by structure
 ///
 /// Structural queries on Markdown files for coding agents.
 /// Gives agents a compressed map of documentation so they can decide
 /// WHAT to read before consuming context.
 #[derive(Parser, Debug)]
-#[command(name = "mdd", version, about, long_about = None)]
+#[command(name = "mdnav", version, about, long_about = None)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Command,
