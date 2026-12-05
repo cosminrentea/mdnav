@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/path/to/mdnav/hooks/mdnav-read-guard.sh\" || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

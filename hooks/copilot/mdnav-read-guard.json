@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "view",
+        "bash": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/.github/hooks/mdnav-read-guard.sh\"; [ -f \"$f\" ] || exit 0; sh \"$f\" || true",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}
