@@ -13,7 +13,7 @@ mod query;
 
 use cli::{Cli, Command};
 use commands::Outcome;
-use error::MddError;
+use error::MdnavError;
 use output::Streams;
 use query::Options;
 
@@ -59,7 +59,7 @@ fn main() -> ExitCode {
     match result {
         Ok(Outcome::Found) => ExitCode::SUCCESS,
         Ok(Outcome::NothingFound(detail)) => {
-            eprintln!("mdd: no match: {detail}");
+            eprintln!("mdnav: no match: {detail}");
             ExitCode::from(1)
         }
         Ok(Outcome::BrokenLinks) => ExitCode::from(1),
@@ -70,9 +70,9 @@ fn main() -> ExitCode {
     }
 }
 
-/// Prints `mdd: error[<code>]: <message>` and one `  caused by: <source>` line per source.
-fn report(err: &MddError) {
-    eprintln!("mdd: error[{}]: {err}", err.code());
+/// Prints `mdnav: error[<code>]: <message>` and one `  caused by: <source>` line per source.
+fn report(err: &MdnavError) {
+    eprintln!("mdnav: error[{}]: {err}", err.code());
     let mut source = err.source();
     while let Some(cause) = source {
         eprintln!("  caused by: {cause}");

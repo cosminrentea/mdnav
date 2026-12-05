@@ -18,7 +18,7 @@ use super::features::FeatureAccumulator;
 use super::frontmatter::parse_frontmatter;
 use super::links::make_link;
 use super::{ContentFeatures, DocEntry, Frontmatter, InvalidFrontmatter, Link, MdFile, Section};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 
@@ -27,17 +27,17 @@ use crate::error::{MddError, Result};
 /// Reads the file (kept as-is in `MdFile::source`), gets mtime, then parses the text.
 pub fn parse_file(path: &Path) -> Result<MdFile> {
     if !path.exists() {
-        return Err(MddError::FileNotFound {
+        return Err(MdnavError::FileNotFound {
             path: path.to_owned(),
         });
     }
 
-    let content = fs::read_to_string(path).map_err(|e| MddError::Io {
+    let content = fs::read_to_string(path).map_err(|e| MdnavError::Io {
         path: path.to_owned(),
         source: e,
     })?;
 
-    let metadata = fs::metadata(path).map_err(|e| MddError::Io {
+    let metadata = fs::metadata(path).map_err(|e| MdnavError::Io {
         path: path.to_owned(),
         source: e,
     })?;
@@ -376,7 +376,7 @@ fn heading_level_to_u8(level: HeadingLevel) -> u8 {
     }
 }
 
-/// Compute section limits post-hoc (matching Python mdd semantics).
+/// Compute section limits post-hoc (matching the Python prototype semantics).
 ///
 /// For each section at level L, its limit extends until:
 /// - The next heading at level <= L (same or higher importance), minus 1
@@ -506,7 +506,7 @@ mod tests {
         let sections = &md.entries[0].sections;
 
         // # Title is H1 -- it extends to end of file (no other H1 follows).
-        // This matches Python mdd: parent sections encompass their children.
+        // This matches the Python prototype: parent sections encompass their children.
         assert_eq!(sections[0].title, "Title");
         assert_eq!(sections[0].offset, 5);
         assert_eq!(sections[0].limit, 10); // lines 5-14 (entire content after FM)

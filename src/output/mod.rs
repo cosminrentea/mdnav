@@ -5,7 +5,7 @@ mod text;
 mod view;
 
 use crate::cli::OutputFormat;
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::parse::{ContentFeatures, Section};
 use std::io::{self, IsTerminal, Write};
 
@@ -30,14 +30,14 @@ pub trait Render {
     fn json(&self, s: &mut Streams<'_>) -> io::Result<()>;
 }
 
-/// Renders `view` in `format` to `s`. A failed write is [`MddError::Output`].
+/// Renders `view` in `format` to `s`. A failed write is [`MdnavError::Output`].
 pub fn emit(format: OutputFormat, view: &dyn Render, s: &mut Streams<'_>) -> Result<()> {
     match format {
         OutputFormat::Human => view.human(s),
         OutputFormat::Agent => view.agent(s),
         OutputFormat::Json => view.json(s),
     }
-    .map_err(MddError::Output)?;
+    .map_err(MdnavError::Output)?;
     Ok(())
 }
 

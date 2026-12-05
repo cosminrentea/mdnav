@@ -2,7 +2,7 @@
 source: tests/cli_matrix.rs
 expression: render(stringify! (links))
 ---
-$ mdd -f human links fixtures --check
+$ mdnav -f human links fixtures --check
 exit: 1
 --- stdout
 [cross-refs.md:10] -> ./service-doc.md (Markdown, OK)
@@ -73,7 +73,7 @@ exit: 1
 
 64 links total, 57 broken
 
-$ mdd -f agent links fixtures --check
+$ mdnav -f agent links fixtures --check
 exit: 1
 --- stdout
 [cross-refs.md:10] -> ./service-doc.md (Markdown, OK)
@@ -144,7 +144,7 @@ exit: 1
 
 64 links total, 57 broken
 
-$ mdd -f json links fixtures --check
+$ mdnav -f json links fixtures --check
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":10,"path":"fixtures/cross-refs.md","status":"OK","target":"./service-doc.md"},{"kind":"Markdown","line":11,"path":"fixtures/cross-refs.md","status":"OK","target":"./feedback-entry.md"},{"kind":"Markdown","line":12,"path":"fixtures/cross-refs.md","status":"BROKEN","target":"./removed-service.md"},{"kind":"Markdown","line":16,"path":"fixtures/cross-refs.md","status":"External","target":"https://wiki.example.com/display/ENG"},{"kind":"Markdown","line":17,"path":"fixtures/cross-refs.md","status":"External","target":"https://dash.example.com/d/ingestion"},{"kind":"Markdown","line":18,"path":"fixtures/cross-refs.md","status":"External","target":"https://issues.example.com/browse/PROJ"},{"kind":"Markdown","line":10,"path":"fixtures/links-test.md","status":"OK","target":"./simple.md"},{"kind":"Markdown","line":12,"path":"fixtures/links-test.md","status":"BROKEN","target":"./does-not-exist.md"},{"kind":"Markdown","line":14,"path":"fixtures/links-test.md","status":"External","target":"https://example.com"},{"kind":"Markdown","line":4,"path":"fixtures/memory-index.md","status":"BROKEN","target":"release-checklist.md"},{"kind":"Markdown","line":7,"path":"fixtures/memory-index.md","status":"BROKEN","target":"build-cache-tuning.md"},{"kind":"Markdown","line":10,"path":"fixtures/memory-index.md","status":"BROKEN","target":"retry-policy-basics.md"},{"kind":"Markdown","line":11,"path":"fixtures/memory-index.md","status":"BROKEN","target":"naming-conventions.md"},{"kind":"Markdown","line":12,"path":"fixtures/memory-index.md","status":"BROKEN","target":"rollout-order.md"},{"kind":"Markdown","line":13,"path":"fixtures/memory-index.md","status":"BROKEN","target":"config-layering.md"},{"kind":"Markdown","line":14,"path":"fixtures/memory-index.md","status":"BROKEN","target":"timeout-defaults.md"},{"kind":"Markdown","line":15,"path":"fixtures/memory-index.md","status":"BROKEN","target":"branch-hygiene.md"},{"kind":"Markdown","line":18,"path":"fixtures/memory-index.md","status":"BROKEN","target":"local-setup-notes.md"},{"kind":"Markdown","line":19,"path":"fixtures/memory-index.md","status":"BROKEN","target":"port-allocation.md"},{"kind":"Markdown","line":20,"path":"fixtures/memory-index.md","status":"BROKEN","target":"log-levels.md"},{"kind":"Markdown","line":21,"path":"fixtures/memory-index.md","status":"BROKEN","target":"error-budget-notes.md"},{"kind":"Markdown","line":22,"path":"fixtures/memory-index.md","status":"BROKEN","target":"health-probe-rules.md"},{"kind":"Markdown","line":23,"path":"fixtures/memory-index.md","status":"BROKEN","target":"queue-draining.md"},{"kind":"Markdown","line":24,"path":"fixtures/memory-index.md","status":"BROKEN","target":"backfill-procedure.md"},{"kind":"Markdown","line":25,"path":"fixtures/memory-index.md","status":"BROKEN","target":"schema-changes.md"},{"kind":"Markdown","line":26,"path":"fixtures/memory-index.md","status":"BROKEN","target":"index-rebuilds.md"},{"kind":"Markdown","line":27,"path":"fixtures/memory-index.md","status":"BROKEN","target":"cache-invalidation.md"},{"kind":"Markdown","line":28,"path":"fixtures/memory-index.md","status":"BROKEN","target":"rate-limit-notes.md"},{"kind":"Markdown","line":29,"path":"fixtures/memory-index.md","status":"BROKEN","target":"token-refresh.md"},{"kind":"Markdown","line":30,"path":"fixtures/memory-index.md","status":"BROKEN","target":"secret-rotation.md"},{"kind":"Markdown","line":33,"path":"fixtures/memory-index.md","status":"BROKEN","target":"certificate-renewal.md"},{"kind":"Markdown","line":34,"path":"fixtures/memory-index.md","status":"BROKEN","target":"dashboard-tour.md"},{"kind":"Markdown","line":35,"path":"fixtures/memory-index.md","status":"BROKEN","target":"alert-routing.md"},{"kind":"Markdown","line":36,"path":"fixtures/memory-index.md","status":"BROKEN","target":"on-call-handover.md"},{"kind":"Markdown","line":37,"path":"fixtures/memory-index.md","status":"BROKEN","target":"capacity-planning.md"},{"kind":"Markdown","line":38,"path":"fixtures/memory-index.md","status":"BROKEN","target":"cost-reports.md"},{"kind":"Markdown","line":39,"path":"fixtures/memory-index.md","status":"BROKEN","target":"access-requests.md"},{"kind":"Markdown","line":40,"path":"fixtures/memory-index.md","status":"BROKEN","target":"cluster-naming.md"},{"kind":"Markdown","line":41,"path":"fixtures/memory-index.md","status":"BROKEN","target":"namespace-layout.md"},{"kind":"Markdown","line":42,"path":"fixtures/memory-index.md","status":"BROKEN","target":"image-pinning.md"},{"kind":"Markdown","line":43,"path":"fixtures/memory-index.md","status":"BROKEN","target":"base-image-policy.md"},{"kind":"Markdown","line":44,"path":"fixtures/memory-index.md","status":"BROKEN","target":"chart-values.md"},{"kind":"Markdown","line":45,"path":"fixtures/memory-index.md","status":"BROKEN","target":"pipeline-stages.md"},{"kind":"Markdown","line":48,"path":"fixtures/memory-index.md","status":"BROKEN","target":"flaky-test-triage.md"},{"kind":"Markdown","line":49,"path":"fixtures/memory-index.md","status":"BROKEN","target":"fixture-hygiene.md"},{"kind":"Markdown","line":50,"path":"fixtures/memory-index.md","status":"BROKEN","target":"snapshot-review.md"},{"kind":"Markdown","line":51,"path":"fixtures/memory-index.md","status":"BROKEN","target":"lint-rules.md"},{"kind":"Markdown","line":52,"path":"fixtures/memory-index.md","status":"BROKEN","target":"dependency-pins.md"},{"kind":"Markdown","line":55,"path":"fixtures/memory-index.md","status":"BROKEN","target":"version-bumps.md"},{"kind":"Markdown","line":58,"path":"fixtures/memory-index.md","status":"BROKEN","target":"changelog-format.md"},{"kind":"Markdown","line":61,"path":"fixtures/memory-index.md","status":"BROKEN","target":"diagram-style.md"},{"kind":"Markdown","line":62,"path":"fixtures/memory-index.md","status":"BROKEN","target":"doc-templates.md"},{"kind":"Markdown","line":63,"path":"fixtures/memory-index.md","status":"BROKEN","target":"pricing-rules.md"},{"kind":"Markdown","line":64,"path":"fixtures/memory-index.md","status":"BROKEN","target":"group-mapping.md"},{"kind":"Markdown","line":65,"path":"fixtures/memory-index.md","status":"BROKEN","target":"visibility-flags.md"},{"kind":"Markdown","line":66,"path":"fixtures/memory-index.md","status":"BROKEN","target":"import-triage.md"},{"kind":"Markdown","line":67,"path":"fixtures/memory-index.md","status":"BROKEN","target":"export-batching.md"},{"kind":"Markdown","line":68,"path":"fixtures/memory-index.md","status":"BROKEN","target":"delivery-modes.md"},{"kind":"Markdown","line":69,"path":"fixtures/memory-index.md","status":"BROKEN","target":"validation-endpoints.md"},{"kind":"Markdown","line":70,"path":"fixtures/memory-index.md","status":"BROKEN","target":"status-codes.md"},{"kind":"Markdown","line":71,"path":"fixtures/memory-index.md","status":"BROKEN","target":"shell-quoting.md"},{"kind":"Markdown","line":74,"path":"fixtures/memory-index.md","status":"BROKEN","target":"script-pitfalls.md"},{"kind":"Markdown","line":77,"path":"fixtures/memory-index.md","status":"BROKEN","target":"draft-review.md"},{"kind":"Markdown","line":80,"path":"fixtures/memory-index.md","status":"BROKEN","target":"metric-names.md"}],"summary":{"broken":57,"total":64}}
@@ -152,7 +152,7 @@ exit: 1
 
 64 links total, 57 broken
 
-$ mdd -f human links edge11
+$ mdnav -f human links edge11
 exit: 0
 --- stdout
 [multi.md:1] -> exists.md (Markdown)
@@ -179,7 +179,7 @@ exit: 0
 
 20 links total
 
-$ mdd -f agent links edge11
+$ mdnav -f agent links edge11
 exit: 0
 --- stdout
 [multi.md:1] -> exists.md (Markdown)
@@ -206,7 +206,7 @@ exit: 0
 
 20 links total
 
-$ mdd -f json links edge11
+$ mdnav -f json links edge11
 exit: 0
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":1,"path":"edge11/multi.md","status":"","target":"exists.md"},{"kind":"Markdown","line":8,"path":"edge11/multi.md","status":"","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"","target":"nope2.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"","target":"x_(1).md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"","target":"a_b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"","target":"a%20b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"","target":"exists.md"},{"kind":"Markdown","line":1,"path":"edge11/places.md","status":"","target":"exists.md"},{"kind":"Markdown","line":5,"path":"edge11/places.md","status":"","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/places.md","status":"","target":"exists.md"},{"kind":"Markdown","line":10,"path":"edge11/places.md","status":"","target":"exists.md"},{"kind":"Markdown","line":16,"path":"edge11/places.md","status":"","target":"my file.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"","target":"missing-ref.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"","target":"exists.md"},{"kind":"Markdown","line":19,"path":"edge11/probe.md","status":"","target":"https://x.y"}],"summary":{"broken":null,"total":20}}
@@ -214,7 +214,7 @@ exit: 0
 
 20 links total
 
-$ mdd -f human links edge11 --check
+$ mdnav -f human links edge11 --check
 exit: 1
 --- stdout
 [multi.md:1] -> exists.md (Markdown, OK)
@@ -241,7 +241,7 @@ exit: 1
 
 20 links total, 6 broken
 
-$ mdd -f agent links edge11 --check
+$ mdnav -f agent links edge11 --check
 exit: 1
 --- stdout
 [multi.md:1] -> exists.md (Markdown, OK)
@@ -268,7 +268,7 @@ exit: 1
 
 20 links total, 6 broken
 
-$ mdd -f json links edge11 --check
+$ mdnav -f json links edge11 --check
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":1,"path":"edge11/multi.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":8,"path":"edge11/multi.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"BROKEN","target":"nope2.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"x_(1).md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"a_b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"a%20b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":1,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":5,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":10,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":16,"path":"edge11/places.md","status":"BROKEN","target":"my file.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"BROKEN","target":"missing-ref.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":19,"path":"edge11/probe.md","status":"External","target":"https://x.y"}],"summary":{"broken":6,"total":20}}
@@ -276,7 +276,7 @@ exit: 1
 
 20 links total, 6 broken
 
-$ mdd -f human links edge11 --broken
+$ mdnav -f human links edge11 --broken
 exit: 1
 --- stdout
 [multi.md:15] -> nope2.md (Markdown, BROKEN)
@@ -289,7 +289,7 @@ exit: 1
 
 20 links total, 6 broken
 
-$ mdd -f agent links edge11 --broken
+$ mdnav -f agent links edge11 --broken
 exit: 1
 --- stdout
 [multi.md:15] -> nope2.md (Markdown, BROKEN)
@@ -302,7 +302,7 @@ exit: 1
 
 20 links total, 6 broken
 
-$ mdd -f json links edge11 --broken
+$ mdnav -f json links edge11 --broken
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"BROKEN","target":"nope2.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"x_(1).md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"a_b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"a%20b.md"},{"kind":"Markdown","line":16,"path":"edge11/places.md","status":"BROKEN","target":"my file.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"BROKEN","target":"missing-ref.md"}],"summary":{"broken":6,"total":20}}
@@ -310,7 +310,7 @@ exit: 1
 
 20 links total, 6 broken
 
-$ mdd -f human links edge11/probe.md --check
+$ mdnav -f human links edge11/probe.md --check
 exit: 1
 --- stdout
 [probe.md:7] -> exists.md (Markdown, OK)
@@ -324,7 +324,7 @@ exit: 1
 
 7 links total, 1 broken
 
-$ mdd -f agent links edge11/probe.md --check
+$ mdnav -f agent links edge11/probe.md --check
 exit: 1
 --- stdout
 [probe.md:7] -> exists.md (Markdown, OK)
@@ -338,7 +338,7 @@ exit: 1
 
 7 links total, 1 broken
 
-$ mdd -f json links edge11/probe.md --check
+$ mdnav -f json links edge11/probe.md --check
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"BROKEN","target":"missing-ref.md"},{"kind":"Markdown","line":15,"path":"edge11/probe.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":19,"path":"edge11/probe.md","status":"External","target":"https://x.y"}],"summary":{"broken":1,"total":7}}
@@ -346,7 +346,7 @@ exit: 1
 
 7 links total, 1 broken
 
-$ mdd -f human links edge11/odd.md --check
+$ mdnav -f human links edge11/odd.md --check
 exit: 1
 --- stdout
 [odd.md:3] -> x_(1).md (Markdown, BROKEN)
@@ -357,7 +357,7 @@ exit: 1
 
 4 links total, 3 broken
 
-$ mdd -f agent links edge11/odd.md --check
+$ mdnav -f agent links edge11/odd.md --check
 exit: 1
 --- stdout
 [odd.md:3] -> x_(1).md (Markdown, BROKEN)
@@ -368,7 +368,7 @@ exit: 1
 
 4 links total, 3 broken
 
-$ mdd -f json links edge11/odd.md --check
+$ mdnav -f json links edge11/odd.md --check
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"x_(1).md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"a_b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"BROKEN","target":"a%20b.md"},{"kind":"Markdown","line":3,"path":"edge11/odd.md","status":"OK","target":"exists.md"}],"summary":{"broken":3,"total":4}}
@@ -376,7 +376,7 @@ exit: 1
 
 4 links total, 3 broken
 
-$ mdd -f human links edge11/places.md --check
+$ mdnav -f human links edge11/places.md --check
 exit: 1
 --- stdout
 [places.md:1] -> exists.md (Markdown, OK)
@@ -388,7 +388,7 @@ exit: 1
 
 5 links total, 1 broken
 
-$ mdd -f agent links edge11/places.md --check
+$ mdnav -f agent links edge11/places.md --check
 exit: 1
 --- stdout
 [places.md:1] -> exists.md (Markdown, OK)
@@ -400,7 +400,7 @@ exit: 1
 
 5 links total, 1 broken
 
-$ mdd -f json links edge11/places.md --check
+$ mdnav -f json links edge11/places.md --check
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":1,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":5,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":7,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":10,"path":"edge11/places.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":16,"path":"edge11/places.md","status":"BROKEN","target":"my file.md"}],"summary":{"broken":1,"total":5}}
@@ -408,7 +408,7 @@ exit: 1
 
 5 links total, 1 broken
 
-$ mdd -f human links edge11/multi.md --check
+$ mdnav -f human links edge11/multi.md --check
 exit: 1
 --- stdout
 [multi.md:1] -> exists.md (Markdown, OK)
@@ -419,7 +419,7 @@ exit: 1
 
 4 links total, 1 broken
 
-$ mdd -f agent links edge11/multi.md --check
+$ mdnav -f agent links edge11/multi.md --check
 exit: 1
 --- stdout
 [multi.md:1] -> exists.md (Markdown, OK)
@@ -430,7 +430,7 @@ exit: 1
 
 4 links total, 1 broken
 
-$ mdd -f json links edge11/multi.md --check
+$ mdnav -f json links edge11/multi.md --check
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":1,"path":"edge11/multi.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":8,"path":"edge11/multi.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"OK","target":"exists.md"},{"kind":"Markdown","line":15,"path":"edge11/multi.md","status":"BROKEN","target":"nope2.md"}],"summary":{"broken":1,"total":4}}
@@ -438,42 +438,42 @@ exit: 1
 
 4 links total, 1 broken
 
-$ mdd -f human links edge --broken
+$ mdnav -f human links edge --broken
 exit: 1
 --- stdout
 [plain.md:10] -> ./nope.md (Markdown, BROKEN)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 2 links total, 1 broken
 
-$ mdd -f agent links edge --broken
+$ mdnav -f agent links edge --broken
 exit: 1
 --- stdout
 [plain.md:10] -> ./nope.md (Markdown, BROKEN)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 2 links total, 1 broken
 
-$ mdd -f json links edge --broken
+$ mdnav -f json links edge --broken
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":10,"path":"edge/plain.md","status":"BROKEN","target":"./nope.md"}],"summary":{"broken":1,"total":2}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 2 links total, 1 broken
 
-$ mdd -f human links -h
+$ mdnav -f human links -h
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  File or directory path
@@ -487,12 +487,12 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f agent links -h
+$ mdnav -f agent links -h
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  File or directory path
@@ -506,12 +506,12 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f json links -h
+$ mdnav -f json links -h
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  File or directory path
@@ -525,40 +525,40 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f human links
+$ mdnav -f human links
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd links <PATH>
+Usage: mdnav links <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent links
+$ mdnav -f agent links
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd links <PATH>
+Usage: mdnav links <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json links
+$ mdnav -f json links
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd links <PATH>
+Usage: mdnav links <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human links fixtures --bogus
+$ mdnav -f human links fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -566,11 +566,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd links <PATH>
+Usage: mdnav links <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent links fixtures --bogus
+$ mdnav -f agent links fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -578,11 +578,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd links <PATH>
+Usage: mdnav links <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json links fixtures --bogus
+$ mdnav -f json links fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -590,11 +590,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd links <PATH>
+Usage: mdnav links <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human links fixtures
+$ mdnav -f human links fixtures
 exit: 0
 --- stdout
 [cross-refs.md:10] -> ./service-doc.md (Markdown)
@@ -665,7 +665,7 @@ exit: 0
 
 64 links total
 
-$ mdd -f agent links fixtures
+$ mdnav -f agent links fixtures
 exit: 0
 --- stdout
 [cross-refs.md:10] -> ./service-doc.md (Markdown)
@@ -736,7 +736,7 @@ exit: 0
 
 64 links total
 
-$ mdd -f json links fixtures
+$ mdnav -f json links fixtures
 exit: 0
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":10,"path":"fixtures/cross-refs.md","status":"","target":"./service-doc.md"},{"kind":"Markdown","line":11,"path":"fixtures/cross-refs.md","status":"","target":"./feedback-entry.md"},{"kind":"Markdown","line":12,"path":"fixtures/cross-refs.md","status":"","target":"./removed-service.md"},{"kind":"Markdown","line":16,"path":"fixtures/cross-refs.md","status":"","target":"https://wiki.example.com/display/ENG"},{"kind":"Markdown","line":17,"path":"fixtures/cross-refs.md","status":"","target":"https://dash.example.com/d/ingestion"},{"kind":"Markdown","line":18,"path":"fixtures/cross-refs.md","status":"","target":"https://issues.example.com/browse/PROJ"},{"kind":"Markdown","line":10,"path":"fixtures/links-test.md","status":"","target":"./simple.md"},{"kind":"Markdown","line":12,"path":"fixtures/links-test.md","status":"","target":"./does-not-exist.md"},{"kind":"Markdown","line":14,"path":"fixtures/links-test.md","status":"","target":"https://example.com"},{"kind":"Markdown","line":4,"path":"fixtures/memory-index.md","status":"","target":"release-checklist.md"},{"kind":"Markdown","line":7,"path":"fixtures/memory-index.md","status":"","target":"build-cache-tuning.md"},{"kind":"Markdown","line":10,"path":"fixtures/memory-index.md","status":"","target":"retry-policy-basics.md"},{"kind":"Markdown","line":11,"path":"fixtures/memory-index.md","status":"","target":"naming-conventions.md"},{"kind":"Markdown","line":12,"path":"fixtures/memory-index.md","status":"","target":"rollout-order.md"},{"kind":"Markdown","line":13,"path":"fixtures/memory-index.md","status":"","target":"config-layering.md"},{"kind":"Markdown","line":14,"path":"fixtures/memory-index.md","status":"","target":"timeout-defaults.md"},{"kind":"Markdown","line":15,"path":"fixtures/memory-index.md","status":"","target":"branch-hygiene.md"},{"kind":"Markdown","line":18,"path":"fixtures/memory-index.md","status":"","target":"local-setup-notes.md"},{"kind":"Markdown","line":19,"path":"fixtures/memory-index.md","status":"","target":"port-allocation.md"},{"kind":"Markdown","line":20,"path":"fixtures/memory-index.md","status":"","target":"log-levels.md"},{"kind":"Markdown","line":21,"path":"fixtures/memory-index.md","status":"","target":"error-budget-notes.md"},{"kind":"Markdown","line":22,"path":"fixtures/memory-index.md","status":"","target":"health-probe-rules.md"},{"kind":"Markdown","line":23,"path":"fixtures/memory-index.md","status":"","target":"queue-draining.md"},{"kind":"Markdown","line":24,"path":"fixtures/memory-index.md","status":"","target":"backfill-procedure.md"},{"kind":"Markdown","line":25,"path":"fixtures/memory-index.md","status":"","target":"schema-changes.md"},{"kind":"Markdown","line":26,"path":"fixtures/memory-index.md","status":"","target":"index-rebuilds.md"},{"kind":"Markdown","line":27,"path":"fixtures/memory-index.md","status":"","target":"cache-invalidation.md"},{"kind":"Markdown","line":28,"path":"fixtures/memory-index.md","status":"","target":"rate-limit-notes.md"},{"kind":"Markdown","line":29,"path":"fixtures/memory-index.md","status":"","target":"token-refresh.md"},{"kind":"Markdown","line":30,"path":"fixtures/memory-index.md","status":"","target":"secret-rotation.md"},{"kind":"Markdown","line":33,"path":"fixtures/memory-index.md","status":"","target":"certificate-renewal.md"},{"kind":"Markdown","line":34,"path":"fixtures/memory-index.md","status":"","target":"dashboard-tour.md"},{"kind":"Markdown","line":35,"path":"fixtures/memory-index.md","status":"","target":"alert-routing.md"},{"kind":"Markdown","line":36,"path":"fixtures/memory-index.md","status":"","target":"on-call-handover.md"},{"kind":"Markdown","line":37,"path":"fixtures/memory-index.md","status":"","target":"capacity-planning.md"},{"kind":"Markdown","line":38,"path":"fixtures/memory-index.md","status":"","target":"cost-reports.md"},{"kind":"Markdown","line":39,"path":"fixtures/memory-index.md","status":"","target":"access-requests.md"},{"kind":"Markdown","line":40,"path":"fixtures/memory-index.md","status":"","target":"cluster-naming.md"},{"kind":"Markdown","line":41,"path":"fixtures/memory-index.md","status":"","target":"namespace-layout.md"},{"kind":"Markdown","line":42,"path":"fixtures/memory-index.md","status":"","target":"image-pinning.md"},{"kind":"Markdown","line":43,"path":"fixtures/memory-index.md","status":"","target":"base-image-policy.md"},{"kind":"Markdown","line":44,"path":"fixtures/memory-index.md","status":"","target":"chart-values.md"},{"kind":"Markdown","line":45,"path":"fixtures/memory-index.md","status":"","target":"pipeline-stages.md"},{"kind":"Markdown","line":48,"path":"fixtures/memory-index.md","status":"","target":"flaky-test-triage.md"},{"kind":"Markdown","line":49,"path":"fixtures/memory-index.md","status":"","target":"fixture-hygiene.md"},{"kind":"Markdown","line":50,"path":"fixtures/memory-index.md","status":"","target":"snapshot-review.md"},{"kind":"Markdown","line":51,"path":"fixtures/memory-index.md","status":"","target":"lint-rules.md"},{"kind":"Markdown","line":52,"path":"fixtures/memory-index.md","status":"","target":"dependency-pins.md"},{"kind":"Markdown","line":55,"path":"fixtures/memory-index.md","status":"","target":"version-bumps.md"},{"kind":"Markdown","line":58,"path":"fixtures/memory-index.md","status":"","target":"changelog-format.md"},{"kind":"Markdown","line":61,"path":"fixtures/memory-index.md","status":"","target":"diagram-style.md"},{"kind":"Markdown","line":62,"path":"fixtures/memory-index.md","status":"","target":"doc-templates.md"},{"kind":"Markdown","line":63,"path":"fixtures/memory-index.md","status":"","target":"pricing-rules.md"},{"kind":"Markdown","line":64,"path":"fixtures/memory-index.md","status":"","target":"group-mapping.md"},{"kind":"Markdown","line":65,"path":"fixtures/memory-index.md","status":"","target":"visibility-flags.md"},{"kind":"Markdown","line":66,"path":"fixtures/memory-index.md","status":"","target":"import-triage.md"},{"kind":"Markdown","line":67,"path":"fixtures/memory-index.md","status":"","target":"export-batching.md"},{"kind":"Markdown","line":68,"path":"fixtures/memory-index.md","status":"","target":"delivery-modes.md"},{"kind":"Markdown","line":69,"path":"fixtures/memory-index.md","status":"","target":"validation-endpoints.md"},{"kind":"Markdown","line":70,"path":"fixtures/memory-index.md","status":"","target":"status-codes.md"},{"kind":"Markdown","line":71,"path":"fixtures/memory-index.md","status":"","target":"shell-quoting.md"},{"kind":"Markdown","line":74,"path":"fixtures/memory-index.md","status":"","target":"script-pitfalls.md"},{"kind":"Markdown","line":77,"path":"fixtures/memory-index.md","status":"","target":"draft-review.md"},{"kind":"Markdown","line":80,"path":"fixtures/memory-index.md","status":"","target":"metric-names.md"}],"summary":{"broken":null,"total":64}}
@@ -744,7 +744,7 @@ exit: 0
 
 64 links total
 
-$ mdd -f human links fixtures/links-test.md
+$ mdnav -f human links fixtures/links-test.md
 exit: 0
 --- stdout
 [links-test.md:10] -> ./simple.md (Markdown)
@@ -754,7 +754,7 @@ exit: 0
 
 3 links total
 
-$ mdd -f agent links fixtures/links-test.md
+$ mdnav -f agent links fixtures/links-test.md
 exit: 0
 --- stdout
 [links-test.md:10] -> ./simple.md (Markdown)
@@ -764,7 +764,7 @@ exit: 0
 
 3 links total
 
-$ mdd -f json links fixtures/links-test.md
+$ mdnav -f json links fixtures/links-test.md
 exit: 0
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":10,"path":"fixtures/links-test.md","status":"","target":"./simple.md"},{"kind":"Markdown","line":12,"path":"fixtures/links-test.md","status":"","target":"./does-not-exist.md"},{"kind":"Markdown","line":14,"path":"fixtures/links-test.md","status":"","target":"https://example.com"}],"summary":{"broken":null,"total":3}}
@@ -772,7 +772,7 @@ exit: 0
 
 3 links total
 
-$ mdd -f human links fixtures --broken
+$ mdnav -f human links fixtures --broken
 exit: 1
 --- stdout
 [cross-refs.md:12] -> ./removed-service.md (Markdown, BROKEN)
@@ -836,7 +836,7 @@ exit: 1
 
 64 links total, 57 broken
 
-$ mdd -f agent links fixtures --broken
+$ mdnav -f agent links fixtures --broken
 exit: 1
 --- stdout
 [cross-refs.md:12] -> ./removed-service.md (Markdown, BROKEN)
@@ -900,7 +900,7 @@ exit: 1
 
 64 links total, 57 broken
 
-$ mdd -f json links fixtures --broken
+$ mdnav -f json links fixtures --broken
 exit: 1
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":12,"path":"fixtures/cross-refs.md","status":"BROKEN","target":"./removed-service.md"},{"kind":"Markdown","line":12,"path":"fixtures/links-test.md","status":"BROKEN","target":"./does-not-exist.md"},{"kind":"Markdown","line":4,"path":"fixtures/memory-index.md","status":"BROKEN","target":"release-checklist.md"},{"kind":"Markdown","line":7,"path":"fixtures/memory-index.md","status":"BROKEN","target":"build-cache-tuning.md"},{"kind":"Markdown","line":10,"path":"fixtures/memory-index.md","status":"BROKEN","target":"retry-policy-basics.md"},{"kind":"Markdown","line":11,"path":"fixtures/memory-index.md","status":"BROKEN","target":"naming-conventions.md"},{"kind":"Markdown","line":12,"path":"fixtures/memory-index.md","status":"BROKEN","target":"rollout-order.md"},{"kind":"Markdown","line":13,"path":"fixtures/memory-index.md","status":"BROKEN","target":"config-layering.md"},{"kind":"Markdown","line":14,"path":"fixtures/memory-index.md","status":"BROKEN","target":"timeout-defaults.md"},{"kind":"Markdown","line":15,"path":"fixtures/memory-index.md","status":"BROKEN","target":"branch-hygiene.md"},{"kind":"Markdown","line":18,"path":"fixtures/memory-index.md","status":"BROKEN","target":"local-setup-notes.md"},{"kind":"Markdown","line":19,"path":"fixtures/memory-index.md","status":"BROKEN","target":"port-allocation.md"},{"kind":"Markdown","line":20,"path":"fixtures/memory-index.md","status":"BROKEN","target":"log-levels.md"},{"kind":"Markdown","line":21,"path":"fixtures/memory-index.md","status":"BROKEN","target":"error-budget-notes.md"},{"kind":"Markdown","line":22,"path":"fixtures/memory-index.md","status":"BROKEN","target":"health-probe-rules.md"},{"kind":"Markdown","line":23,"path":"fixtures/memory-index.md","status":"BROKEN","target":"queue-draining.md"},{"kind":"Markdown","line":24,"path":"fixtures/memory-index.md","status":"BROKEN","target":"backfill-procedure.md"},{"kind":"Markdown","line":25,"path":"fixtures/memory-index.md","status":"BROKEN","target":"schema-changes.md"},{"kind":"Markdown","line":26,"path":"fixtures/memory-index.md","status":"BROKEN","target":"index-rebuilds.md"},{"kind":"Markdown","line":27,"path":"fixtures/memory-index.md","status":"BROKEN","target":"cache-invalidation.md"},{"kind":"Markdown","line":28,"path":"fixtures/memory-index.md","status":"BROKEN","target":"rate-limit-notes.md"},{"kind":"Markdown","line":29,"path":"fixtures/memory-index.md","status":"BROKEN","target":"token-refresh.md"},{"kind":"Markdown","line":30,"path":"fixtures/memory-index.md","status":"BROKEN","target":"secret-rotation.md"},{"kind":"Markdown","line":33,"path":"fixtures/memory-index.md","status":"BROKEN","target":"certificate-renewal.md"},{"kind":"Markdown","line":34,"path":"fixtures/memory-index.md","status":"BROKEN","target":"dashboard-tour.md"},{"kind":"Markdown","line":35,"path":"fixtures/memory-index.md","status":"BROKEN","target":"alert-routing.md"},{"kind":"Markdown","line":36,"path":"fixtures/memory-index.md","status":"BROKEN","target":"on-call-handover.md"},{"kind":"Markdown","line":37,"path":"fixtures/memory-index.md","status":"BROKEN","target":"capacity-planning.md"},{"kind":"Markdown","line":38,"path":"fixtures/memory-index.md","status":"BROKEN","target":"cost-reports.md"},{"kind":"Markdown","line":39,"path":"fixtures/memory-index.md","status":"BROKEN","target":"access-requests.md"},{"kind":"Markdown","line":40,"path":"fixtures/memory-index.md","status":"BROKEN","target":"cluster-naming.md"},{"kind":"Markdown","line":41,"path":"fixtures/memory-index.md","status":"BROKEN","target":"namespace-layout.md"},{"kind":"Markdown","line":42,"path":"fixtures/memory-index.md","status":"BROKEN","target":"image-pinning.md"},{"kind":"Markdown","line":43,"path":"fixtures/memory-index.md","status":"BROKEN","target":"base-image-policy.md"},{"kind":"Markdown","line":44,"path":"fixtures/memory-index.md","status":"BROKEN","target":"chart-values.md"},{"kind":"Markdown","line":45,"path":"fixtures/memory-index.md","status":"BROKEN","target":"pipeline-stages.md"},{"kind":"Markdown","line":48,"path":"fixtures/memory-index.md","status":"BROKEN","target":"flaky-test-triage.md"},{"kind":"Markdown","line":49,"path":"fixtures/memory-index.md","status":"BROKEN","target":"fixture-hygiene.md"},{"kind":"Markdown","line":50,"path":"fixtures/memory-index.md","status":"BROKEN","target":"snapshot-review.md"},{"kind":"Markdown","line":51,"path":"fixtures/memory-index.md","status":"BROKEN","target":"lint-rules.md"},{"kind":"Markdown","line":52,"path":"fixtures/memory-index.md","status":"BROKEN","target":"dependency-pins.md"},{"kind":"Markdown","line":55,"path":"fixtures/memory-index.md","status":"BROKEN","target":"version-bumps.md"},{"kind":"Markdown","line":58,"path":"fixtures/memory-index.md","status":"BROKEN","target":"changelog-format.md"},{"kind":"Markdown","line":61,"path":"fixtures/memory-index.md","status":"BROKEN","target":"diagram-style.md"},{"kind":"Markdown","line":62,"path":"fixtures/memory-index.md","status":"BROKEN","target":"doc-templates.md"},{"kind":"Markdown","line":63,"path":"fixtures/memory-index.md","status":"BROKEN","target":"pricing-rules.md"},{"kind":"Markdown","line":64,"path":"fixtures/memory-index.md","status":"BROKEN","target":"group-mapping.md"},{"kind":"Markdown","line":65,"path":"fixtures/memory-index.md","status":"BROKEN","target":"visibility-flags.md"},{"kind":"Markdown","line":66,"path":"fixtures/memory-index.md","status":"BROKEN","target":"import-triage.md"},{"kind":"Markdown","line":67,"path":"fixtures/memory-index.md","status":"BROKEN","target":"export-batching.md"},{"kind":"Markdown","line":68,"path":"fixtures/memory-index.md","status":"BROKEN","target":"delivery-modes.md"},{"kind":"Markdown","line":69,"path":"fixtures/memory-index.md","status":"BROKEN","target":"validation-endpoints.md"},{"kind":"Markdown","line":70,"path":"fixtures/memory-index.md","status":"BROKEN","target":"status-codes.md"},{"kind":"Markdown","line":71,"path":"fixtures/memory-index.md","status":"BROKEN","target":"shell-quoting.md"},{"kind":"Markdown","line":74,"path":"fixtures/memory-index.md","status":"BROKEN","target":"script-pitfalls.md"},{"kind":"Markdown","line":77,"path":"fixtures/memory-index.md","status":"BROKEN","target":"draft-review.md"},{"kind":"Markdown","line":80,"path":"fixtures/memory-index.md","status":"BROKEN","target":"metric-names.md"}],"summary":{"broken":57,"total":64}}
@@ -908,62 +908,62 @@ exit: 1
 
 64 links total, 57 broken
 
-$ mdd -f human links edge
+$ mdnav -f human links edge
 exit: 0
 --- stdout
 [plain.md:10] -> ../fixtures/simple.md (Markdown)
 [plain.md:10] -> ./nope.md (Markdown)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 2 links total
 
-$ mdd -f agent links edge
+$ mdnav -f agent links edge
 exit: 0
 --- stdout
 [plain.md:10] -> ../fixtures/simple.md (Markdown)
 [plain.md:10] -> ./nope.md (Markdown)
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 2 links total
 
-$ mdd -f json links edge
+$ mdnav -f json links edge
 exit: 0
 --- stdout
 {"command":"links","items":[{"kind":"Markdown","line":10,"path":"edge/plain.md","status":"","target":"../fixtures/simple.md"},{"kind":"Markdown","line":10,"path":"edge/plain.md","status":"","target":"./nope.md"}],"summary":{"broken":null,"total":2}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 
 2 links total
 
-$ mdd -f human links nonexistent
+$ mdnav -f human links nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f agent links nonexistent
+$ mdnav -f agent links nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f json links nonexistent
+$ mdnav -f json links nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f human links --help
+$ mdnav -f human links --help
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -994,12 +994,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent links --help
+$ mdnav -f agent links --help
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -1030,12 +1030,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json links --help
+$ mdnav -f json links --help
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>

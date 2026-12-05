@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 use thiserror::Error;
 
-/// Top-level error type for mdd.
+/// Top-level error type for mdnav.
 ///
 /// Uses `thiserror` for ergonomic error variants. `main` prints each error as
-/// `mdd: error[<code>]: <message>` (see [`MddError::code`]).
+/// `mdnav: error[<code>]: <message>` (see [`MdnavError::code`]).
 #[derive(Error, Debug)]
-pub enum MddError {
+pub enum MdnavError {
     #[error("file not found: {path}")]
     FileNotFound { path: PathBuf },
 
@@ -40,7 +40,7 @@ pub enum MddError {
     Output(#[source] std::io::Error),
 }
 
-impl MddError {
+impl MdnavError {
     /// Stable `snake_case` identifier shown in brackets after `error`.
     pub fn code(&self) -> &'static str {
         match self {
@@ -53,7 +53,7 @@ impl MddError {
     }
 }
 
-impl MddError {
+impl MdnavError {
     /// The warning (or `--strict` error) for a file that a directory scan could not read.
     pub fn into_skipped(self) -> Self {
         match self {
@@ -76,7 +76,7 @@ pub fn one_line(text: &str) -> String {
 }
 
 /// Convenience type alias used throughout the codebase.
-pub type Result<T> = std::result::Result<T, MddError>;
+pub type Result<T> = std::result::Result<T, MdnavError>;
 
 #[cfg(test)]
 mod tests {
@@ -89,29 +89,29 @@ mod tests {
         let io = || std::io::Error::other("boom");
         let cases = [
             (
-                MddError::FileNotFound { path: path.clone() },
+                MdnavError::FileNotFound { path: path.clone() },
                 "file_not_found",
             ),
             (
-                MddError::Io {
+                MdnavError::Io {
                     path: path.clone(),
                     source: io(),
                 },
                 "io",
             ),
             (
-                MddError::LineOutOfRange {
+                MdnavError::LineOutOfRange {
                     line: 1,
                     total_lines: 0,
                 },
                 "line_out_of_range",
             ),
             (
-                MddError::NotADirectory { path: path.clone() },
+                MdnavError::NotADirectory { path: path.clone() },
                 "not_a_directory",
             ),
             (
-                MddError::InvalidFrontmatter {
+                MdnavError::InvalidFrontmatter {
                     path: path.clone(),
                     line: 3,
                     reason: "r".to_owned(),
@@ -119,13 +119,13 @@ mod tests {
                 "invalid_frontmatter",
             ),
             (
-                MddError::Skipped {
+                MdnavError::Skipped {
                     path,
                     reason: "r".to_owned(),
                 },
                 "io",
             ),
-            (MddError::Output(io()), "io"),
+            (MdnavError::Output(io()), "io"),
         ];
         for (err, code) in cases {
             assert_eq!(err.code(), code);
@@ -134,7 +134,7 @@ mod tests {
 
     #[test]
     fn io_error_exposes_the_os_error_as_its_source() {
-        let err = MddError::Io {
+        let err = MdnavError::Io {
             path: PathBuf::from("p"),
             source: std::io::Error::other("boom"),
         };
@@ -144,14 +144,14 @@ mod tests {
 
     #[test]
     fn output_error_exposes_the_write_failure_as_its_source() {
-        let err = MddError::Output(std::io::Error::other("disk full"));
+        let err = MdnavError::Output(std::io::Error::other("disk full"));
         assert_eq!(err.to_string(), "failed to write output");
         assert_eq!(err.source().unwrap().to_string(), "disk full");
     }
 
     #[test]
     fn problems_display_as_the_text_after_the_warning_prefix() {
-        let frontmatter = MddError::InvalidFrontmatter {
+        let frontmatter = MdnavError::InvalidFrontmatter {
             path: PathBuf::from("d/a.md"),
             line: 4,
             reason: "bad".to_owned(),
@@ -160,7 +160,7 @@ mod tests {
             frontmatter.to_string(),
             "d/a.md:4: invalid frontmatter ignored: bad"
         );
-        let skipped = MddError::Io {
+        let skipped = MdnavError::Io {
             path: PathBuf::from("d/b.md"),
             source: std::io::Error::other("boom"),
         }

@@ -1,6 +1,6 @@
 use super::Outcome;
 use crate::cli::{OutputFormat, PartsArgs};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, PartsEntry, PartsOutput, Streams};
 use crate::parse::frontmatter::field_as_string;
 use crate::query::{self, Options};
@@ -13,7 +13,7 @@ pub fn run(
 ) -> Result<Outcome> {
     let PartsArgs { path, filter } = args;
     if !path.exists() {
-        return Err(MddError::FileNotFound { path: path.clone() });
+        return Err(MdnavError::FileNotFound { path: path.clone() });
     }
 
     let md = query::parse_checked(path, opts)?;
@@ -109,6 +109,6 @@ pub fn run(
         shown,
         md.entries.len()
     )
-    .map_err(MddError::Output)?;
+    .map_err(MdnavError::Output)?;
     Ok(Outcome::Found)
 }

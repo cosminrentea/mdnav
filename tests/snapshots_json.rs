@@ -3,7 +3,7 @@
 use assert_cmd::Command;
 
 fn run(args: &[&str]) -> String {
-    let output = Command::cargo_bin("mdd")
+    let output = Command::cargo_bin("mdnav")
         .unwrap()
         .args(args)
         .output()

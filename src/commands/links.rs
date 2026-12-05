@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use super::Outcome;
 use crate::cli::{LinksArgs, OutputFormat};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, LinkRow, LinkStatus, LinksOutput, Streams};
 use crate::parse::Link;
 use crate::query::{self, Options};
@@ -20,7 +20,7 @@ pub fn run(
     } = args;
     let (check, broken) = (*check, *broken);
     if !path.exists() {
-        return Err(MddError::FileNotFound { path: path.clone() });
+        return Err(MdnavError::FileNotFound { path: path.clone() });
     }
 
     let check = check || broken;
@@ -92,7 +92,7 @@ pub fn run(
     } else {
         writeln!(streams.err, "\n{total} links total")
     }
-    .map_err(MddError::Output)?;
+    .map_err(MdnavError::Output)?;
 
     if broken_count > 0 {
         return Ok(Outcome::BrokenLinks);

@@ -2,12 +2,12 @@
 source: tests/cli_matrix.rs
 expression: render(stringify! (help))
 ---
-$ mdd -f human help
+$ mdnav -f human help
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -44,12 +44,12 @@ Options:
           Print version
 --- stderr
 
-$ mdd -f agent help
+$ mdnav -f agent help
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -86,12 +86,12 @@ Options:
           Print version
 --- stderr
 
-$ mdd -f json help
+$ mdnav -f json help
 exit: 0
 --- stdout
-Markdown-Driven Development -- structural queries for coding agents
+Navigate Markdown by structure -- headings, sections and links for coding agents
 
-Usage: mdd [OPTIONS] <COMMAND>
+Usage: mdnav [OPTIONS] <COMMAND>
 
 Commands:
   toc    Table of contents with offset/limit annotations. Works on single files and directories
@@ -128,12 +128,12 @@ Options:
           Print version
 --- stderr
 
-$ mdd -f human help toc
+$ mdnav -f human help toc
 exit: 0
 --- stdout
 Table of contents with offset/limit annotations. Works on single files and directories
 
-Usage: mdd toc [OPTIONS] <PATH> [PATTERN]
+Usage: mdnav toc [OPTIONS] <PATH> [PATTERN]
 
 Arguments:
   <PATH>
@@ -161,12 +161,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help toc
+$ mdnav -f agent help toc
 exit: 0
 --- stdout
 Table of contents with offset/limit annotations. Works on single files and directories
 
-Usage: mdd toc [OPTIONS] <PATH> [PATTERN]
+Usage: mdnav toc [OPTIONS] <PATH> [PATTERN]
 
 Arguments:
   <PATH>
@@ -194,12 +194,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help toc
+$ mdnav -f json help toc
 exit: 0
 --- stdout
 Table of contents with offset/limit annotations. Works on single files and directories
 
-Usage: mdd toc [OPTIONS] <PATH> [PATTERN]
+Usage: mdnav toc [OPTIONS] <PATH> [PATTERN]
 
 Arguments:
   <PATH>
@@ -227,12 +227,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help sec
+$ mdnav -f human help sec
 exit: 0
 --- stdout
 Extract section content by heading match. When path is a directory, searches across all .md files
 
-Usage: mdd sec [OPTIONS] <PATH> [PATTERNS]...
+Usage: mdnav sec [OPTIONS] <PATH> [PATTERNS]...
 
 Arguments:
   <PATH>
@@ -260,12 +260,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help sec
+$ mdnav -f agent help sec
 exit: 0
 --- stdout
 Extract section content by heading match. When path is a directory, searches across all .md files
 
-Usage: mdd sec [OPTIONS] <PATH> [PATTERNS]...
+Usage: mdnav sec [OPTIONS] <PATH> [PATTERNS]...
 
 Arguments:
   <PATH>
@@ -293,12 +293,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help sec
+$ mdnav -f json help sec
 exit: 0
 --- stdout
 Extract section content by heading match. When path is a directory, searches across all .md files
 
-Usage: mdd sec [OPTIONS] <PATH> [PATTERNS]...
+Usage: mdnav sec [OPTIONS] <PATH> [PATTERNS]...
 
 Arguments:
   <PATH>
@@ -326,12 +326,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help at
+$ mdnav -f human help at
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>
@@ -364,12 +364,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help at
+$ mdnav -f agent help at
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>
@@ -402,12 +402,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help at
+$ mdnav -f json help at
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>
@@ -440,12 +440,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help map
+$ mdnav -f human help map
 exit: 0
 --- stdout
 Compressed structural overview for agent orientation. Shows hot files, directory structure, frontmatter stats, link graph
 
-Usage: mdd map [OPTIONS] <PATH>
+Usage: mdnav map [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -470,12 +470,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help map
+$ mdnav -f agent help map
 exit: 0
 --- stdout
 Compressed structural overview for agent orientation. Shows hot files, directory structure, frontmatter stats, link graph
 
-Usage: mdd map [OPTIONS] <PATH>
+Usage: mdnav map [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -500,12 +500,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help map
+$ mdnav -f json help map
 exit: 0
 --- stdout
 Compressed structural overview for agent orientation. Shows hot files, directory structure, frontmatter stats, link graph
 
-Usage: mdd map [OPTIONS] <PATH>
+Usage: mdnav map [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -530,12 +530,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help find
+$ mdnav -f human help find
 exit: 0
 --- stdout
 Cross-file structural query with composable filters
 
-Usage: mdd find [OPTIONS] <DIR>
+Usage: mdnav find [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -578,12 +578,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help find
+$ mdnav -f agent help find
 exit: 0
 --- stdout
 Cross-file structural query with composable filters
 
-Usage: mdd find [OPTIONS] <DIR>
+Usage: mdnav find [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -626,12 +626,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help find
+$ mdnav -f json help find
 exit: 0
 --- stdout
 Cross-file structural query with composable filters
 
-Usage: mdd find [OPTIONS] <DIR>
+Usage: mdnav find [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -674,12 +674,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help fm
+$ mdnav -f human help fm
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -707,12 +707,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help fm
+$ mdnav -f agent help fm
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -740,12 +740,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help fm
+$ mdnav -f json help fm
 exit: 0
 --- stdout
 Frontmatter inspection (read-only)
 
-Usage: mdd fm [OPTIONS] <PATH>
+Usage: mdnav fm [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -773,12 +773,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help links
+$ mdnav -f human help links
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -809,12 +809,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help links
+$ mdnav -f agent help links
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -845,12 +845,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help links
+$ mdnav -f json help links
 exit: 0
 --- stdout
 Link graph extraction and validation
 
-Usage: mdd links [OPTIONS] <PATH>
+Usage: mdnav links [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -881,12 +881,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help agg
+$ mdnav -f human help agg
 exit: 0
 --- stdout
 Aggregate matching sections into a single context-efficient output
 
-Usage: mdd agg [OPTIONS] <DIR>
+Usage: mdnav agg [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -925,12 +925,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help agg
+$ mdnav -f agent help agg
 exit: 0
 --- stdout
 Aggregate matching sections into a single context-efficient output
 
-Usage: mdd agg [OPTIONS] <DIR>
+Usage: mdnav agg [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -969,12 +969,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help agg
+$ mdnav -f json help agg
 exit: 0
 --- stdout
 Aggregate matching sections into a single context-efficient output
 
-Usage: mdd agg [OPTIONS] <DIR>
+Usage: mdnav agg [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -1013,12 +1013,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help parts
+$ mdnav -f human help parts
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -1046,12 +1046,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help parts
+$ mdnav -f agent help parts
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -1079,12 +1079,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help parts
+$ mdnav -f json help parts
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -1112,12 +1112,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f human help stats
+$ mdnav -f human help stats
 exit: 0
 --- stdout
 Directory statistics: file counts, frontmatter coverage, types
 
-Usage: mdd stats [OPTIONS] <DIR>
+Usage: mdnav stats [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -1142,12 +1142,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent help stats
+$ mdnav -f agent help stats
 exit: 0
 --- stdout
 Directory statistics: file counts, frontmatter coverage, types
 
-Usage: mdd stats [OPTIONS] <DIR>
+Usage: mdnav stats [OPTIONS] <DIR>
 
 Arguments:
   <DIR>
@@ -1172,12 +1172,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json help stats
+$ mdnav -f json help stats
 exit: 0
 --- stdout
 Directory statistics: file counts, frontmatter coverage, types
 
-Usage: mdd stats [OPTIONS] <DIR>
+Usage: mdnav stats [OPTIONS] <DIR>
 
 Arguments:
   <DIR>

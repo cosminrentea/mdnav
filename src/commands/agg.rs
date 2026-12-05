@@ -2,7 +2,7 @@ use std::time::SystemTime;
 
 use super::Outcome;
 use crate::cli::{AggArgs, OutputFormat};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, AggOutput, AggSection, Streams};
 use crate::query::{self, Options};
 
@@ -15,7 +15,7 @@ pub fn run(
     let dir = &args.dir;
     let budget = args.budget;
     if !dir.exists() {
-        return Err(MddError::FileNotFound { path: dir.clone() });
+        return Err(MdnavError::FileNotFound { path: dir.clone() });
     }
 
     let filter = args.filter();
@@ -93,14 +93,14 @@ pub fn run(
             streams.err,
             "--- ({remaining} more sections, {remaining_lines} lines truncated) ---"
         )
-        .map_err(MddError::Output)?;
+        .map_err(MdnavError::Output)?;
     }
 
     writeln!(
         streams.err,
         "{emitted} sections emitted ({lines_used} lines)"
     )
-    .map_err(MddError::Output)?;
+    .map_err(MdnavError::Output)?;
 
     Ok(Outcome::Found)
 }

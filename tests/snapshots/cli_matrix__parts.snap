@@ -2,70 +2,70 @@
 source: tests/cli_matrix.rs
 expression: render(stringify! (parts))
 ---
-$ mdd -f human parts edge12/badfm.md
+$ mdnav -f human parts edge12/badfm.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=6)[0m  {# Broken fm, ## Sub}
 --- stderr
-mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge12/badfm.md
+$ mdnav -f agent parts edge12/badfm.md
 exit: 0
 --- stdout
 [badfm.md:1,6] Entry 1:  {# Broken fm, ## Sub}
 --- stderr
-mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge12/badfm.md
+$ mdnav -f json parts edge12/badfm.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{},"headings":["Broken fm","Sub"],"index":1,"limit":6,"offset":1,"path":"edge12/badfm.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
-mdd: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge12/badfm.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
 
-$ mdd -f human parts fixtures/simple.md --filter type=zzz
+$ mdnav -f human parts fixtures/simple.md --filter type=zzz
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: 0 entries shown (of 1 total)
+mdnav: no match: 0 entries shown (of 1 total)
 
-$ mdd -f agent parts fixtures/simple.md --filter type=zzz
+$ mdnav -f agent parts fixtures/simple.md --filter type=zzz
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: 0 entries shown (of 1 total)
+mdnav: no match: 0 entries shown (of 1 total)
 
-$ mdd -f json parts fixtures/simple.md --filter type=zzz
+$ mdnav -f json parts fixtures/simple.md --filter type=zzz
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: 0 entries shown (of 1 total)
+mdnav: no match: 0 entries shown (of 1 total)
 
-$ mdd -f human parts fixtures/simple.md
+$ mdnav -f human parts fixtures/simple.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=35)[0m topic=testing, type=reference {# Simple Test Document, ## Section One, ## Section Two}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts fixtures/simple.md
+$ mdnav -f agent parts fixtures/simple.md
 exit: 0
 --- stdout
 [simple.md:1,35] Entry 1: topic=testing, type=reference {# Simple Test Document, ## Section One, ## Section Two}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f json parts fixtures/simple.md
+$ mdnav -f json parts fixtures/simple.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"topic":"testing","type":"reference"},"headings":["Simple Test Document","Section One","Section Two"],"index":1,"limit":35,"offset":1,"path":"fixtures/simple.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f human parts edge11/multi.md
+$ mdnav -f human parts edge11/multi.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=3, limit=7)[0m type=a {# First}
@@ -73,7 +73,7 @@ exit: 0
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f agent parts edge11/multi.md
+$ mdnav -f agent parts edge11/multi.md
 exit: 0
 --- stdout
 [multi.md:3,7] Entry 1: type=a {# First}
@@ -81,19 +81,19 @@ exit: 0
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f json parts edge11/multi.md
+$ mdnav -f json parts edge11/multi.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"type":"a"},"headings":["First"],"index":1,"limit":7,"offset":3,"path":"edge11/multi.md"},{"frontmatter":{"type":"b"},"headings":["Second"],"index":2,"limit":6,"offset":10,"path":"edge11/multi.md"}],"summary":{"shown":2,"total":2}}
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f human parts -h
+$ mdnav -f human parts -h
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  File path
@@ -106,12 +106,12 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f agent parts -h
+$ mdnav -f agent parts -h
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  File path
@@ -124,12 +124,12 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f json parts -h
+$ mdnav -f json parts -h
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>  File path
@@ -142,40 +142,40 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f human parts
+$ mdnav -f human parts
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd parts <PATH>
+Usage: mdnav parts <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent parts
+$ mdnav -f agent parts
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd parts <PATH>
+Usage: mdnav parts <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json parts
+$ mdnav -f json parts
 exit: 2
 --- stdout
 --- stderr
 error: the following required arguments were not provided:
   <PATH>
 
-Usage: mdd parts <PATH>
+Usage: mdnav parts <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human parts fixtures --bogus
+$ mdnav -f human parts fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -183,11 +183,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd parts <PATH>
+Usage: mdnav parts <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f agent parts fixtures --bogus
+$ mdnav -f agent parts fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -195,11 +195,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd parts <PATH>
+Usage: mdnav parts <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f json parts fixtures --bogus
+$ mdnav -f json parts fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -207,11 +207,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd parts <PATH>
+Usage: mdnav parts <PATH>
 
 For more information, try '--help'.
 
-$ mdd -f human parts edge/yaml.md
+$ mdnav -f human parts edge/yaml.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=39)[0m alias=shared, anchor=shared, big=Number(12345678901234567890), count=Number(3), date=2026-11-01, empty=Null, flag=Bool(true), folded=folded text more
@@ -221,7 +221,7 @@ line two
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge/yaml.md
+$ mdnav -f agent parts edge/yaml.md
 exit: 0
 --- stdout
 [yaml.md:1,39] Entry 1: alias=shared, anchor=shared, big=Number(12345678901234567890), count=Number(3), date=2026-11-01, empty=Null, flag=Bool(true), folded=folded text more
@@ -231,125 +231,125 @@ line two
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge/yaml.md
+$ mdnav -f json parts edge/yaml.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"alias":"shared","anchor":"shared","big":12345678901234567890,"count":3,"date":"2026-11-01","empty":null,"flag":true,"folded":"folded text more\n","hex":31,"inf":null,"multi":"line one\nline two\n","nan":null,"neg":-7,"nested":{"k":"v","list":[1,2]},"no_str":"no","nothing":null,"oct":15,"off":false,"on_str":"on","quoted":"x: y","single":"it's","tagged":"!custom value","tags":["a","b","c d"],"topic":"yaml types","type":"reference","unicode":"héllo ☃","yes_str":"yes"},"headings":["Yaml types"],"index":1,"limit":39,"offset":1,"path":"edge/yaml.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f human parts edge/dup.md
+$ mdnav -f human parts edge/dup.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=5)[0m k=Number(2) {# Dup keys}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge/dup.md
+$ mdnav -f agent parts edge/dup.md
 exit: 0
 --- stdout
 [dup.md:1,5] Entry 1: k=Number(2) {# Dup keys}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge/dup.md
+$ mdnav -f json parts edge/dup.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"k":2},"headings":["Dup keys"],"index":1,"limit":5,"offset":1,"path":"edge/dup.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f human parts edge/list.md
+$ mdnav -f human parts edge/list.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=5)[0m  {# List frontmatter}
 --- stderr
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge/list.md
+$ mdnav -f agent parts edge/list.md
 exit: 0
 --- stdout
 [list.md:1,5] Entry 1:  {# List frontmatter}
 --- stderr
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge/list.md
+$ mdnav -f json parts edge/list.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{},"headings":["List frontmatter"],"index":1,"limit":5,"offset":1,"path":"edge/list.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
-mdd: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
+mdnav: warning: edge/list.md:1: invalid frontmatter ignored: invalid type: sequence, expected a map
 1 entries shown (of 1 total)
 
-$ mdd -f human parts edge/empty.md
+$ mdnav -f human parts edge/empty.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=3)[0m  {# Empty frontmatter}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge/empty.md
+$ mdnav -f agent parts edge/empty.md
 exit: 0
 --- stdout
 [empty.md:1,3] Entry 1:  {# Empty frontmatter}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge/empty.md
+$ mdnav -f json parts edge/empty.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{},"headings":["Empty frontmatter"],"index":1,"limit":3,"offset":1,"path":"edge/empty.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f human parts edge/keys.md
+$ mdnav -f human parts edge/keys.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=5)[0m 1=numeric key, true=bool key {# Non-string keys}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge/keys.md
+$ mdnav -f agent parts edge/keys.md
 exit: 0
 --- stdout
 [keys.md:1,5] Entry 1: 1=numeric key, true=bool key {# Non-string keys}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge/keys.md
+$ mdnav -f json parts edge/keys.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"1":"numeric key","true":"bool key"},"headings":["Non-string keys"],"index":1,"limit":5,"offset":1,"path":"edge/keys.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
 1 entries shown (of 1 total)
 
-$ mdd -f human parts edge/bad.md
+$ mdnav -f human parts edge/bad.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=4)[0m  {# Bad yaml}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
 
-$ mdd -f agent parts edge/bad.md
+$ mdnav -f agent parts edge/bad.md
 exit: 0
 --- stdout
 [bad.md:1,4] Entry 1:  {# Bad yaml}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
 
-$ mdd -f json parts edge/bad.md
+$ mdnav -f json parts edge/bad.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{},"headings":["Bad yaml"],"index":1,"limit":4,"offset":1,"path":"edge/bad.md"}],"summary":{"shown":1,"total":1}}
 --- stderr
-mdd: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
+mdnav: warning: edge/bad.md:1: invalid frontmatter ignored: did not find expected ',' or ']' at line 2 column 1, while parsing a flow sequence at line 1 column 6
 1 entries shown (of 1 total)
 
-$ mdd -f human parts fixtures/multipart-lrn.md
+$ mdnav -f human parts fixtures/multipart-lrn.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=3, limit=25)[0m level=project, topic=performance tuning, type=reference {### HTTP Client Bulk Throughput Improvement, ### Thread Pool Utilization}
@@ -358,7 +358,7 @@ exit: 0
 --- stderr
 3 entries shown (of 3 total)
 
-$ mdd -f agent parts fixtures/multipart-lrn.md
+$ mdnav -f agent parts fixtures/multipart-lrn.md
 exit: 0
 --- stdout
 [multipart-lrn.md:3,25] Entry 1: level=project, topic=performance tuning, type=reference {### HTTP Client Bulk Throughput Improvement, ### Thread Pool Utilization}
@@ -367,14 +367,14 @@ exit: 0
 --- stderr
 3 entries shown (of 3 total)
 
-$ mdd -f json parts fixtures/multipart-lrn.md
+$ mdnav -f json parts fixtures/multipart-lrn.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"level":"project","topic":"performance tuning","type":"reference"},"headings":["HTTP Client Bulk Throughput Improvement","Thread Pool Utilization"],"index":1,"limit":25,"offset":3,"path":"fixtures/multipart-lrn.md"},{"frontmatter":{"level":"personal","topic":"message broker configuration","type":"note"},"headings":["Consumer Library Broker 3.9 Incompatibility"],"index":2,"limit":17,"offset":28,"path":"fixtures/multipart-lrn.md"},{"frontmatter":{"level":"team","topic":"deployment","type":"reference"},"headings":["Notification Service Authentication"],"index":3,"limit":18,"offset":45,"path":"fixtures/multipart-lrn.md"}],"summary":{"shown":3,"total":3}}
 --- stderr
 3 entries shown (of 3 total)
 
-$ mdd -f human parts fixtures/lrn-two-entries.md
+$ mdnav -f human parts fixtures/lrn-two-entries.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=3, limit=10)[0m topic=testing, type=reference {### First Entry}
@@ -382,7 +382,7 @@ exit: 0
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f agent parts fixtures/lrn-two-entries.md
+$ mdnav -f agent parts fixtures/lrn-two-entries.md
 exit: 0
 --- stdout
 [lrn-two-entries.md:3,10] Entry 1: topic=testing, type=reference {### First Entry}
@@ -390,14 +390,14 @@ exit: 0
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f json parts fixtures/lrn-two-entries.md
+$ mdnav -f json parts fixtures/lrn-two-entries.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"topic":"testing","type":"reference"},"headings":["First Entry"],"index":1,"limit":10,"offset":3,"path":"fixtures/lrn-two-entries.md"},{"frontmatter":{"topic":"parser","type":"note"},"headings":["Second Entry"],"index":2,"limit":9,"offset":13,"path":"fixtures/lrn-two-entries.md"}],"summary":{"shown":2,"total":2}}
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f human parts edge/multi.md
+$ mdnav -f human parts edge/multi.md
 exit: 0
 --- stdout
 [1mEntry 1[0m [2m(offset=1, limit=8)[0m topic=t, type=ref {# Doc}
@@ -405,7 +405,7 @@ exit: 0
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f agent parts edge/multi.md
+$ mdnav -f agent parts edge/multi.md
 exit: 0
 --- stdout
 [multi.md:1,8] Entry 1: topic=t, type=ref {# Doc}
@@ -413,37 +413,37 @@ exit: 0
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f json parts edge/multi.md
+$ mdnav -f json parts edge/multi.md
 exit: 0
 --- stdout
 {"command":"parts","items":[{"frontmatter":{"topic":"t","type":"ref"},"headings":["Doc"],"index":1,"limit":8,"offset":1,"path":"edge/multi.md"},{"frontmatter":{"type":"note"},"headings":["Two"],"index":2,"limit":4,"offset":9,"path":"edge/multi.md"}],"summary":{"shown":2,"total":2}}
 --- stderr
 2 entries shown (of 2 total)
 
-$ mdd -f human parts nonexistent
+$ mdnav -f human parts nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f agent parts nonexistent
+$ mdnav -f agent parts nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f json parts nonexistent
+$ mdnav -f json parts nonexistent
 exit: 2
 --- stdout
 --- stderr
-mdd: error[file_not_found]: file not found: nonexistent
+mdnav: error[file_not_found]: file not found: nonexistent
 
-$ mdd -f human parts --help
+$ mdnav -f human parts --help
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -471,12 +471,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent parts --help
+$ mdnav -f agent parts --help
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>
@@ -504,12 +504,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json parts --help
+$ mdnav -f json parts --help
 exit: 0
 --- stdout
 List/filter entries in multi-frontmatter documents
 
-Usage: mdd parts [OPTIONS] <PATH>
+Usage: mdnav parts [OPTIONS] <PATH>
 
 Arguments:
   <PATH>

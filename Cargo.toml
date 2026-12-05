@@ -1,14 +1,14 @@
 [package]
-name = "mdd"
+name = "mdnav"
 version = "0.3.0"
 readme = "README.md"
 edition = "2024"
 rust-version = "1.88"
 authors = ["Cosmin Rentea <cosminrentea@gmail.com>"]
-description = "Markdown-Driven Development -- structural queries for coding agents"
+description = "Navigate Markdown by structure -- headings, sections and links for coding agents"
 license = "MIT"
 publish = false
-repository = "https://github.com/cosminrentea/mdd"
+repository = "https://github.com/cosminrentea/mdnav"
 keywords = ["markdown", "cli", "agent", "documentation"]
 categories = ["command-line-utilities", "text-processing"]
 

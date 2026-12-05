@@ -2,25 +2,25 @@
 source: tests/cli_matrix.rs
 expression: render(stringify! (at))
 ---
-$ mdd -f human at fixtures/simple.md 1
+$ mdnav -f human at fixtures/simple.md 1
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: line 1 is before any heading
+mdnav: no match: line 1 is before any heading
 
-$ mdd -f agent at fixtures/simple.md 1
+$ mdnav -f agent at fixtures/simple.md 1
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: line 1 is before any heading
+mdnav: no match: line 1 is before any heading
 
-$ mdd -f json at fixtures/simple.md 1
+$ mdnav -f json at fixtures/simple.md 1
 exit: 1
 --- stdout
 --- stderr
-mdd: no match: line 1 is before any heading
+mdnav: no match: line 1 is before any heading
 
-$ mdd -f human at edge11/lists.md 4
+$ mdnav -f human at edge11/lists.md 4
 exit: 0
 --- stdout
 # Lists
@@ -41,7 +41,7 @@ exit: 0
 - q--- stderr
 [[34mLists[39m]
 
-$ mdd -f agent at edge11/lists.md 4
+$ mdnav -f agent at edge11/lists.md 4
 exit: 0
 --- stdout
 [edge11/lists.md:1,16] # Lists
@@ -62,18 +62,18 @@ exit: 0
 - p
 - q--- stderr
 
-$ mdd -f json at edge11/lists.md 4
+$ mdnav -f json at edge11/lists.md 4
 exit: 0
 --- stdout
 {"command":"at","items":[{"breadcrumb":["Lists"],"content":"# Lists\n\n- a\n  - b\n  - c\n- d\n\n1. one\n   - x\n     - y\n2. two\n\n## Flat\n\n- p\n- q","features":{"code_languages":[],"has_code_block":false,"has_list":true,"has_table":false,"link_count":0,"list_item_count":8,"word_count":8},"level":1,"limit":16,"offset":1,"path":"edge11/lists.md","title":"Lists"}],"summary":{}}
 --- stderr
 
-$ mdd -f human at -h
+$ mdnav -f human at -h
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>   File path
@@ -87,12 +87,12 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f agent at -h
+$ mdnav -f agent at -h
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>   File path
@@ -106,12 +106,12 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f json at -h
+$ mdnav -f json at -h
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>   File path
@@ -125,7 +125,7 @@ Options:
   -h, --help             Print help (see more with '--help')
 --- stderr
 
-$ mdd -f human at
+$ mdnav -f human at
 exit: 2
 --- stdout
 --- stderr
@@ -133,11 +133,11 @@ error: the following required arguments were not provided:
   <PATH>
   <LINE>
 
-Usage: mdd at <PATH> <LINE> [LEVEL]
+Usage: mdnav at <PATH> <LINE> [LEVEL]
 
 For more information, try '--help'.
 
-$ mdd -f agent at
+$ mdnav -f agent at
 exit: 2
 --- stdout
 --- stderr
@@ -145,11 +145,11 @@ error: the following required arguments were not provided:
   <PATH>
   <LINE>
 
-Usage: mdd at <PATH> <LINE> [LEVEL]
+Usage: mdnav at <PATH> <LINE> [LEVEL]
 
 For more information, try '--help'.
 
-$ mdd -f json at
+$ mdnav -f json at
 exit: 2
 --- stdout
 --- stderr
@@ -157,11 +157,11 @@ error: the following required arguments were not provided:
   <PATH>
   <LINE>
 
-Usage: mdd at <PATH> <LINE> [LEVEL]
+Usage: mdnav at <PATH> <LINE> [LEVEL]
 
 For more information, try '--help'.
 
-$ mdd -f human at fixtures --bogus
+$ mdnav -f human at fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -169,11 +169,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd at <PATH> <LINE> [LEVEL]
+Usage: mdnav at <PATH> <LINE> [LEVEL]
 
 For more information, try '--help'.
 
-$ mdd -f agent at fixtures --bogus
+$ mdnav -f agent at fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -181,11 +181,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd at <PATH> <LINE> [LEVEL]
+Usage: mdnav at <PATH> <LINE> [LEVEL]
 
 For more information, try '--help'.
 
-$ mdd -f json at fixtures --bogus
+$ mdnav -f json at fixtures --bogus
 exit: 2
 --- stdout
 --- stderr
@@ -193,11 +193,11 @@ error: unexpected argument '--bogus' found
 
   tip: to pass '--bogus' as a value, use '-- --bogus'
 
-Usage: mdd at <PATH> <LINE> [LEVEL]
+Usage: mdnav at <PATH> <LINE> [LEVEL]
 
 For more information, try '--help'.
 
-$ mdd -f human at fixtures/simple.md xyz
+$ mdnav -f human at fixtures/simple.md xyz
 exit: 2
 --- stdout
 --- stderr
@@ -205,7 +205,7 @@ error: invalid value 'xyz' for '<LINE>': invalid digit found in string
 
 For more information, try '--help'.
 
-$ mdd -f agent at fixtures/simple.md xyz
+$ mdnav -f agent at fixtures/simple.md xyz
 exit: 2
 --- stdout
 --- stderr
@@ -213,7 +213,7 @@ error: invalid value 'xyz' for '<LINE>': invalid digit found in string
 
 For more information, try '--help'.
 
-$ mdd -f json at fixtures/simple.md xyz
+$ mdnav -f json at fixtures/simple.md xyz
 exit: 2
 --- stdout
 --- stderr
@@ -221,7 +221,7 @@ error: invalid value 'xyz' for '<LINE>': invalid digit found in string
 
 For more information, try '--help'.
 
-$ mdd -f human at fixtures/service-doc.md 10
+$ mdnav -f human at fixtures/service-doc.md 10
 exit: 0
 --- stdout
 ## Overview
@@ -233,7 +233,7 @@ In one sentence: Queue consumer to document store plus event fanout.
 --- stderr
 [[34mNexus Ingestion Pipeline > Overview[39m]
 
-$ mdd -f agent at fixtures/service-doc.md 10
+$ mdnav -f agent at fixtures/service-doc.md 10
 exit: 0
 --- stdout
 [fixtures/service-doc.md:9,7] ## Overview
@@ -245,13 +245,13 @@ Publishes completion notifications downstream for indexing consumers.
 In one sentence: Queue consumer to document store plus event fanout.
 --- stderr
 
-$ mdd -f json at fixtures/service-doc.md 10
+$ mdnav -f json at fixtures/service-doc.md 10
 exit: 0
 --- stdout
 {"command":"at","items":[{"breadcrumb":["Nexus Ingestion Pipeline","Overview"],"content":"## Overview\n\nReceives upstream events from message queues and transforms them into document records.\nPublishes completion notifications downstream for indexing consumers.\n\nIn one sentence: Queue consumer to document store plus event fanout.\n","features":{"code_languages":[],"has_code_block":false,"has_list":false,"has_table":false,"link_count":0,"list_item_count":0,"word_count":30},"level":2,"limit":7,"offset":9,"path":"fixtures/service-doc.md","title":"Overview"}],"summary":{}}
 --- stderr
 
-$ mdd -f human at fixtures/service-doc.md 30
+$ mdnav -f human at fixtures/service-doc.md 30
 exit: 0
 --- stdout
 ### Queue Bindings
@@ -265,7 +265,7 @@ exit: 0
 --- stderr
 [[34mNexus Ingestion Pipeline > Architecture > Queue Bindings[39m]
 
-$ mdd -f agent at fixtures/service-doc.md 30
+$ mdnav -f agent at fixtures/service-doc.md 30
 exit: 0
 --- stdout
 [fixtures/service-doc.md:23,9] ### Queue Bindings
@@ -279,13 +279,13 @@ exit: 0
 | entity-beta-p2 | beta | 2 |
 --- stderr
 
-$ mdd -f json at fixtures/service-doc.md 30
+$ mdnav -f json at fixtures/service-doc.md 30
 exit: 0
 --- stdout
 {"command":"at","items":[{"breadcrumb":["Nexus Ingestion Pipeline","Architecture","Queue Bindings"],"content":"### Queue Bindings\n\n| Queue | Entity Type | Priority |\n|-------|------------|----------|\n| entity-alpha-p1 | alpha | 1 |\n| entity-alpha-p2 | alpha | 2 |\n| entity-beta-p1 | beta | 1 |\n| entity-beta-p2 | beta | 2 |\n","features":{"code_languages":[],"has_code_block":false,"has_list":false,"has_table":true,"link_count":0,"list_item_count":0,"word_count":16},"level":3,"limit":9,"offset":23,"path":"fixtures/service-doc.md","title":"Queue Bindings"}],"summary":{}}
 --- stderr
 
-$ mdd -f human at fixtures/multipart-lrn.md 22
+$ mdnav -f human at fixtures/multipart-lrn.md 22
 exit: 0
 --- stdout
 ### Thread Pool Utilization
@@ -297,7 +297,7 @@ exit: 0
 --- stderr
 [[34mThread Pool Utilization[39m]
 
-$ mdd -f agent at fixtures/multipart-lrn.md 22
+$ mdnav -f agent at fixtures/multipart-lrn.md 22
 exit: 0
 --- stdout
 [fixtures/multipart-lrn.md:21,7] ### Thread Pool Utilization
@@ -309,54 +309,54 @@ exit: 0
 - Bulk POST: 4.1s
 --- stderr
 
-$ mdd -f json at fixtures/multipart-lrn.md 22
+$ mdnav -f json at fixtures/multipart-lrn.md 22
 exit: 0
 --- stdout
 {"command":"at","items":[{"breadcrumb":["Thread Pool Utilization"],"content":"### Thread Pool Utilization\n\n- Threads used: 8 of 10 max (vs 5 previously)\n- Object read: 2300 items in 2.1s\n- Transform: 0.1s\n- Bulk POST: 4.1s\n","features":{"code_languages":[],"has_code_block":false,"has_list":true,"has_table":false,"link_count":0,"list_item_count":4,"word_count":20},"level":3,"limit":7,"offset":21,"path":"fixtures/multipart-lrn.md","title":"Thread Pool Utilization"}],"summary":{}}
 --- stderr
 
-$ mdd -f human at fixtures/service-doc.md 9999
+$ mdnav -f human at fixtures/service-doc.md 9999
 exit: 2
 --- stdout
 --- stderr
-mdd: error[line_out_of_range]: line 9999 is out of range (file has 61 lines)
+mdnav: error[line_out_of_range]: line 9999 is out of range (file has 61 lines)
 
-$ mdd -f agent at fixtures/service-doc.md 9999
+$ mdnav -f agent at fixtures/service-doc.md 9999
 exit: 2
 --- stdout
 --- stderr
-mdd: error[line_out_of_range]: line 9999 is out of range (file has 61 lines)
+mdnav: error[line_out_of_range]: line 9999 is out of range (file has 61 lines)
 
-$ mdd -f json at fixtures/service-doc.md 9999
+$ mdnav -f json at fixtures/service-doc.md 9999
 exit: 2
 --- stdout
 --- stderr
-mdd: error[line_out_of_range]: line 9999 is out of range (file has 61 lines)
+mdnav: error[line_out_of_range]: line 9999 is out of range (file has 61 lines)
 
-$ mdd -f human at fixtures/simple.md 0
+$ mdnav -f human at fixtures/simple.md 0
 exit: 2
 --- stdout
 --- stderr
-mdd: error[line_out_of_range]: line 0 is out of range (file has 35 lines)
+mdnav: error[line_out_of_range]: line 0 is out of range (file has 35 lines)
 
-$ mdd -f agent at fixtures/simple.md 0
+$ mdnav -f agent at fixtures/simple.md 0
 exit: 2
 --- stdout
 --- stderr
-mdd: error[line_out_of_range]: line 0 is out of range (file has 35 lines)
+mdnav: error[line_out_of_range]: line 0 is out of range (file has 35 lines)
 
-$ mdd -f json at fixtures/simple.md 0
+$ mdnav -f json at fixtures/simple.md 0
 exit: 2
 --- stdout
 --- stderr
-mdd: error[line_out_of_range]: line 0 is out of range (file has 35 lines)
+mdnav: error[line_out_of_range]: line 0 is out of range (file has 35 lines)
 
-$ mdd -f human at --help
+$ mdnav -f human at --help
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>
@@ -389,12 +389,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f agent at --help
+$ mdnav -f agent at --help
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>
@@ -427,12 +427,12 @@ Options:
           Print help (see a summary with '-h')
 --- stderr
 
-$ mdd -f json at --help
+$ mdnav -f json at --help
 exit: 0
 --- stdout
 Find the section containing a given line number. Prints breadcrumb path to stderr
 
-Usage: mdd at [OPTIONS] <PATH> <LINE> [LEVEL]
+Usage: mdnav at [OPTIONS] <PATH> <LINE> [LEVEL]
 
 Arguments:
   <PATH>

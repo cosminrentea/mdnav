@@ -346,7 +346,7 @@ fn render(group: &str) -> String {
             continue;
         }
         for fmt in FORMATS {
-            let out = Command::new(env!("CARGO_BIN_EXE_mdd"))
+            let out = Command::new(env!("CARGO_BIN_EXE_mdnav"))
                 .current_dir(tmp.path())
                 .args(["-f", fmt])
                 .args(&case_args)
@@ -354,7 +354,7 @@ fn render(group: &str) -> String {
                 .output()
                 .unwrap();
             let mut block = String::new();
-            writeln!(block, "$ mdd -f {fmt} {case}").unwrap();
+            writeln!(block, "$ mdnav -f {fmt} {case}").unwrap();
             writeln!(block, "exit: {}", out.status.code().unwrap_or(-1)).unwrap();
             writeln!(block, "--- stdout").unwrap();
             block.push_str(&String::from_utf8_lossy(&out.stdout));
@@ -423,7 +423,7 @@ fn json_prints_one_envelope_or_nothing_and_every_path_resolves() {
         if matches!(group, "help" | "global") || args.iter().any(|a| a == "-h" || a == "--help") {
             continue;
         }
-        let out = Command::new(env!("CARGO_BIN_EXE_mdd"))
+        let out = Command::new(env!("CARGO_BIN_EXE_mdnav"))
             .current_dir(tmp.path())
             .args(["-f", "json"])
             .args(&args)

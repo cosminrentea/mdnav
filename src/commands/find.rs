@@ -1,6 +1,6 @@
 use super::Outcome;
 use crate::cli::{FindArgs, OutputFormat};
-use crate::error::{MddError, Result};
+use crate::error::{MdnavError, Result};
 use crate::output::{self, FindFile, FindOutput, Streams};
 use crate::parse::Section;
 use crate::query;
@@ -15,7 +15,7 @@ pub fn run(
 ) -> Result<Outcome> {
     let dir = &args.dir;
     if !dir.exists() {
-        return Err(MddError::FileNotFound { path: dir.clone() });
+        return Err(MdnavError::FileNotFound { path: dir.clone() });
     }
 
     let filter = args.filter();
@@ -50,7 +50,7 @@ pub fn run(
     }
     let match_count = files.len();
     output::emit(format, &FindOutput { root: dir, files }, streams)?;
-    writeln!(streams.err, "\n{match_count} files matched").map_err(MddError::Output)?;
+    writeln!(streams.err, "\n{match_count} files matched").map_err(MdnavError::Output)?;
 
     Ok(Outcome::Found)
 }
