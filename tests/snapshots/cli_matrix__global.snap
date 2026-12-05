@@ -89,19 +89,19 @@ Options:
 $ mdnav -f human --version
 exit: 0
 --- stdout
-mdnav 0.3.0
+mdnav 0.4.0
 --- stderr
 
 $ mdnav -f agent --version
 exit: 0
 --- stdout
-mdnav 0.3.0
+mdnav 0.4.0
 --- stderr
 
 $ mdnav -f json --version
 exit: 0
 --- stdout
-mdnav 0.3.0
+mdnav 0.4.0
 --- stderr
 
 $ mdnav -f human --bogus

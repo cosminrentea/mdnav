@@ -18,17 +18,27 @@ Updated: 2026-12-05
 - Symlinks are followed, so a link that points outside the scanned root is read.
 - `links --check` only checks that local targets exist; it never fetches external URLs.
 
-This was checked against the source for the 0.3.0 release: there are no file-write, process or network calls outside tests.
+This was checked against the source for the 0.4.0 release: there are no file-write, process or network calls outside tests.
 
 ## Install
 
 Updated: 2026-12-05
 
-Install from the repository with a Rust toolchain:
+Install with Homebrew (macOS):
 
 ```bash
-cargo install --git https://github.com/cosminrentea/mdnav --locked
+brew install cosminrentea/tap/mdnav
 ```
+
+Or install from crates.io with a Rust toolchain:
+
+```bash
+cargo install mdnav
+```
+
+Or download the macOS arm64 tarball (`mdnav-0.4.0-aarch64-apple-darwin.tar.gz`) from the [latest release](https://github.com/cosminrentea/mdnav/releases/latest).
+
+To build from the repository instead, run `cargo install --git https://github.com/cosminrentea/mdnav --locked`.
 
 Building from source requires Rust 1.88 or newer.
 

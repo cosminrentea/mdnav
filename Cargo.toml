@@ -1,14 +1,15 @@
 [package]
 name = "mdnav"
-version = "0.3.0"
+version = "0.4.0"
 readme = "README.md"
 edition = "2024"
 rust-version = "1.88"
-authors = ["Cosmin Rentea <cosminrentea@gmail.com>"]
 description = "Navigate Markdown by structure -- headings, sections and links for coding agents"
 license = "MIT"
-publish = false
 repository = "https://github.com/cosminrentea/mdnav"
+homepage = "https://github.com/cosminrentea/mdnav"
+documentation = "https://github.com/cosminrentea/mdnav/tree/main/docs"
+include = ["src/**/*", "/README.md", "/LICENSE", "/Cargo.toml", "/Cargo.lock"]
 keywords = ["markdown", "cli", "agent", "documentation"]
 categories = ["command-line-utilities", "text-processing"]
 
