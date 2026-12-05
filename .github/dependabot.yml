@@ -4,7 +4,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     groups:
       cargo-minor-patch:
         update-types: [minor, patch]
@@ -13,4 +12,3 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0

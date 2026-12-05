@@ -2,7 +2,7 @@
 
 Updated: 2026-12-05
 
-Run `mdnav --help` or `mdnav <command> --help` for the installed version's options. This reference describes the repository's 0.3.0 source.
+Run `mdnav --help` or `mdnav <command> --help` for the installed version's options. This reference describes the repository's 0.4.0 source.
 
 ## Global options and output
 
