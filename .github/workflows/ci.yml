@@ -36,6 +36,30 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  hooks:
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --locked
+      - name: Syntax check
+        run: |
+          sh -n hooks/mdnav-read-guard.sh
+          sh -n hooks/tests/run.sh
+      - name: Install shellcheck
+        run: command -v shellcheck || brew install shellcheck
+      - name: Shellcheck
+        run: shellcheck -s sh hooks/mdnav-read-guard.sh hooks/tests/run.sh
+      - name: Hook tests under dash
+        run: PATH="$PWD/target/debug:$PATH" GUARD_SHELL=dash sh hooks/tests/run.sh
+      - name: Hook tests under sh
+        run: PATH="$PWD/target/debug:$PATH" GUARD_SHELL=sh sh hooks/tests/run.sh
+
   deny:
     runs-on: ubuntu-latest
     strategy:
