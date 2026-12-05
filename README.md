@@ -4,7 +4,21 @@
 
 Updated: 2026-12-05
 
-`mdnav` is a Rust CLI for structural queries on Markdown. It helps coding agents and humans inspect document headings, select sections, and search collections without reading every file in full.
+`mdnav` is a read-only Rust CLI that navigates Markdown by structure: headings, sections and links. It helps coding agents and humans inspect document outlines, select sections, and search collections without reading every file in full. Formerly `mdd`.
+
+## Read-only by design
+
+Updated: 2026-12-05
+
+`mdnav` only reads: it never writes to a tree, so it is safe to hand to a coding agent. Symlinks are followed, including ones that lead outside the tree.
+
+- It never creates, modifies, renames or deletes files.
+- `fm` only inspects frontmatter. Its write options (`--set`, `--apply`) existed up to 0.2.0 and were removed in 0.3.0.
+- Output goes only to stdout and stderr, and it makes no network access.
+- Symlinks are followed, so a link that points outside the scanned root is read.
+- `links --check` only checks that local targets exist; it never fetches external URLs.
+
+This was checked against the source for the 0.3.0 release: there are no file-write, process or network calls outside tests.
 
 ## Install
 
@@ -39,7 +53,7 @@ By default, output is human-readable on a terminal and uses an agent-oriented fo
 
 ## Commands
 
-Updated: 2026-11-01
+Updated: 2026-12-05
 
 | Command | Purpose |
 | --- | --- |
@@ -51,8 +65,26 @@ Updated: 2026-11-01
 | `agg` | Aggregate matching sections within a line budget. |
 | `links` | List links and check local targets. |
 | `parts` | List or filter entries in a multi-frontmatter file. |
-| `fm` | Inspect or update frontmatter. |
+| `fm` | Inspect frontmatter (read-only). |
 | `stats` | Summarize directory statistics. |
+
+## Use with coding agents
+
+Updated: 2026-12-05
+
+The rule for agents: for a Markdown file over 50 lines or over 3,000 bytes, run `mdnav toc -f agent` first, then read only the sections needed with `mdnav sec` or a ranged read.
+
+- **Skill**: copy or symlink `skills/mdnav/` into your agent's skills directory (for example `~/.claude/skills/`).
+- **Claude Code hook**: merge `hooks/claude/settings.snippet.json` into your Claude Code settings. It runs `hooks/mdnav-read-guard.sh` before each full read of a large Markdown file and points the agent at `mdnav` instead. Set the absolute path to `mdnav-read-guard.sh` in the snippet's `command`; it ships as a placeholder.
+- **Copilot hook**: copy `hooks/copilot/mdnav-read-guard.json` into `.github/hooks/` of your repository, together with `hooks/mdnav-read-guard.sh`.
+
+Caveats:
+
+- The hook needs `jq` and `mdnav` on `PATH`; without either it allows the read. An IDE launched from the GUI may lack Homebrew's `PATH`.
+- `cat file.md` through the shell is not intercepted.
+- The hook script does not run on Windows.
+- Copilot's cloud agent needs the hook on the default branch and `mdnav` installed.
+- The hook steers agents and is not a security boundary.
 
 ## Documentation
 
